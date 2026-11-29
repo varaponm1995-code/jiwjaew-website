@@ -1,17 +1,144 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff2f7"><title>นิยาย บ้านจิ๋วแจ๋ว</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<header class="header"><a class="brand" href="#home"><b>♡</b><span><strong>นิยาย บ้านจิ๋วแจ๋ว</strong><small>บ้านแห่งเรื่องราวและจินตนาการ</small></span></a><button id="menuBtn" aria-label="เปิดเมนู">☰</button><nav id="nav"><a href="#home">หน้าแรก</a><a href="#library">คลังนิยาย</a><a href="#ebooks">นิยาย & อีบุ๊ก</a><a href="#authors">นักเขียน</a><a href="#activities">กิจกรรม</a><a href="#community">ชุมชนนักอ่าน</a><a href="#shop">ร้านค้า</a><a href="#contact">ติดต่อ</a></nav></header>
+<header class="site-header">
+  <div class="header-top">
+    <div class="header-left">
+      <a class="brand" href="#home" aria-label="นิยาย บ้านจิ๋วแจ๋ว หน้าแรก">
+        <span class="brand-mark">♡</span>
+        <span class="brand-copy"><strong>นิยาย บ้านจิ๋วแจ๋ว</strong><small>บ้านแห่งเรื่องราวและจินตนาการ</small></span>
+      </a>
+      <form class="site-search" id="siteSearch" role="search">
+        <input id="searchInput" type="search" placeholder="ค้นหานิยาย / นามปากกา" aria-label="ค้นหานิยายหรือนามปากกา">
+        <button type="submit" aria-label="ค้นหา">⌕</button>
+      </form>
+    </div>
+    <div class="header-actions">
+      <a class="submit-work" href="#submit-work">⚑ ส่งผลงาน</a>
+      <a class="icon-action" href="#notifications" aria-label="การแจ้งเตือน" title="การแจ้งเตือน">♟</a>
+      <a class="icon-action" href="#profile" aria-label="โปรไฟล์" title="โปรไฟล์">♙</a>
+      <a class="icon-action" href="#cart" aria-label="ตะกร้าสินค้า" title="ตะกร้าสินค้า">🛒</a>
+      <button class="mobile-menu" id="menuBtn" aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <nav class="bottom-nav" id="nav" aria-label="เมนูหลัก">
+    <a href="#home">หน้าแรก</a>
+    <a href="#library">คลังนิยาย</a>
+    <a href="#reading-platforms">ช่องทางอ่าน</a>
+    <a href="#authors">นักเขียน</a>
+    <a href="#promotions">โปรโมต</a>
+    <a href="#shop">ร้านค้า</a>
+    <a href="#submit-work">ส่งผลงาน</a>
+    <a href="#contact">ติดต่อ</a>
+  </nav>
+</header>
 <main id="home">
-<section class="hero"><div><label>WELCOME TO JIW JAEW</label><h1>เปิดประตูสู่โลก<br><em>แห่งจินตนาการ</em></h1><p>พื้นที่เล็ก ๆ ที่รวมเรื่องราวแสนอบอุ่น ความรัก การผจญภัย และนักเขียนมากความสามารถไว้ด้วยกัน</p><a class="btn" href="#library">เลือกนิยายที่ใช่</a> <a class="btn pale" href="#authors">พื้นที่ของนักเขียน</a></div><div class="art"><div class="sun"></div><div class="book one">♡</div><div class="book two">✧</div><span>✿</span></div></section>
-<section class="notice"><b>📢 กระดานประชาสัมพันธ์</b><p>ยินดีต้อนรับสู่บ้านจิ๋วแจ๋ว เว็บไซต์กำลังเตรียมพื้นที่สำหรับนักอ่านและนักเขียนทุกคน</p></section>
-<section class="section" id="library"><label>DISCOVER YOUR NEXT READ</label><h2>คลังนิยาย</h2><p>ค้นหาเรื่องราวที่อยากอ่านได้จากหมวดหมู่ที่ชอบ</p><div class="filters"><button class="active" data-cat="ทั้งหมด">ทั้งหมด</button><button data-cat="โรแมนติก">โรแมนติก</button><button data-cat="ดราม่า">ดราม่า</button><button data-cat="แฟนตาซี">แฟนตาซี</button><button data-cat="สืบสวน">สืบสวน</button><button data-cat="วาย">วาย</button></div>
-<div class="cards">
-<article data-cat="โรแมนติก"><div class="cover pink">♡<small>YOUR NEXT FAVORITE</small></div><label>โรแมนติก</label><h3>พื้นที่สำหรับนิยายเรื่องแรก</h3><p>นามปากกา: นักเขียนของบ้าน</p><p>ใส่คำโปรยสั้น ๆ ของนิยายเรื่องนี้ได้ที่ระบบจัดการหลังบ้าน</p></article>
-<article data-cat="แฟนตาซี"><div class="cover lilac">✧<small>MAGICAL STORIES</small></div><label>แฟนตาซี</label><h3>พื้นที่สำหรับนิยายเรื่องที่สอง</h3><p>นามปากกา: นักเขียนของบ้าน</p><p>ภาพปกและรายละเอียดทั้งหมดสามารถเพิ่มใหม่ได้ภายหลัง</p></article>
-<article data-cat="ดราม่า"><div class="cover peach">❀<small>HEARTWARMING TALES</small></div><label>ดราม่า</label><h3>พื้นที่สำหรับนิยายเรื่องที่สาม</h3><p>นามปากกา: นักเขียนของบ้าน</p><p>ตัวอย่างการ์ดนิยาย จะแสดงปก ชื่อเรื่อง ผู้เขียน และคำโปรย</p></article>
-</div><small class="hint">* ข้อมูลด้านบนเป็นตัวอย่างสำหรับจัดวางหน้าเว็บ ยังไม่ใช่รายการนิยายจริง</small></section>
-<section class="banner" id="ebooks"><div><label>READ • DREAM • REPEAT</label><h2>เรื่องราวดี ๆ รอให้คุณค้นพบ</h2><p>พบกับนิยายและอีบุ๊กจากนักเขียนในบ้านจิ๋วแจ๋ว</p></div><a class="btn white" href="#contact">ติดตามข่าวสาร</a></section>
-<section class="tiles"><article id="authors"><b>✍️</b><h3>พื้นที่ของนักเขียน</h3><p>เตรียมพื้นที่สำหรับแนะนำตัว ส่งผลงาน และติดตามข่าวสาร</p></article><article id="activities"><b>🎀</b><h3>กิจกรรมของบ้าน</h3><p>พบกิจกรรมสนุก ๆ ของรางวัล และข่าวประชาสัมพันธ์</p></article><article id="community"><b>💬</b><h3>ชุมชนนักอ่าน</h3><p>พื้นที่พูดคุย รีวิว แบ่งปันความประทับใจ และถามตอบ</p></article></section>
-<section class="shop" id="shop"><div><label>JIW JAEW MARKET</label><h2>ตลาดนัดบ้านจิ๋วแจ๋ว</h2><p>พื้นที่แนะนำสินค้าและของน่ารักจากบ้านของเรา</p></div><b>🛍️</b></section></main>
-<footer id="contact"><strong>♡ บ้านจิ๋วแจ๋ว</strong><p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p><small>© <span id="year"></span> บ้านจิ๋วแจ๋ว · เพิ่มช่องทางติดต่อภายหลัง</small></footer><script src="script.js"></script></body></html>
+  <!-- 1. แบนเนอร์หลัก -->
+  <section class="hero main-hero hero-slider" id="mainBanner" aria-label="แบนเนอร์หลัก">
+    <div class="hero-copy">
+      <label>WELCOME TO JIW JAEW</label>
+      <h1 id="heroTitle">เปิดประตูสู่โลก<br><em>แห่งจินตนาการ</em></h1>
+      <p id="heroDescription">พื้นที่เล็ก ๆ ที่รวมเรื่องราวแสนอบอุ่น ความรัก การผจญภัย และนักเขียนมากความสามารถไว้ด้วยกัน</p>
+      <a class="btn" id="heroPrimary" href="#recommended">เลือกนิยายที่ใช่</a>
+      <a class="btn pale" id="heroSecondary" href="#authors">พื้นที่ของนักเขียน</a>
+      <div class="hero-dots" aria-label="เลือกแบนเนอร์">
+        <button class="hero-dot active" type="button" data-slide="0" aria-label="แบนเนอร์ 1"></button>
+        <button class="hero-dot" type="button" data-slide="1" aria-label="แบนเนอร์ 2"></button>
+        <button class="hero-dot" type="button" data-slide="2" aria-label="แบนเนอร์ 3"></button>
+      </div>
+    </div>
+    <div class="art" id="heroArt"><div class="sun"></div><div class="book one">♡</div><div class="book two">✧</div><span>✿</span></div>
+  </section>
+
+  <!-- 2. กระดานข่าวสาร -->
+  <section class="notice news-board" id="news">
+    <div class="news-heading">
+      <div><div class="section-kicker">JIW JAEW NEWS</div><div class="notice-title">📢 กระดานข่าวสาร</div><p>ติดตามข่าวประกาศ กิจกรรม และเรื่องราวล่าสุดจากบ้านจิ๋วแจ๋ว</p></div>
+      <a href="#contact" class="text-link">ข่าวสารทั้งหมด →</a>
+    </div>
+    <div class="news-list">
+      <a class="news-row" href="#contact"><span class="news-tag">ประกาศ</span><span class="news-copy"><strong>ยินดีต้อนรับสู่บ้านจิ๋วแจ๋ว</strong><small>พื้นที่สำหรับนักอ่านและนักเขียนทุกคน</small></span><span class="news-arrow">›</span></a>
+      <a class="news-row" href="#submit-work"><span class="news-tag event">นักเขียน</span><span class="news-copy"><strong>เตรียมพบพื้นที่ส่งผลงานสำหรับนักเขียน</strong><small>ติดตามรายละเอียดการส่งผลงานและการสมัคร</small></span><span class="news-arrow">›</span></a>
+      <a class="news-row" href="#promotions"><span class="news-tag update">อัปเดต</span><span class="news-copy"><strong>ติดตามนิยายแนะนำและแบนเนอร์โปรโมต</strong><small>พบเรื่องราวใหม่ ๆ ที่บ้านจิ๋วแจ๋ว</small></span><span class="news-arrow">›</span></a>
+    </div>
+    <small class="hint">* ข้อความข่าวเป็นตัวอย่างสำหรับจัดวาง สามารถแก้ไขเป็นประกาศจริงภายหลัง</small>
+  </section>
+
+  <!-- 3. แบนเนอร์โปรโมต -->
+  <section class="promo-section" id="promotions">
+    <div class="section-heading"><div><label>FEATURED PROMOTIONS</label><h2>แบนเนอร์โปรโมต</h2><p>พื้นที่ประชาสัมพันธ์นิยาย กิจกรรม และข่าวพิเศษของบ้าน</p></div></div>
+    <div class="promo-grid">
+      <a class="promo-card promo-pink" href="#recommended"><span>JIW JAEW FEATURE</span><strong>นิยายเด่นประจำบ้าน</strong><small>เรื่องราวที่อยากชวนให้คุณอ่าน</small></a>
+      <a class="promo-card promo-lilac" href="#ebooks"><span>E-BOOK HIGHLIGHT</span><strong>อีบุ๊กน่าอ่าน</strong><small>เติมเรื่องโปรดลงในชั้นหนังสือของคุณ</small></a>
+      <a class="promo-card promo-peach" href="#activities"><span>JOIN OUR ACTIVITIES</span><strong>กิจกรรมของบ้าน</strong><small>ติดตามข่าวและกิจกรรมสนุก ๆ</small></a>
+    </div>
+    <small class="hint">* แบนเนอร์เหล่านี้เป็นตัวอย่างการจัดวาง สามารถเปลี่ยนภาพและข้อความภายหลังได้</small>
+  </section>
+
+  <!-- 4. แนะนำนิยาย รวมฝากโปรโมต -->
+  <section class="section" id="recommended">
+    <div class="section-heading"><div><label>EDITOR'S PICKS</label><h2>แนะนำนิยาย</h2><p>นิยายแนะนำจากบ้านจิ๋วแจ๋ว รวมถึงผลงานที่นักเขียนฝากโปรโมต</p></div><a class="text-link" href="#contact">ฝากโปรโมตนิยาย →</a></div>
+    <div class="cards recommendation-cards">
+      <article data-cat="โรแมนติก"><div class="cover pink">♡<small>FEATURED NOVEL</small></div><label>นิยายแนะนำ</label><h3>พื้นที่สำหรับนิยายแนะนำเรื่องที่หนึ่ง</h3><p>นามปากกา: ชื่อนักเขียน</p><p>พื้นที่สำหรับคำโปรยสั้น ๆ ชวนติดตามเรื่องราว</p></article>
+      <article data-cat="จีนโบราณ"><div class="cover lilac">✧<small>AUTHOR PROMOTION</small></div><label>ฝากโปรโมต</label><h3>พื้นที่สำหรับนิยายฝากโปรโมต</h3><p>นามปากกา: ชื่อนักเขียน</p><p>แนะนำเรื่องเด่น พร้อมรายละเอียดและช่องทางอ่าน</p></article>
+      <article data-cat="แซ่บ"><div class="cover peach">❀<small>EDITOR'S CHOICE</small></div><label>เรื่องน่าอ่าน</label><h3>พื้นที่สำหรับนิยายแนะนำเรื่องที่สาม</h3><p>นามปากกา: ชื่อนักเขียน</p><p>ภาพปก ชื่อเรื่อง และคำโปรยจะเพิ่มได้ภายหลัง</p></article>
+    </div>
+    <small class="hint">* การ์ดทั้งหมดเป็นตัวอย่างสำหรับจัดวาง ยังไม่ใช่รายการนิยายจริง</small>
+  </section>
+
+  <!-- 5. คลังนิยาย -->
+  <section class="section library-section" id="library">
+    <div class="section-heading"><div><label>DISCOVER YOUR NEXT READ</label><h2>คลังนิยาย</h2><p>เลือกอ่านเรื่องโปรดจาก 8 หมวดนิยายของบ้านจิ๋วแจ๋ว</p></div><a class="text-link" href="#contact">ดูนิยายทั้งหมด →</a></div>
+    <div class="filters" aria-label="เลือกหมวดหมู่นิยาย">
+      <button class="active" data-cat="ทั้งหมด">ทั้งหมด</button>
+      <button data-cat="โรแมนติก">💕 โรแมนติก</button>
+      <button data-cat="ดราม่า">💔 ดราม่า</button>
+      <button data-cat="แซ่บ">🌶️ แซ่บ</button>
+      <button data-cat="แฟนตาซี">✨ แฟนตาซี</button>
+      <button data-cat="วาย">💜 วาย</button>
+      <button data-cat="ไทยโบราณ">🏯 ไทยโบราณ</button>
+      <button data-cat="จีนโบราณ">🏮 จีนโบราณ</button>
+      <button data-cat="สืบสวน">🔍 สืบสวน</button>
+    </div>
+    <div class="cards">
+      <article data-cat="โรแมนติก"><div class="cover pink">♡<small>ROMANCE</small></div><label>โรแมนติก</label><h3>พื้นที่สำหรับนิยายเรื่องแรก</h3><p>นามปากกา: นักเขียนของบ้าน</p><p>ใส่คำโปรยสั้น ๆ ของนิยายเรื่องนี้ได้ที่นี่</p></article>
+      <article data-cat="แฟนตาซี"><div class="cover lilac">✧<small>FANTASY</small></div><label>แฟนตาซี</label><h3>พื้นที่สำหรับนิยายเรื่องที่สอง</h3><p>นามปากกา: นักเขียนของบ้าน</p><p>ภาพปกและรายละเอียดสามารถเพิ่มภายหลัง</p></article>
+      <article data-cat="ดราม่า"><div class="cover peach">❀<small>DRAMA</small></div><label>ดราม่า</label><h3>พื้นที่สำหรับนิยายเรื่องที่สาม</h3><p>นามปากกา: นักเขียนของบ้าน</p><p>ตัวอย่างการ์ดนิยายพร้อมคำโปรย</p></article>
+    </div>
+  </section>
+
+  <!-- 6. แนะนำอีบุ๊ก -->
+  <section class="section ebook-section" id="ebooks">
+    <div class="section-heading"><div><label>READ IT YOUR WAY</label><h2>แนะนำอีบุ๊ก</h2><p>รวมอีบุ๊กน่าอ่านจากนักเขียนในบ้านจิ๋วแจ๋ว</p></div><a class="text-link" href="#contact">ดูอีบุ๊กทั้งหมด →</a></div>
+    <div class="ebook-feature">
+      <div class="ebook-art"><span>📖</span><small>YOUR NEXT E-BOOK</small></div>
+      <div><label>JIW JAEW E-BOOK</label><h3>เปิดชั้นหนังสืออีบุ๊กของคุณ</h3><p>พื้นที่แนะนำอีบุ๊ก พร้อมภาพปก ชื่อเรื่อง นามปากกา และรายละเอียดก่อนเลือกซื้อ</p><a class="btn" href="#contact">ดูรายละเอียดอีบุ๊ก</a></div>
+    </div>
+    <small class="hint">* ตัวอย่างการจัดวาง ยังไม่มีรายการอีบุ๊กหรือระบบสั่งซื้อจริง</small>
+  </section>
+
+  <!-- 7. ช่องทางอ่านนิยายบนแพลตฟอร์มอื่น -->
+  <section class="section platform-section" id="reading-platforms">
+    <div class="section-heading"><div><label>READ ON YOUR FAVORITE PLATFORM</label><h2>ช่องทางอ่านนิยาย</h2><p>ติดตามผลงานของนักเขียนบ้านจิ๋วแจ๋วบนแพลตฟอร์มอ่านนิยายอื่น ๆ</p></div></div>
+    <div class="platform-box">
+      <div class="platform-icon">♡</div>
+      <div><h3>อ่านต่อบนแพลตฟอร์มที่คุณชื่นชอบ</h3><p>พื้นที่สำหรับใส่ชื่อแพลตฟอร์ม ลิงก์ผลงาน และช่องทางติดตามนักเขียน</p></div>
+      <a class="btn pale" href="#authors">ดูรายชื่อนักเขียน</a>
+    </div>
+    <small class="hint">* จะเพิ่มโลโก้และลิงก์จริงเมื่อระบุแพลตฟอร์มและ URL ที่ต้องการแล้ว</small>
+  </section>
+
+  <!-- 8. นักเขียน -->
+  <section class="section authors-section" id="authors">
+    <div class="section-heading"><div><label>MEET OUR AUTHORS</label><h2>นักเขียน</h2><p>ทำความรู้จักนักเขียนและติดตามผลงานจากนามปากกาที่คุณชื่นชอบ</p></div><a class="text-link" href="#submit-work">ร่วมเป็นนักเขียน →</a></div>
+    <div class="author-card"><div class="author-avatar">✍️</div><div><h3>พื้นที่แนะนำตัวนักเขียน</h3><p>รูปโปรไฟล์ นามปากกา ประวัติย่อ และลิงก์ผลงาน</p></div></div>
+  </section>
+
+  <!-- 9. ติดต่อ -->
+  <section class="contact-section" id="contact">
+    <div><label>LET'S KEEP IN TOUCH</label><h2>ติดต่อบ้านจิ๋วแจ๋ว</h2><p>สอบถามข้อมูล ฝากโปรโมตนิยาย หรือติดต่อทีมงานได้ที่นี่</p></div>
+    <a class="btn white" href="mailto:">ติดต่อทีมงาน</a>
+    <small>* เพิ่มอีเมลและช่องทางติดต่อจริงภายหลัง</small>
+  </section>
+</main>
+<section class="action-placeholders" aria-label="พื้นที่ระบบสมาชิก"><span id="notifications"></span><span id="profile"></span><span id="cart"></span><span id="submit-work"></span></section><footer id="contact"><strong>♡ บ้านจิ๋วแจ๋ว</strong><p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p><small>© <span id="year"></span> บ้านจิ๋วแจ๋ว · เพิ่มช่องทางติดต่อภายหลัง</small></footer><script src="script.js"></script></body></html>
