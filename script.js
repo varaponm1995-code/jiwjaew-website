@@ -6,14 +6,22 @@ menuButton?.addEventListener('click', () => {
 });
 document.getElementById('year').textContent = new Date().getFullYear();
 
+function filterLibrary(selected) {
+  const cards = document.querySelectorAll('#libraryCategories .category-card');
+  let visible = 0;
+  cards.forEach(card => {
+    const show = selected === 'ทั้งหมด' || card.dataset.cat === selected;
+    card.hidden = !show;
+    if (show) visible++;
+  });
+  const empty = document.getElementById('libraryEmpty');
+  if (empty) empty.hidden = visible > 0;
+}
 document.querySelectorAll('.filters button').forEach(button => {
   button.addEventListener('click', () => {
     document.querySelectorAll('.filters button').forEach(item => item.classList.remove('active'));
     button.classList.add('active');
-    const selected = button.dataset.cat;
-    document.querySelectorAll('.cards article').forEach(card => {
-      card.hidden = selected !== 'ทั้งหมด' && card.dataset.cat !== selected;
-    });
+    filterLibrary(button.dataset.cat);
   });
 });
 
@@ -27,10 +35,13 @@ document.querySelectorAll('#nav a').forEach(link => {
 document.getElementById('siteSearch')?.addEventListener('submit', event => {
   event.preventDefault();
   const query = document.getElementById('searchInput').value.trim().toLocaleLowerCase('th');
-  document.querySelectorAll('.cards article').forEach(card => {
+  document.querySelectorAll('#libraryCategories .category-card').forEach(card => {
     const text = card.textContent.toLocaleLowerCase('th');
     card.hidden = query !== '' && !text.includes(query);
   });
+  const visible = [...document.querySelectorAll('#libraryCategories .category-card')].some(card => !card.hidden);
+  const empty = document.getElementById('libraryEmpty');
+  if (empty) empty.hidden = visible;
   document.getElementById('library').scrollIntoView({ behavior: 'smooth' });
 });
 
