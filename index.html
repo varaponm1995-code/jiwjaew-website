@@ -1,34 +1,17 @@
 <!doctype html>
-<html lang="th">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>บ้านจิ๋วแจ๋ว</title>
-<style>
-:root{--pink:#f7dce8;--deep:#a65379;--soft:#fff6fa;--ink:#503b45;--line:#efd9e3}
-*{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font-family:system-ui,Tahoma,sans-serif;line-height:1.65}
-.wrap{width:min(1080px,calc(100% - 30px));margin:auto}.top{background:linear-gradient(120deg,#f8e1eb,#fff);border-bottom:1px solid var(--line)}
-header{padding:22px 0 10px}.brand{display:flex;gap:12px;align-items:center}.logo{background:white;border-radius:15px;padding:10px;font-size:24px}
-h1{font-size:27px;color:var(--deep);margin:0}.tag{margin:0;color:#8b7380;font-size:13px}
-nav{display:flex;gap:8px;overflow:auto;padding:12px 0 16px}nav a{white-space:nowrap;background:white;border:1px solid var(--line);border-radius:30px;padding:7px 13px;text-decoration:none;color:var(--ink);font-size:14px}
-.hero{margin:24px 0;padding:35px;border-radius:25px;background:linear-gradient(120deg,#f5d5e3,#fff);display:flex;justify-content:space-between;align-items:center}
-h2{color:var(--deep);margin:0 0 5px}.hero h2{font-size:clamp(24px,4vw,36px)}.hero p,.hint{color:#806b76;margin:0}
-.section{margin:30px 0}.notice,.tile,.card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:14px}.card{padding:0;overflow:hidden}
-.cover{aspect-ratio:3/4;background:linear-gradient(145deg,#f8dce8,#fff1f6);display:grid;place-items:center;text-align:center;color:#a65379;padding:10px}
-.cardbody{padding:12px}.card h3{font-size:15px;margin:0}.card p{font-size:13px;color:#806b76;margin:3px 0}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tile strong{display:block;color:var(--deep)}
-footer{padding:25px 0 70px;border-top:1px solid var(--line);color:#806b76;font-size:13px}
-@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}.tiles{grid-template-columns:1fr}.hero{padding:23px}}
-</style></head>
-<body><div class="top"><div class="wrap"><header><div class="brand"><span class="logo">🌷</span><div><h1>บ้านจิ๋วแจ๋ว</h1><p class="tag">พื้นที่เล็ก ๆ สำหรับเรื่องราวแสนพิเศษ</p></div></div></header>
-<nav><a href="#home">หน้าแรก</a><a href="#library">คลังนิยาย</a><a href="#ebooks">นิยายและอีบุ๊ก</a><a href="#authors">นักเขียน</a><a href="#activities">กิจกรรม</a><a href="#community">ชุมชนนักอ่าน</a><a href="#shop">ร้านค้า</a><a href="#submit">ส่งผลงาน</a><a href="#contact">ติดต่อ</a></nav></div></div>
-<main class="wrap" id="home"><section class="hero"><div><h2>ยินดีต้อนรับสู่บ้านจิ๋วแจ๋ว ♡</h2><p>บ้านของคนรักนิยาย รวมเรื่องราวจากนักเขียนหลากหลายแนว</p></div><div style="font-size:70px">📚💗</div></section>
-<section class="section" id="library"><h2>คลังนิยาย</h2><p class="hint">พื้นที่แสดงนิยายจากนักเขียน</p><div class="notice">นี่เป็นต้นแบบ ยังไม่ได้เชื่อมข้อมูลนิยายจริงจากเว็บไซต์เดิม</div><div class="cards">
-<div class="card"><div class="cover">พื้นที่ภาพปกนิยาย</div><div class="cardbody"><h3>ตัวอย่างนิยายเรื่องที่ 1</h3><p>นามปากกา: —</p></div></div>
-<div class="card"><div class="cover">พื้นที่ภาพปกนิยาย</div><div class="cardbody"><h3>ตัวอย่างนิยายเรื่องที่ 2</h3><p>นามปากกา: —</p></div></div>
-<div class="card"><div class="cover">พื้นที่ภาพปกนิยาย</div><div class="cardbody"><h3>ตัวอย่างนิยายเรื่องที่ 3</h3><p>นามปากกา: —</p></div></div>
-<div class="card"><div class="cover">พื้นที่ภาพปกนิยาย</div><div class="cardbody"><h3>ตัวอย่างนิยายเรื่องที่ 4</h3><p>นามปากกา: —</p></div></div></div></section>
-<section class="section" id="ebooks"><h2>นิยายและอีบุ๊ก</h2><p class="hint">เตรียมเชื่อมรายการอีบุ๊กและลิงก์อ่าน/ซื้อ</p></section>
-<section class="section" id="community"><h2>ชุมชนนักอ่าน</h2><div class="tiles"><div class="tile"><strong>💬 กระดานสนทนา</strong>ตั้งหัวข้อและพูดคุย</div><div class="tile"><strong>⭐ รีวิวและคะแนน</strong>แบ่งปันความประทับใจ</div><div class="tile"><strong>❔ ถาม–ตอบ</strong>แลกเปลี่ยนคำถามและคำตอบ</div></div></section>
-<section class="section" id="activities"><h2>กิจกรรม</h2><p class="hint">พื้นที่สำหรับกิจกรรมร่วมสนุก</p></section><section class="section" id="authors"><h2>นักเขียน</h2></section><section class="section" id="shop"><h2>ร้านค้า</h2></section><section class="section" id="submit"><h2>ส่งผลงาน</h2><p class="hint">ยังไม่เชื่อมระบบส่งข้อมูล</p></section><section class="section" id="contact"><h2>ติดต่อ</h2></section></main>
-<footer><div class="wrap">© บ้านจิ๋วแจ๋ว · เว็บไซต์ต้นแบบสำหรับพัฒนา · ยังไม่เชื่อมฐานข้อมูลและยังไม่เปิดให้บริการจริง</div></footer></body></html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff2f7"><title>นิยาย บ้านจิ๋วแจ๋ว</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="header"><a class="brand" href="#home"><b>♡</b><span><strong>นิยาย บ้านจิ๋วแจ๋ว</strong><small>บ้านแห่งเรื่องราวและจินตนาการ</small></span></a><button id="menuBtn" aria-label="เปิดเมนู">☰</button><nav id="nav"><a href="#home">หน้าแรก</a><a href="#library">คลังนิยาย</a><a href="#ebooks">นิยาย & อีบุ๊ก</a><a href="#authors">นักเขียน</a><a href="#activities">กิจกรรม</a><a href="#community">ชุมชนนักอ่าน</a><a href="#shop">ร้านค้า</a><a href="#contact">ติดต่อ</a></nav></header>
+<main id="home">
+<section class="hero"><div><label>WELCOME TO JIW JAEW</label><h1>เปิดประตูสู่โลก<br><em>แห่งจินตนาการ</em></h1><p>พื้นที่เล็ก ๆ ที่รวมเรื่องราวแสนอบอุ่น ความรัก การผจญภัย และนักเขียนมากความสามารถไว้ด้วยกัน</p><a class="btn" href="#library">เลือกนิยายที่ใช่</a> <a class="btn pale" href="#authors">พื้นที่ของนักเขียน</a></div><div class="art"><div class="sun"></div><div class="book one">♡</div><div class="book two">✧</div><span>✿</span></div></section>
+<section class="notice"><b>📢 กระดานประชาสัมพันธ์</b><p>ยินดีต้อนรับสู่บ้านจิ๋วแจ๋ว เว็บไซต์กำลังเตรียมพื้นที่สำหรับนักอ่านและนักเขียนทุกคน</p></section>
+<section class="section" id="library"><label>DISCOVER YOUR NEXT READ</label><h2>คลังนิยาย</h2><p>ค้นหาเรื่องราวที่อยากอ่านได้จากหมวดหมู่ที่ชอบ</p><div class="filters"><button class="active" data-cat="ทั้งหมด">ทั้งหมด</button><button data-cat="โรแมนติก">โรแมนติก</button><button data-cat="ดราม่า">ดราม่า</button><button data-cat="แฟนตาซี">แฟนตาซี</button><button data-cat="สืบสวน">สืบสวน</button><button data-cat="วาย">วาย</button></div>
+<div class="cards">
+<article data-cat="โรแมนติก"><div class="cover pink">♡<small>YOUR NEXT FAVORITE</small></div><label>โรแมนติก</label><h3>พื้นที่สำหรับนิยายเรื่องแรก</h3><p>นามปากกา: นักเขียนของบ้าน</p><p>ใส่คำโปรยสั้น ๆ ของนิยายเรื่องนี้ได้ที่ระบบจัดการหลังบ้าน</p></article>
+<article data-cat="แฟนตาซี"><div class="cover lilac">✧<small>MAGICAL STORIES</small></div><label>แฟนตาซี</label><h3>พื้นที่สำหรับนิยายเรื่องที่สอง</h3><p>นามปากกา: นักเขียนของบ้าน</p><p>ภาพปกและรายละเอียดทั้งหมดสามารถเพิ่มใหม่ได้ภายหลัง</p></article>
+<article data-cat="ดราม่า"><div class="cover peach">❀<small>HEARTWARMING TALES</small></div><label>ดราม่า</label><h3>พื้นที่สำหรับนิยายเรื่องที่สาม</h3><p>นามปากกา: นักเขียนของบ้าน</p><p>ตัวอย่างการ์ดนิยาย จะแสดงปก ชื่อเรื่อง ผู้เขียน และคำโปรย</p></article>
+</div><small class="hint">* ข้อมูลด้านบนเป็นตัวอย่างสำหรับจัดวางหน้าเว็บ ยังไม่ใช่รายการนิยายจริง</small></section>
+<section class="banner" id="ebooks"><div><label>READ • DREAM • REPEAT</label><h2>เรื่องราวดี ๆ รอให้คุณค้นพบ</h2><p>พบกับนิยายและอีบุ๊กจากนักเขียนในบ้านจิ๋วแจ๋ว</p></div><a class="btn white" href="#contact">ติดตามข่าวสาร</a></section>
+<section class="tiles"><article id="authors"><b>✍️</b><h3>พื้นที่ของนักเขียน</h3><p>เตรียมพื้นที่สำหรับแนะนำตัว ส่งผลงาน และติดตามข่าวสาร</p></article><article id="activities"><b>🎀</b><h3>กิจกรรมของบ้าน</h3><p>พบกิจกรรมสนุก ๆ ของรางวัล และข่าวประชาสัมพันธ์</p></article><article id="community"><b>💬</b><h3>ชุมชนนักอ่าน</h3><p>พื้นที่พูดคุย รีวิว แบ่งปันความประทับใจ และถามตอบ</p></article></section>
+<section class="shop" id="shop"><div><label>JIW JAEW MARKET</label><h2>ตลาดนัดบ้านจิ๋วแจ๋ว</h2><p>พื้นที่แนะนำสินค้าและของน่ารักจากบ้านของเรา</p></div><b>🛍️</b></section></main>
+<footer id="contact"><strong>♡ บ้านจิ๋วแจ๋ว</strong><p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p><small>© <span id="year"></span> บ้านจิ๋วแจ๋ว · เพิ่มช่องทางติดต่อภายหลัง</small></footer><script src="script.js"></script></body></html>
