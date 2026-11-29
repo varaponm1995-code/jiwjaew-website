@@ -114,3 +114,8 @@
  .news-copy strong{font-size:11px}
  .news-copy small{font-size:9px}
 }
+
+/* Header icon refinement v7 */
+.icon-action{font-family:system-ui,'Segoe UI Emoji',sans-serif;font-size:17px;line-height:1}
+.icon-action:hover{background:#fff2f7;border-color:#e9bfd0;color:#a94f75}
+@media(max-width:680px){.icon-action{font-size:15px}}
