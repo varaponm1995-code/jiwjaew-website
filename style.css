@@ -243,3 +243,5 @@
  #mainBanner .hero-slide[data-hero-slide="0"]{aspect-ratio:1170/394;min-height:0!important}
  #mainBanner .hero-slide[data-hero-slide="0"] .hero-hotspot{top:66%!important;height:13%!important}
 }
+
+.live-novels-area{margin:28px 0 8px}.live-novels-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}.live-novels-heading h3{margin:0;color:#85546d;font-size:20px}#supabaseStatus{font-size:12px;color:#9b7890}.live-novels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}.live-novel-card{overflow:hidden;border:1px solid #f0e1e8;border-radius:18px;background:#fff;box-shadow:0 5px 18px #8e56700d}.live-novel-cover{display:block;width:100%;height:230px;object-fit:cover;background:#fff0f6}.live-novel-cover-empty{display:grid;place-items:center;font-size:48px;color:#c4779a}.live-novel-body{padding:14px}.live-novel-body h4{margin:0 0 7px;color:#74475d;font-size:17px}.live-novel-author,.live-novel-summary{margin:5px 0;color:#8e7b85;font-size:13px;line-height:1.65}.live-novel-summary{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
