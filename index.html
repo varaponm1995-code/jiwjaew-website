@@ -112,6 +112,11 @@
       </div>
       <span class="library-count">9 หมวดนิยาย</span>
     </div>
+    <div class="catalog-tabs" role="tablist" aria-label="เลือกประเภทผลงาน">
+      <button class="catalog-tab active" type="button" role="tab" aria-selected="true" aria-controls="novelsPanel" data-catalog-tab="novels">📚 นิยาย</button>
+      <button class="catalog-tab" type="button" role="tab" aria-selected="false" aria-controls="ebooks" data-catalog-tab="ebooks">📖 อีบุ๊ก</button>
+    </div>
+    <div id="novelsPanel" class="catalog-panel" role="tabpanel">
     <div class="filters" aria-label="เลือกหมวดหมู่นิยาย">
       <button class="active" type="button" data-cat="ทั้งหมด">ทั้งหมด</button>
       <button type="button" data-cat="โรแมนติก">💕 โรแมนติก</button>
@@ -137,10 +142,11 @@
     </div>
     <p class="library-empty" id="libraryEmpty" hidden>ยังไม่มีหมวดนิยายที่ตรงกับคำค้นค่ะ</p>
     <small class="hint">* ขณะนี้เป็นหน้าหมวดหมู่เตรียมไว้ก่อน คุณสามารถเพิ่มปก ชื่อเรื่อง และรายละเอียดนิยายจริงได้เมื่อระบบจัดการนิยายพร้อมใช้งาน</small>
+    </div>
   </section>
 
   <!-- 6. แนะนำอีบุ๊ก -->
-  <section class="section ebook-section" id="ebooks">
+  <section class="section ebook-section" id="ebooks" hidden role="tabpanel" aria-label="รายการอีบุ๊ก">
     <div class="section-heading"><div><label>READ IT YOUR WAY</label><h2>แนะนำอีบุ๊ก</h2><p>รวมอีบุ๊กน่าอ่านจากนักเขียนในบ้านจิ๋วแจ๋ว</p></div><a class="text-link" href="#contact">ดูอีบุ๊กทั้งหมด →</a></div>
     <div class="ebook-feature">
       <div class="ebook-art"><span>📖</span><small>YOUR NEXT E-BOOK</small></div>
