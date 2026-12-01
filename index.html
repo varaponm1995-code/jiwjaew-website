@@ -32,10 +32,37 @@
   </nav>
 </header>
 <main id="home">
-  <!-- 1. แบนเนอร์หลัก -->
-  <section class="hero-image-banner" id="mainBanner" aria-label="แบนเนอร์หลัก">
-  <img src="jiwjaew-banner.webp.png" alt="บ้านจิ๋วแจ๋ว พื้นที่แห่งความฝันของนักเขียนทุกคน"> alt="บ้านจิ๋วแจ๋ว พื้นที่แห่งความฝันของนักเขียนทุกคน พร้อมภาพผู้ก่อตั้งในเสื้อโลโก้บ้านจิ๋วแจ๋ว" fetchpriority="high">
-</section>
+  <!-- 1. แบนเนอร์หลักแบบสไลด์ -->
+  <section class="hero-carousel" id="mainBanner" aria-label="แบนเนอร์หลัก">
+    <div class="hero-slide active" data-hero-slide="0">
+      <img src="jiwjaew-banner.webp.png" alt="บ้านจิ๋วแจ๋ว พื้นที่แห่งความฝันของนักเขียนทุกคน" fetchpriority="high">
+    </div>
+    <div class="hero-slide hero-slide-copy" data-hero-slide="1">
+      <div class="hero-slide-content">
+        <span>DISCOVER YOUR NEXT READ</span>
+        <h1>เรื่องราวดี ๆ <em>รอให้คุณค้นพบ</em></h1>
+        <p>เลือกอ่านนิยายหลากหลายแนว และค้นพบเรื่องโปรดเรื่องใหม่ได้ที่บ้านจิ๋วแจ๋ว</p>
+        <a href="#library">ไปคลังนิยาย</a>
+      </div>
+        <div class="hero-slide-decoration" aria-hidden="true">📚 ✨ 🌷</div>
+    </div>
+    <div class="hero-slide hero-slide-copy hero-slide-writer" data-hero-slide="2">
+      <div class="hero-slide-content">
+        <span>FOR EVERY STORYTELLER</span>
+        <h1>พื้นที่แห่งความฝัน<br><em>ของนักเขียนทุกคน</em></h1>
+        <p>แบ่งปันผลงาน แนะนำเรื่องราว และเติบโตไปด้วยกันในบ้านจิ๋วแจ๋ว</p>
+        <a href="#authors">รู้จักนักเขียน</a>
+      </div>
+      <div class="hero-slide-decoration" aria-hidden="true">✍️ 💗 📖</div>
+    </div>
+    <button class="hero-arrow hero-prev" type="button" aria-label="แบนเนอร์ก่อนหน้า">‹</button>
+    <button class="hero-arrow hero-next" type="button" aria-label="แบนเนอร์ถัดไป">›</button>
+    <div class="hero-pagination" aria-label="เลือกแบนเนอร์">
+      <button class="hero-dot active" type="button" data-slide="0" aria-label="แบนเนอร์ 1"></button>
+      <button class="hero-dot" type="button" data-slide="1" aria-label="แบนเนอร์ 2"></button>
+      <button class="hero-dot" type="button" data-slide="2" aria-label="แบนเนอร์ 3"></button>
+    </div>
+  </section>
 
   <!-- 2. กระดานข่าวสาร -->
   <section class="notice news-board" id="news">
