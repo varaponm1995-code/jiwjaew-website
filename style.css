@@ -247,3 +247,23 @@
 .live-novels-area{margin:28px 0 8px}.live-novels-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}.live-novels-heading h3{margin:0;color:#85546d;font-size:20px}#supabaseStatus{font-size:12px;color:#9b7890}.live-novels-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}.live-novel-card{overflow:hidden;border:1px solid #f0e1e8;border-radius:18px;background:#fff;box-shadow:0 5px 18px #8e56700d}.live-novel-cover{display:block;width:100%;height:230px;object-fit:cover;background:#fff0f6}.live-novel-cover-empty{display:grid;place-items:center;font-size:48px;color:#c4779a}.live-novel-body{padding:14px}.live-novel-body h4{margin:0 0 7px;color:#74475d;font-size:17px}.live-novel-author,.live-novel-summary{margin:5px 0;color:#8e7b85;font-size:13px;line-height:1.65}.live-novel-summary{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 .catalog-page{min-height:60vh;padding-top:28px}.catalog-page .library-section,.catalog-page .ebook-section{padding-left:9vw;padding-right:9vw}.bottom-nav a[aria-current="page"]{color:#c15f89;font-weight:600}@media(max-width:680px){.catalog-page .library-section,.catalog-page .ebook-section{padding-left:22px;padding-right:22px}}
+
+/* Combined novels and ebooks landing page */
+.catalog-hub{min-height:68vh;padding:54px 7vw 76px;background:linear-gradient(135deg,#fff9fc 0%,#fff 55%,#fbf7ff 100%)}
+.catalog-hub-intro{text-align:center;margin:0 auto 38px}
+.catalog-hub-intro h1{font:600 clamp(28px,4vw,42px) Mali,sans-serif;color:#a75d7e;margin:8px 0}
+.catalog-hub-intro p{color:#82747c;font-size:16px;margin:0}
+.catalog-choice{max-width:980px;margin:0 auto}
+.catalog-choice-heading{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px}
+.catalog-choice-heading h2{font:600 22px Mali,sans-serif;color:#4e4148;margin:0}
+.catalog-choice-heading>span{background:#e6f7ed;color:#4c9a70;border-radius:99px;padding:6px 13px;font-size:12px}
+.catalog-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.catalog-choice-card{min-height:270px;border:1px solid #f0dce6;border-radius:24px;padding:28px 22px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.catalog-choice-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #8c567018}
+.novel-choice{background:linear-gradient(145deg,#f9e3ed,#f2d5e4);color:#a9557b}
+.ebook-choice{background:linear-gradient(145deg,#eee6fa,#e4d9f3);color:#765b9a;border-color:#e5daf1}
+.catalog-choice-icon{font-size:48px;line-height:1;margin-bottom:15px}
+.catalog-choice-card strong{font:600 25px Mali,sans-serif;color:#352b31}
+.catalog-choice-card small{font-size:15px;color:#927a87;margin-top:8px}
+.catalog-choice-link{margin-top:22px;padding:10px 18px;border-radius:99px;background:#ffffffb8;font-size:13px;font-weight:600}
+@media(max-width:600px){.catalog-hub{padding:38px 22px 55px}.catalog-hub-intro{margin-bottom:28px}.catalog-hub-intro p{font-size:14px}.catalog-choice-heading h2{font-size:19px}.catalog-choice-grid{gap:12px}.catalog-choice-card{min-height:215px;padding:20px 10px;border-radius:20px}.catalog-choice-icon{font-size:40px}.catalog-choice-card strong{font-size:21px}.catalog-choice-card small{font-size:13px}.catalog-choice-link{font-size:11px;padding:9px 12px}}
