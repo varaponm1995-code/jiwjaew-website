@@ -173,3 +173,13 @@
 .hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:38px;height:38px;border:0;border-radius:50%;background:#ffffffd9;color:#9e5577;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 3px 14px #633b4b22}
 .hero-prev{left:16px}.hero-next{right:16px}
 @media(max-width:680px){.hero-slide{min-height:260px;aspect-ratio:auto}.hero-slide>img{object-fit:cover}.hero-slide-copy{padding:40px 28px 55px;min-height:280px}.hero-slide-content h1{font-size:30px}.hero-slide-content p{font-size:12px}.hero-slide-decoration{font-size:34px;padding:4px}.hero-arrow{width:30px;height:30px;font-size:22px}.hero-prev{left:7px}.hero-next{right:7px}}
+
+/* Ensure the home hero carousel always displays exactly one active slide */
+#mainBanner .hero-slide{display:none!important}
+#mainBanner .hero-slide.active{display:flex!important}
+#mainBanner .hero-slide[data-hero-slide="0"].active{display:block!important}
+#mainBanner .hero-slide[data-hero-slide="0"]>img{width:100%;height:auto;max-height:620px;object-fit:cover;position:static}
+#mainBanner .hero-slide-copy{min-height:394px}
+#mainBanner .hero-pagination{z-index:20}
+#mainBanner .hero-dot{pointer-events:auto}
+#mainBanner .hero-arrow{z-index:21}
