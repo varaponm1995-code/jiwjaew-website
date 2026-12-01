@@ -78,3 +78,24 @@ document.getElementById('siteSearch')?.addEventListener('submit', event => {
   show(0);
   restart();
 })();
+
+/* Switch between novel and ebook views within the same catalog area */
+(() => {
+  const tabs = [...document.querySelectorAll('[data-catalog-tab]')];
+  const novels = document.getElementById('novelsPanel');
+  const ebooks = document.getElementById('ebooks');
+  if (!tabs.length || !novels || !ebooks) return;
+  const activate = (name) => {
+    const showNovels = name === 'novels';
+    novels.hidden = !showNovels;
+    ebooks.hidden = showNovels;
+    tabs.forEach(tab => {
+      const active = tab.dataset.catalogTab === name;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+  };
+  tabs.forEach(tab => tab.addEventListener('click', () => activate(tab.dataset.catalogTab)));
+  activate('novels');
+})();
