@@ -63,3 +63,36 @@ document.querySelectorAll('.hero-dot').forEach(dot => {
     document.querySelectorAll('.hero-dot').forEach(item => item.classList.toggle('active', item === dot));
   });
 });
+
+/* Working main banner carousel */
+(() => {
+  const banner = document.getElementById('mainBanner');
+  if (!banner) return;
+  const slides = [...banner.querySelectorAll('[data-hero-slide]')];
+  const dots = [...banner.querySelectorAll('.hero-dot')];
+  if (!slides.length) return;
+  let current = 0;
+  let timer;
+  const show = (index) => {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('active', i === current);
+      slide.setAttribute('aria-hidden', String(i !== current));
+    });
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === current);
+      dot.setAttribute('aria-current', i === current ? 'true' : 'false');
+    });
+  };
+  const restart = () => {
+    window.clearInterval(timer);
+    timer = window.setInterval(() => show(current + 1), 5500);
+  };
+  dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); restart(); }));
+  banner.querySelector('.hero-prev')?.addEventListener('click', () => { show(current - 1); restart(); });
+  banner.querySelector('.hero-next')?.addEventListener('click', () => { show(current + 1); restart(); });
+  banner.addEventListener('mouseenter', () => window.clearInterval(timer));
+  banner.addEventListener('mouseleave', restart);
+  show(0);
+  restart();
+})();
