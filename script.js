@@ -99,3 +99,34 @@ document.getElementById('siteSearch')?.addEventListener('submit', event => {
   tabs.forEach(tab => tab.addEventListener('click', () => activate(tab.dataset.catalogTab)));
   activate('novels');
 })();
+
+/* Public read-only connection to the บ้านจิ๋วแจ๋ว Supabase project */
+(async () => {
+ const status=document.getElementById('supabaseStatus'),list=document.getElementById('liveNovels');
+ if(!status||!list)return;
+ const PROJECT_URL='https://yvkabslbsfxkdsearcxx.supabase.co';
+ const PUBLISHABLE_KEY='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
+ try{
+  if(!window.supabase?.createClient)throw new Error('โหลด Supabase client ไม่สำเร็จ');
+  const client=window.supabase.createClient(PROJECT_URL,PUBLISHABLE_KEY);
+  const {data,error}=await client.from('novels').select('*').eq('is_published',true);
+  if(error)throw error;
+  const rows=data||[];
+  status.textContent=rows.length?'เชื่อมต่อแล้ว · '+rows.length+' เรื่อง':'เชื่อมต่อแล้ว · ยังไม่มีนิยายที่เผยแพร่';
+  if(!rows.length){list.textContent='ยังไม่มีนิยายที่เผยแพร่ในขณะนี้ค่ะ';return;}
+  const pick=(row,keys)=>{for(const key of keys)if(row[key]!=null&&String(row[key]).trim())return row[key];return '';};
+  rows.forEach(row=>{
+   const card=document.createElement('article');card.className='live-novel-card';
+   const cover=pick(row,['cover_image_url','cover_url','cover_image','cover','image_url','thumbnail_url']);
+   if(cover){const img=document.createElement('img');img.className='live-novel-cover';img.src=cover;img.alt='ปก '+(pick(row,['title','name'])||'นิยาย');img.loading='lazy';card.appendChild(img);}
+   else{const ph=document.createElement('div');ph.className='live-novel-cover live-novel-cover-empty';ph.textContent='📖';card.appendChild(ph);}
+   const body=document.createElement('div');body.className='live-novel-body';
+   const title=document.createElement('h4');title.textContent=pick(row,['title','novel_title','name'])||'นิยายไม่มีชื่อ';body.appendChild(title);
+   const author=pick(row,['pen_name','author_name','author','writer_name']);
+   if(author){const p=document.createElement('p');p.className='live-novel-author';p.textContent='โดย '+author;body.appendChild(p);}
+   const summary=pick(row,['synopsis','description','summary','short_description']);
+   if(summary){const p=document.createElement('p');p.className='live-novel-summary';p.textContent=summary;body.appendChild(p);}
+   card.appendChild(body);list.appendChild(card);
+  });
+ }catch(error){console.error('Supabase novels:',error);status.textContent='ยังเชื่อมต่อไม่สำเร็จ · โปรดตรวจสอบ Policy และชื่อตาราง';list.textContent='ระบบยังดึงรายการนิยายไม่ได้ค่ะ กรุณาตรวจสอบการตั้งค่าฐานข้อมูล';}
+})();
