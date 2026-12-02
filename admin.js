@@ -27,6 +27,8 @@
     loginPanel.hidden = false;
     dashboard.hidden = true;
     $('logoutBtn').hidden = true;
+    $('changePasswordBtn').hidden = true;
+    $('passwordPanel').hidden = true;
     if (text) message(loginMessage, text, 'error');
   }
 
@@ -34,6 +36,7 @@
     loginPanel.hidden = true;
     dashboard.hidden = false;
     $('logoutBtn').hidden = false;
+    $('changePasswordBtn').hidden = false;
   }
 
   async function verifyAdmin(user) {
@@ -167,6 +170,48 @@
     } catch (err) {
       showLogin(err.message);
     }
+  });
+
+  $('changePasswordBtn').addEventListener('click', () => {
+    $('passwordPanel').hidden = !$('passwordPanel').hidden;
+    if (!$('passwordPanel').hidden) {
+      $('passwordForm').reset();
+      message($('passwordMessage'), '');
+      $('newPassword').focus();
+    }
+  });
+
+  $('cancelPasswordBtn').addEventListener('click', () => {
+    $('passwordPanel').hidden = true;
+    $('passwordForm').reset();
+    message($('passwordMessage'), '');
+  });
+
+  $('passwordForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const newPassword = $('newPassword').value;
+    const confirmPassword = $('confirmPassword').value;
+    if (newPassword.length < 8) {
+      message($('passwordMessage'), 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร', 'error');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      message($('passwordMessage'), 'รหัสผ่านทั้งสองช่องไม่ตรงกัน', 'error');
+      return;
+    }
+
+    const saveButton = $('savePasswordBtn');
+    saveButton.disabled = true;
+    message($('passwordMessage'), 'กำลังบันทึกรหัสผ่าน…');
+    const { error } = await client.auth.updateUser({ password: newPassword });
+    saveButton.disabled = false;
+
+    if (error) {
+      message($('passwordMessage'), 'เปลี่ยนรหัสผ่านไม่สำเร็จ: ' + error.message, 'error');
+      return;
+    }
+    $('passwordForm').reset();
+    message($('passwordMessage'), 'เปลี่ยนรหัสผ่านเรียบร้อยแล้วค่ะ กรุณาเก็บรหัสผ่านใหม่ไว้ในที่ปลอดภัย', 'success');
   });
 
   $('logoutBtn').addEventListener('click', async () => {
