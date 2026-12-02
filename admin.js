@@ -172,6 +172,29 @@
     }
   });
 
+  $('forgotPasswordBtn').addEventListener('click', async () => {
+    const email = $('email').value.trim();
+
+    if (!email) {
+      message(loginMessage, 'กรุณากรอกอีเมลก่อนกดลืมรหัสผ่านค่ะ', 'error');
+      $('email').focus();
+      return;
+    }
+
+    message(loginMessage, 'กำลังส่งลิงก์รีเซ็ตรหัสผ่าน…');
+
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: 'https://varaponm1995-code.github.io/jiwjaew-website/reset-password.html'
+    });
+
+    if (error) {
+      message(loginMessage, 'ส่งลิงก์ไม่สำเร็จ: ' + error.message, 'error');
+      return;
+    }
+
+    message(loginMessage, 'ส่งลิงก์รีเซ็ตรหัสผ่านแล้ว กรุณาตรวจสอบอีเมลค่ะ', 'success');
+  }); 
+
   $('changePasswordBtn').addEventListener('click', () => {
     $('passwordPanel').hidden = !$('passwordPanel').hidden;
     if (!$('passwordPanel').hidden) {
