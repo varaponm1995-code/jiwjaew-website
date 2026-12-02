@@ -9,10 +9,13 @@
 <body>
   <header class="topbar">
     <a class="brand" href="index.html">
-  <img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว">
-  บ้านจิ๋วแจ๋ว <span>ระบบจัดการ</span>
-</a>
-    <button id="logoutBtn" class="btn btn-light" hidden>ออกจากระบบ</button>
+      <img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว">
+      บ้านจิ๋วแจ๋ว <span>ระบบจัดการ</span>
+    </a>
+    <div class="topbar-actions">
+      <button id="changePasswordBtn" class="btn btn-light" hidden>เปลี่ยนรหัสผ่าน</button>
+      <button id="logoutBtn" class="btn btn-light" hidden>ออกจากระบบ</button>
+    </div>
   </header>
 
   <main class="wrap">
@@ -33,6 +36,21 @@
         <div><p class="eyebrow">ADMIN DASHBOARD</p><h1>จัดการคำขอส่งผลงาน</h1><p class="muted">ตรวจสอบและพิจารณาผลงานที่นักเขียนส่งเข้ามา</p></div>
         <button id="refreshBtn" class="btn btn-light">↻ รีเฟรช</button>
       </div>
+
+      <section id="passwordPanel" class="panel password-panel" hidden>
+        <div class="toolbar">
+          <h2>เปลี่ยนรหัสผ่านผู้ดูแล</h2>
+          <button id="cancelPasswordBtn" type="button" class="btn btn-light">ปิด</button>
+        </div>
+        <p class="muted">ตั้งรหัสผ่านใหม่สำหรับบัญชีผู้ดูแลนี้ โดยไม่ต้องออกจากระบบ</p>
+        <form id="passwordForm" class="password-form">
+          <label>รหัสผ่านใหม่<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+          <label>ยืนยันรหัสผ่านใหม่<input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+          <button id="savePasswordBtn" class="btn btn-primary" type="submit">บันทึกรหัสผ่านใหม่</button>
+        </form>
+        <p id="passwordMessage" class="message" role="status"></p>
+      </section>
+
       <div class="stats">
         <article class="stat"><span>ทั้งหมด</span><strong id="countAll">0</strong></article>
         <article class="stat"><span>รอพิจารณา</span><strong id="countPending">0</strong></article>
