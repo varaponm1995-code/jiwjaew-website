@@ -29,3 +29,28 @@ input:focus,select:focus,textarea:focus{outline:2px solid #f3bfd5;border-color:v
 .note-label{margin-top:15px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
 .message{font-size:13px;min-height:18px;color:var(--muted)}.message.error{color:#b74646}.message.success{color:#287747}
 @media(max-width:650px){.wrap{margin:24px auto;padding:0 13px 40px}.panel{padding:17px}.stats{grid-template-columns:repeat(2,1fr)}.welcome{align-items:flex-start;flex-direction:column}.toolbar{align-items:flex-start;flex-direction:column}.toolbar select{max-width:none}.card-head{flex-direction:column}.topbar{padding:0 15px}}
+
+
+/* พื้นหลังการ์ตูนบ้านจิ๋วแจ๋ว */
+body {
+  background-color: #fff3f8;
+  background-image:
+    linear-gradient(rgba(255, 247, 251, .18), rgba(255, 247, 251, .18)),
+    url("admin-background.png");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.login-panel {
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(5px);
+}
+
+@media (max-width: 650px) {
+  body {
+    background-attachment: scroll;
+    background-position: center top;
+  }
+}
