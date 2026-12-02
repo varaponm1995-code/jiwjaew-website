@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบหลังบ้าน | บ้านจิ๋วแจ๋ว</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">บ้านจิ๋วแจ๋ว <span>ระบบจัดการ</span></a>
+    <button id="logoutBtn" class="btn btn-light" hidden>ออกจากระบบ</button>
+  </header>
+
+  <main class="wrap">
+    <section id="loginPanel" class="panel login-panel">
+      <p class="eyebrow">ADMIN ACCESS</p>
+      <h1>เข้าสู่ระบบผู้ดูแล</h1>
+      <p class="muted">ใช้บัญชีผู้ดูแลที่มีสิทธิ์ในระบบเท่านั้น</p>
+      <form id="loginForm">
+        <label>อีเมล<input id="email" type="email" autocomplete="username" required></label>
+        <label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primary" type="submit">เข้าสู่ระบบ</button>
+      </form>
+      <p id="loginMessage" class="message" role="status"></p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="welcome">
+        <div><p class="eyebrow">ADMIN DASHBOARD</p><h1>จัดการคำขอส่งผลงาน</h1><p class="muted">ตรวจสอบและพิจารณาผลงานที่นักเขียนส่งเข้ามา</p></div>
+        <button id="refreshBtn" class="btn btn-light">↻ รีเฟรช</button>
+      </div>
+      <div class="stats">
+        <article class="stat"><span>ทั้งหมด</span><strong id="countAll">0</strong></article>
+        <article class="stat"><span>รอพิจารณา</span><strong id="countPending">0</strong></article>
+        <article class="stat"><span>อนุมัติแล้ว</span><strong id="countApproved">0</strong></article>
+        <article class="stat"><span>ไม่ผ่าน</span><strong id="countRejected">0</strong></article>
+      </div>
+      <section class="panel">
+        <div class="toolbar">
+          <h2>รายการส่งผลงาน</h2>
+          <select id="statusFilter" aria-label="กรองสถานะ">
+            <option value="all">ทุกสถานะ</option>
+            <option value="pending">รอพิจารณา</option>
+            <option value="approved">อนุมัติแล้ว</option>
+            <option value="rejected">ไม่ผ่าน</option>
+          </select>
+        </div>
+        <p id="dashboardMessage" class="message" role="status"></p>
+        <div id="submissionList" class="submission-list">
+          <p class="muted">กำลังโหลดข้อมูล…</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <template id="submissionTemplate">
+    <article class="submission-card">
+      <div class="card-head">
+        <div><span class="status"></span><h3 class="novel-title"></h3><p class="author"></p></div>
+        <time class="created"></time>
+      </div>
+      <dl class="details">
+        <div><dt>หมวดหมู่</dt><dd class="category"></dd></div>
+        <div><dt>ตอนตัวอย่าง</dt><dd class="samples"></dd></div>
+        <div><dt>อีเมลติดต่อ</dt><dd class="contact"></dd></div>
+      </dl>
+      <p class="synopsis"></p>
+      <div class="links"></div>
+      <label class="note-label">หมายเหตุจากแอดมิน<textarea class="admin-note" rows="2" placeholder="เขียนหมายเหตุถึงผู้เขียน (ถ้ามี)"></textarea></label>
+      <div class="actions">
+        <button class="btn btn-approve" data-action="approved">อนุมัติผลงาน</button>
+        <button class="btn btn-reject" data-action="rejected">ไม่อนุมัติ</button>
+        <button class="btn btn-light save-note" data-action="note">บันทึกหมายเหตุ</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
