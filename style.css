@@ -290,3 +290,8 @@ body {
     background-position: center top;
   }
 }
+/* ใช้พื้นหลังหลักร่วมกันทุกหน้า */
+.catalog-hub,
+.catalog-page {
+  background: transparent !important;
+}
