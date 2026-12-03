@@ -62,3 +62,30 @@
     bottom: 14px;
   }
 }
+
+.jw-chat-fab {
+  position: relative;
+}
+
+.jw-chat-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 23px;
+  height: 23px;
+  padding: 0 6px;
+  border-radius: 50px;
+  background: #e53935;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  z-index: 10;
+}
+
+.jw-chat-badge[hidden] {
+  display: none;
+}
