@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff2f7">
+  <title>ร้านค้า | บ้านจิ๋วแจ๋ว</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .shop-page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 48px 22px 70px;
+      min-height: 65vh;
+    }
+    .shop-intro {
+      text-align: center;
+      margin-bottom: 38px;
+    }
+    .shop-intro span {
+      color: #b45f83;
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+    .shop-intro h1 {
+      color: #995474;
+      font-size: clamp(30px, 4vw, 42px);
+      margin: 10px 0;
+    }
+    .shop-intro p {
+      color: #82747c;
+      font-size: 16px;
+    }
+    .shop-welcome {
+      background: linear-gradient(120deg,#d98aaa,#b99bcf);
+      color: white;
+      padding: 32px;
+      border-radius: 24px;
+      margin-bottom: 36px;
+    }
+    .shop-welcome h2 {
+      margin: 0 0 10px;
+      font-size: 25px;
+    }
+    .shop-welcome p {
+      margin: 0;
+      line-height: 1.8;
+    }
+    .shop-heading {
+      color: #995474;
+      margin: 34px 0 18px;
+    }
+    .shop-categories {
+      display: grid;
+      grid-template-columns: repeat(3,minmax(0,1fr));
+      gap: 16px;
+    }
+    .shop-category {
+      background: white;
+      border: 1px solid #f0dce6;
+      border-radius: 20px;
+      padding: 22px 15px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(107,66,83,.06);
+    }
+    .shop-category .icon {
+      font-size: 34px;
+      margin-bottom: 8px;
+    }
+    .shop-category h3 {
+      color: #995474;
+      font-size: 18px;
+      margin: 0 0 5px;
+    }
+    .shop-category p {
+      color: #887985;
+      font-size: 14px;
+      margin: 0;
+    }
+    .shop-empty {
+      background: white;
+      border: 1px solid #f0dce6;
+      border-radius: 22px;
+      padding: 42px 20px;
+      text-align: center;
+      color: #887985;
+      line-height: 1.8;
+      box-shadow: 0 8px 24px rgba(107,66,83,.06);
+    }
+    .shop-empty .icon {
+      font-size: 46px;
+      margin-bottom: 10px;
+    }
+    .shop-empty h2 {
+      color: #995474;
+    }
+    @media(max-width:650px) {
+      .shop-page { padding: 32px 16px 55px; }
+      .shop-welcome { padding: 24px; }
+      .shop-categories { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-top">
+    <div class="header-left">
+      <a class="brand" href="index.html" aria-label="บ้านจิ๋วแจ๋ว หน้าแรก">
+        <span class="brand-mark">
+          <img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว">
+        </span>
+        <span class="brand-copy">
+          <strong>บ้านจิ๋วแจ๋ว</strong>
+          <small>- นิยายรัก -</small>
+        </span>
+      </a>
+      <form class="site-search" id="siteSearch" role="search">
+        <input id="searchInput" type="search"
+          placeholder="ค้นหานิยาย / นามปากกา"
+          aria-label="ค้นหานิยายหรือนามปากกา">
+        <button type="submit" aria-label="ค้นหา">⌕</button>
+      </form>
+    </div>
+    <div class="header-actions">
+      <a class="submit-work" href="index.html#submit-work">⚑ ส่งผลงาน</a>
+      <a class="icon-action" href="index.html#notifications" title="การแจ้งเตือน">🔔</a>
+      <a class="icon-action" href="index.html#cart" title="ตะกร้าสินค้า">🛒</a>
+      <a class="icon-action" href="index.html#profile" title="โปรไฟล์">👤</a>
+      <button class="mobile-menu" id="menuBtn"
+        aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="nav" aria-label="เมนูหลัก">
+    <a href="index.html">หน้าแรก</a>
+    <a href="catalog.html">นิยายและอีบุ๊ก</a>
+    <a href="community.html">ชุมชนนักอ่าน</a>
+    <a href="authors.html">นักเขียน</a>
+    <a href="activities.html">กิจกรรม</a>
+    <a href="shop.html" aria-current="page">ร้านค้า</a>
+    <a href="contact.html">ติดต่อ</a>
+  </nav>
+</header>
+
+<main class="shop-page">
+  <section class="shop-intro">
+    <span>JIW JAEW MARKET</span>
+    <h1>ตลาดนัดบ้านจิ๋วแจ๋ว</h1>
+    <p>เลือกชมสินค้าและของน่ารัก ๆ จากบ้านจิ๋วแจ๋ว</p>
+  </section>
+
+  <section class="shop-welcome">
+    <h2>ยินดีต้อนรับสู่ตลาดนัดของเราค่ะ 🛍️</h2>
+    <p>
+      พื้นที่รวมสินค้า หนังสือ และของน่าสนใจ
+      สำหรับนักอ่านและนักเขียนบ้านจิ๋วแจ๋ว
+    </p>
+  </section>
+
+  <h2 class="shop-heading">🌷 เลือกชมตามหมวดหมู่</h2>
+
+  <section class="shop-categories">
+    <article class="shop-category">
+      <div class="icon">📚</div>
+      <h3>หนังสือและนิยาย</h3>
+      <p>หนังสือและผลงานจากนักเขียน</p>
+    </article>
+    <article class="shop-category">
+      <div class="icon">🎁</div>
+      <h3>สินค้าแนะนำ</h3>
+      <p>สินค้าและของน่าสนใจ</p>
+    </article>
+    <article class="shop-category">
+      <div class="icon">🌸</div>
+      <h3>สินค้าจากนักเขียน</h3>
+      <p>เลือกชมสินค้าจากนักเขียน</p>
+    </article>
+  </section>
+
+  <h2 class="shop-heading">💗 สินค้าทั้งหมด</h2>
+
+  <section class="shop-empty">
+    <div class="icon">🛍️</div>
+    <h2>กำลังเตรียมสินค้าเข้าร้าน</h2>
+    <p>
+      เร็ว ๆ นี้ พบกับหนังสือและสินค้าอีกมากมาย
+      ที่จะนำมาให้เลือกชมในตลาดนัดบ้านจิ๋วแจ๋วค่ะ
+    </p>
+  </section>
+</main>
+
+<footer id="siteFooter">
+  <strong>♡ บ้านจิ๋วแจ๋ว</strong>
+  <p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p>
+  <small>© 2026 บ้านจิ๋วแจ๋ว</small>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
