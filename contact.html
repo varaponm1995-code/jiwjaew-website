@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff2f7">
+  <title>ติดต่อบ้านจิ๋วแจ๋ว | บ้านจิ๋วแจ๋ว</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .contact-page {
+      max-width: 1100px;
+      margin: auto;
+      padding: 48px 22px 70px;
+    }
+    .contact-intro {
+      text-align: center;
+      margin-bottom: 38px;
+    }
+    .contact-intro span {
+      color: #b45f83;
+      font-size: 12px;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+    .contact-intro h1 {
+      color: #995474;
+      font-size: clamp(30px, 5vw, 42px);
+      margin: 10px 0;
+    }
+    .contact-intro p {
+      color: #82747c;
+      line-height: 1.8;
+    }
+    .contact-welcome {
+      background: linear-gradient(120deg,#d98aaa,#b99bcf);
+      color: white;
+      padding: 32px;
+      border-radius: 26px;
+      margin-bottom: 34px;
+    }
+    .contact-welcome h2 {
+      margin: 0 0 10px;
+      font-size: 25px;
+    }
+    .contact-welcome p {
+      margin: 0;
+      line-height: 1.8;
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 22px;
+    }
+    .contact-card {
+      background: white;
+      border: 1px solid #f0dce6;
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: 0 8px 24px rgba(107,66,83,.06);
+    }
+    .contact-card h2 {
+      color: #995474;
+      font-size: 22px;
+      margin: 0 0 18px;
+    }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 0;
+      border-bottom: 1px solid #f8eaf0;
+    }
+    .contact-item:last-child { border-bottom: 0; }
+    .contact-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: #fff0f5;
+      font-size: 23px;
+    }
+    .contact-item strong {
+      display: block;
+      color: #68485a;
+      margin-bottom: 4px;
+    }
+    .contact-item a {
+      color: #a65d7e;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    .contact-item small { color: #96858d; }
+    .donate-section {
+      margin-top: 30px;
+      background: white;
+      border: 1px solid #f0dce6;
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 8px 24px rgba(107,66,83,.06);
+    }
+    .donate-section h2 {
+      color: #995474;
+      text-align: center;
+      margin: 0 0 10px;
+    }
+    .donate-desc {
+      color: #82747c;
+      text-align: center;
+      line-height: 1.8;
+      margin-bottom: 25px;
+    }
+    .donate-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .qr-area {
+      text-align: center;
+      background: #fff5f8;
+      border-radius: 20px;
+      padding: 22px;
+    }
+    .qr-area img {
+      display: block;
+      width: min(100%,330px);
+      height: auto;
+      margin: 15px auto;
+      border-radius: 12px;
+      background: white;
+    }
+    .bank-area {
+      background: #fff8eb;
+      border-radius: 20px;
+      padding: 24px;
+      color: #684f43;
+    }
+    .bank-area h3 {
+      margin-top: 0;
+      color: #995474;
+    }
+    .bank-row {
+      padding: 11px 0;
+      border-bottom: 1px solid #f0e4d5;
+      line-height: 1.6;
+    }
+    .bank-row:last-of-type { border-bottom: 0; }
+    .copy-account {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px;
+      border: 0;
+      border-radius: 30px;
+      background: #d98aaa;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .donate-thanks {
+      text-align: center;
+      color: #a65d7e;
+      margin: 25px 0 0;
+    }
+    @media(max-width:700px) {
+      .contact-grid,.donate-content {
+        grid-template-columns: 1fr;
+      }
+      .contact-page { padding: 30px 15px 50px; }
+      .contact-welcome,.contact-card,.donate-section {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-top">
+    <div class="header-left">
+      <a class="brand" href="index.html" aria-label="บ้านจิ๋วแจ๋ว หน้าแรก">
+        <span class="brand-mark">
+          <img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว">
+        </span>
+        <span class="brand-copy">
+          <strong>บ้านจิ๋วแจ๋ว</strong>
+          <small>- นิยายรัก -</small>
+        </span>
+      </a>
+      <form class="site-search" id="siteSearch" role="search">
+        <input id="searchInput" type="search"
+          placeholder="ค้นหานิยาย / นามปากกา"
+          aria-label="ค้นหานิยายหรือนามปากกา">
+        <button type="submit" aria-label="ค้นหา">⌕</button>
+      </form>
+    </div>
+    <div class="header-actions">
+      <a class="submit-work" href="index.html#submit-work">⚑ ส่งผลงาน</a>
+      <a class="icon-action" href="index.html#notifications" title="การแจ้งเตือน">🔔</a>
+      <a class="icon-action" href="index.html#cart" title="ตะกร้าสินค้า">🛒</a>
+      <a class="icon-action" href="index.html#profile" title="โปรไฟล์">👤</a>
+      <button class="mobile-menu" id="menuBtn"
+        aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+    </div>
+  </div>
+  <nav class="bottom-nav" id="nav" aria-label="เมนูหลัก">
+    <a href="index.html">หน้าแรก</a>
+    <a href="catalog.html">นิยายและอีบุ๊ก</a>
+    <a href="community.html">ชุมชนนักอ่าน</a>
+    <a href="authors.html">นักเขียน</a>
+    <a href="activities.html">กิจกรรม</a>
+    <a href="shop.html">ร้านค้า</a>
+    <a href="contact.html" aria-current="page">ติดต่อ</a>
+  </nav>
+</header>
+
+<main class="contact-page">
+  <section class="contact-intro">
+    <span>JIW JAEW CONTACT</span>
+    <h1>ติดต่อบ้านจิ๋วแจ๋ว</h1>
+    <p>เรายินดีรับฟังทุกคำถาม ข้อเสนอแนะ และพร้อมพูดคุยกับทุกคนเสมอ ♡</p>
+  </section>
+
+  <section class="contact-welcome">
+    <h2>ยินดีต้อนรับทุกการติดต่อ 💗</h2>
+    <p>ไม่ว่าจะเป็นนักอ่าน นักเขียน หรือผู้ที่สนใจบ้านจิ๋วแจ๋ว
+      สามารถเลือกช่องทางที่สะดวกเพื่อติดต่อทีมงานได้เลยค่ะ</p>
+  </section>
+
+  <section class="contact-grid">
+    <div class="contact-card">
+      <h2>💌 ช่องทางติดต่อ</h2>
+
+      <div class="contact-item">
+        <div class="contact-icon">📘</div>
+        <div>
+          <strong>Facebook</strong>
+          <a href="https://www.facebook.com/JiwJeawWriter"
+            target="_blank" rel="noopener">เพจบ้านจิ๋วแจ๋ว</a>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-icon">💚</div>
+        <div>
+          <strong>LINE</strong>
+          <a href="https://line.me/ti/p/S0lMRnP98m"
+            target="_blank" rel="noopener">เพิ่มเพื่อนทาง LINE</a>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <strong>อีเมล</strong>
+          <a href="mailto:varapon.m1995@gmail.com">
+            varapon.m1995@gmail.com
+          </a>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div class="contact-icon">💬</div>
+        <div>
+          <strong>แชตสดผ่านเว็บไซต์</strong>
+          <small>ระบบแชตสดกำลังอยู่ระหว่างการพัฒนา</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-card">
+      <h2>🌷 เวลาติดต่อทีมงาน</h2>
+      <p style="color:#82747c;line-height:1.9">
+        สามารถส่งข้อความถึงเราได้ตลอดเวลา
+        ผ่าน Facebook, LINE หรืออีเมล
+        ทีมงานจะทยอยตอบกลับเมื่อได้รับข้อความ
+      </p>
+      <p style="color:#a65d7e;line-height:1.9">
+        ขอบคุณที่แวะมาพูดคุยและเป็นส่วนหนึ่งของบ้านจิ๋วแจ๋วค่ะ ♡
+      </p>
+    </div>
+  </section>
+
+  <section class="donate-section">
+    <h2>🎀 สนับสนุนบ้านจิ๋วแจ๋ว</h2>
+    <p class="donate-desc">
+      ทุกการสนับสนุนช่วยให้เราพัฒนาเว็บไซต์
+      และสร้างพื้นที่แห่งความสุขสำหรับนักอ่านและนักเขียนต่อไป
+    </p>
+
+    <div class="donate-content">
+      <div class="qr-area">
+        <h3 style="color:#995474">สแกน QR Code เพื่อโดเนท</h3>
+        <img src="donation-qr.webp"
+          alt="QR Code PromptPay สำหรับสนับสนุนบ้านจิ๋วแจ๋ว">
+        <small style="color:#96858d">
+          กรุณาตรวจสอบชื่อผู้รับก่อนยืนยันการโอนเงิน
+        </small>
+      </div>
+
+      <div class="bank-area">
+        <h3>🏦 สนับสนุนผ่านบัญชีธนาคาร</h3>
+        <div class="bank-row">
+          <strong>ธนาคาร</strong><br>
+          ไทยพาณิชย์ (SCB)
+        </div>
+        <div class="bank-row">
+          <strong>ชื่อบัญชี</strong><br>
+          วราพร เอมอยู่
+        </div>
+        <div class="bank-row">
+          <strong>เลขบัญชี</strong><br>
+          <span id="accountNumber">1605745214</span>
+        </div>
+        <button class="copy-account" id="copyAccount" type="button">
+          📋 คัดลอกเลขบัญชี
+        </button>
+        <p id="copyMessage" role="status"
+          style="text-align:center;color:#56865e;font-size:13px"></p>
+      </div>
+    </div>
+
+    <p class="donate-thanks">
+      ♡ ขอบคุณทุกกำลังใจและทุกการสนับสนุนจากใจ ♡
+    </p>
+  </section>
+</main>
+
+<footer id="siteFooter">
+  <strong>♡ บ้านจิ๋วแจ๋ว</strong>
+  <p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p>
+  <small>© 2026 บ้านจิ๋วแจ๋ว</small>
+</footer>
+
+<script src="script.js"></script>
+<script>
+  document.getElementById("copyAccount").addEventListener("click", async () => {
+    const number = "1605745214";
+    const message = document.getElementById("copyMessage");
+    try {
+      await navigator.clipboard.writeText(number);
+      message.textContent = "คัดลอกเลขบัญชีแล้วค่ะ";
+    } catch (error) {
+      message.textContent = "กรุณาคัดลอกเลขบัญชีด้วยตนเอง: " + number;
+    }
+  });
+</script>
+</body>
+</html>
