@@ -50,7 +50,10 @@
     const root = document.createElement("div");
     root.id = "jiwjaew-chat-root";
     root.innerHTML = `
-      <button class="jw-chat-fab" type="button" aria-label="เปิดแชตสด">💬</button>
+     <button class="jw-chat-fab" type="button" aria-label="เปิดแชตสด">
+  <span aria-hidden="true">💬</span>
+  <span class="jw-chat-fab-label">แชตสด</span>
+</button>
       <section class="jw-chat-panel" aria-label="แชตสดบ้านจิ๋วแจ๋ว" hidden>
         <header class="jw-chat-head"><div><strong>แชตสดบ้านจิ๋วแจ๋ว</strong><small>พูดคุยกับทีมงานได้ที่นี่ค่ะ</small></div><button class="jw-chat-close" type="button" aria-label="ปิดแชต">×</button></header>
         <div class="jw-chat-name"><label for="jwChatName">ชื่อที่ใช้สนทนา</label><input id="jwChatName" maxlength="60" placeholder="กรอกชื่อของคุณ"><button id="jwChatStart" type="button">เริ่มสนทนา</button></div>
