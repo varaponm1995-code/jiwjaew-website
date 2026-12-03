@@ -19,3 +19,46 @@
 .jw-chat-embed span{font-size:11px;letter-spacing:2px;font-weight:700;color:#b45f83}
 .jw-chat-embed h2{color:#995474;margin:8px 0}.jw-chat-embed p{color:#82747c}
 @media(max-width:600px){.jw-chat-fab{right:14px;bottom:14px;width:56px;height:56px}.jw-chat-panel{right:10px;bottom:80px;width:calc(100vw - 20px);height:min(470px,calc(100vh - 100px))}.jw-chat-embed{padding:22px}}
+
+/* ปรับปุ่มแชตให้เด่นชัดขึ้น */
+.jw-chat-fab {
+  width: 76px;
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ec8db5, #b77acb);
+  color: #ffffff;
+  font-size: 36px;
+  line-height: 1;
+  font-weight: 700;
+  box-shadow: 0 5px 18px rgba(153, 84, 116, 0.4),
+              0 0 0 4px rgba(236, 141, 181, 0.2);
+}
+
+.jw-chat-fab::after {
+  content: "แชต";
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.jw-chat-fab:hover {
+  transform: scale(1.07);
+}
+
+/* ปรับขนาดสำหรับมือถือ */
+@media (max-width: 600px) {
+  .jw-chat-fab {
+    width: 68px;
+    height: 68px;
+    font-size: 32px;
+    right: 14px;
+    bottom: 14px;
+  }
+}
