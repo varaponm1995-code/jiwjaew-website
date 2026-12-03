@@ -269,4 +269,24 @@
 @media(max-width:600px){.catalog-hub{padding:38px 22px 55px}.catalog-hub-intro{margin-bottom:28px}.catalog-hub-intro p{font-size:14px}.catalog-choice-heading h2{font-size:19px}.catalog-choice-grid{gap:12px}.catalog-choice-card{min-height:215px;padding:20px 10px;border-radius:20px}.catalog-choice-icon{font-size:40px}.catalog-choice-card strong{font-size:21px}.catalog-choice-card small{font-size:13px}.catalog-choice-link{font-size:11px;padding:9px 12px}}
 
 .live-novel-category{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:99px;background:#fff1f6;color:#a65379;font-size:11px}
-#liveNovels{scroll-margin-top:150px}
+#liveNovels{scroll-margin-top:150px} /* พื้นหลังชิวาวาบ้านจิ๋วแจ๋วทุกหน้าของเว็บไซต์ */
+body {
+  background-color: #fff3f8;
+  background-image:
+    linear-gradient(
+      rgba(255, 247, 251, 0.18),
+      rgba(255, 247, 251, 0.18)
+    ),
+    url("admin-background-v2.png");
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+@media (max-width: 650px) {
+  body {
+    background-attachment: scroll;
+    background-position: center top;
+  }
+}
