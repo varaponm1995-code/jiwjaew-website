@@ -66,7 +66,9 @@
     document.body.appendChild(root);
 
     const panel = root.querySelector(".jw-chat-panel");
-    const fab = root.querySelector(".jw-chat-fab");
+    const fab = root.querySelector(".jw-chat-fab"); 
+    const badge = root.querySelector("#jwChatBadge");
+    let lastMessageCount = 0;
     const nameWrap = root.querySelector(".jw-chat-name");
     const nameInput = root.querySelector("#jwChatName");
     const startBtn = root.querySelector("#jwChatStart");
@@ -74,14 +76,28 @@
     const messagesEl = root.querySelector(".jw-chat-messages");
     const form = root.querySelector(".jw-chat-send");
     const messageInput = root.querySelector("#jwChatMessage");
-    const status = root.querySelector(".jw-chat-status");
+    const status = root.querySelector(".jw-chat-status"); 
+    
+    function updateChatBadge(count) {
+    const unread = Math.max(0, count);
+
+  if (unread > 0) {
+    badge.textContent = unread > 99 ? "99+" : String(unread);
+    badge.hidden = false;
+  } else {
+    badge.hidden = true;
+  }
+}
     nameInput.value = localStorage.getItem(NAME_KEY) || "";
     const setStatus = value => { status.textContent = value || ""; };
 
     function openPanel() {
       panel.hidden = false;
       if (localStorage.getItem(THREAD_KEY)) {
-        nameWrap.hidden = true; conversation.hidden = false; loadMessages();
+      nameWrap.hidden = true;
+      conversation.hidden = false;
+      updateChatBadge(0);
+      loadMessages();
       }
     }
     fab.addEventListener("click", openPanel);
