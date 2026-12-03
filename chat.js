@@ -179,6 +179,49 @@
     });
 
     if (localStorage.getItem(THREAD_KEY)) { nameWrap.hidden = true; conversation.hidden = false; }
+let lastAdminMessageAt = null;
+
+async function checkNewAdminMessages() {
+  const id = localStorage.getItem(THREAD_KEY);
+  if (!id) return;
+
+  const { data, error } = await db
+    .from("chat_messages")
+    .select("id,created_at")
+    .eq("thread_id", id)
+    .eq("sender_type", "admin")
+    .order("created_at", { ascending: false })
+    .limit(1);
+
+  if (error) {
+    console.error("Chat notification error:", error);
+    return;
+  }
+
+  if (!data || data.length === 0) return;
+
+  const latest = data[0].created_at;
+
+  if (lastAdminMessageAt === null) {
+    lastAdminMessageAt = latest;
+    return;
+  }
+
+  if (latest !== lastAdminMessageAt) {
+    lastAdminMessageAt = latest;
+
+    if (panel.hidden) {
+      const { count, error: countError } = await db
+        .from("chat_messages")
+        .select("id", { count: "exact", head: true })
+        .eq("thread_id", id)
+        .eq("sender_type", "admin")
+        .gt("created_at", latest);
+
+      if (!countError) updateChatBadge(count || 1);
+    }
+  }
+}    
     window.setInterval(() => { if (!panel.hidden && !conversation.hidden) loadMessages(); }, 5000);
   }
 
