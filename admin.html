@@ -1,107 +1,249 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ระบบหลังบ้าน | บ้านจิ๋วแจ๋ว</title>
-  <link rel="stylesheet" href="admin.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หลังบ้านแอดมิน | บ้านจิ๋วแจ๋ว</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff5f8;color:#68485a;font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:24px;padding:12px 20px;background:#d98aaa;color:white;font-weight:bold}
+input{width:100%;padding:13px;border:1px solid #ead5df;border-radius:12px;margin:7px 0 15px}
+.wrap{max-width:1100px;margin:35px auto;padding:18px}
+.card{background:white;border-radius:20px;padding:22px;box-shadow:0 5px 22px #6b425018}
+h1,h2{color:#995474}
+#loginBox{max-width:420px;margin:70px auto}
+#dashboard{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.chat-layout{display:grid;grid-template-columns:320px 1fr;gap:16px}
+#threadList{max-height:650px;overflow:auto}
+.thread{padding:14px;border-bottom:1px solid #f1e2e9;cursor:pointer;border-radius:12px}
+.thread:hover,.thread.active{background:#fff0f5}
+.thread small{display:block;color:#987d8b;margin-top:5px}
+#messages{height:440px;overflow:auto;background:#fffafd;border-radius:14px;padding:15px;margin:12px 0}
+.msg{max-width:80%;padding:12px 15px;border-radius:16px;margin:9px 0;background:#f5e8ef;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.admin{margin-left:auto;background:#d98aaa;color:white}
+.msg small{display:block;font-size:11px;opacity:.7;margin-top:5px}
+.reply{display:flex;gap:8px}
+.reply input{margin:0;flex:1}
+#notice{margin:12px 0;color:#995474}
+@media(max-width:700px){
+ .chat-layout{grid-template-columns:1fr}
+ #threadList{max-height:230px}
+ #messages{height:350px}
+}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="index.html">
-      <img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว">
-      บ้านจิ๋วแจ๋ว <span>ระบบจัดการ</span>
-    </a>
-    <div class="topbar-actions">
-      <button id="changePasswordBtn" class="btn btn-light" hidden>เปลี่ยนรหัสผ่าน</button>
-      <button id="logoutBtn" class="btn btn-light" hidden>ออกจากระบบ</button>
-    </div>
-  </header>
+<div class="wrap">
 
-  <main class="wrap">
-    <section id="loginPanel" class="panel login-panel">
-      <p class="eyebrow">ADMIN ACCESS</p>
-      <h1>เข้าสู่ระบบผู้ดูแล</h1>
-      <p class="muted">ใช้บัญชีผู้ดูแลที่มีสิทธิ์ในระบบเท่านั้น</p>
-      <form id="loginForm">
-        <label>อีเมล<input id="email" type="email" autocomplete="username" required></label>
-        <label>รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required></label>
-        <button class="btn btn-primary" type="submit">เข้าสู่ระบบ</button>
-      </form>
-     <p id="loginMessage" class="message" role="status"></p>
-
-<button id="forgotPasswordBtn" class="btn btn-light" type="button">
-  ลืมรหัสผ่าน?
-</button>
+<section id="loginBox" class="card">
+<h1>🌸 บ้านจิ๋วแจ๋ว</h1>
+<h2>เข้าสู่ระบบแอดมิน</h2>
+<form id="loginForm">
+<label>อีเมล</label>
+<input id="email" type="email" required placeholder="อีเมลแอดมิน">
+<label>รหัสผ่าน</label>
+<input id="password" type="password" required placeholder="รหัสผ่าน">
+<button type="submit">เข้าสู่ระบบ</button>
+</form>
+<p id="loginNotice"></p>
 </section>
 
-    <section id="dashboard" hidden>
-      <div class="welcome">
-        <div><p class="eyebrow">ADMIN DASHBOARD</p><h1>จัดการคำขอส่งผลงาน</h1><p class="muted">ตรวจสอบและพิจารณาผลงานที่นักเขียนส่งเข้ามา</p></div>
-        <button id="refreshBtn" class="btn btn-light">↻ รีเฟรช</button>
-      </div>
+<section id="dashboard">
+<div class="top">
+<div>
+<h1>💗 หลังบ้านบ้านจิ๋วแจ๋ว</h1>
+<p id="adminEmail"></p>
+</div>
+<div>
+<button id="refreshBtn">รีเฟรช</button>
+<button id="logoutBtn">ออกจากระบบ</button>
+</div>
+</div>
 
-      <section id="passwordPanel" class="panel password-panel" hidden>
-        <div class="toolbar">
-          <h2>เปลี่ยนรหัสผ่านผู้ดูแล</h2>
-          <button id="cancelPasswordBtn" type="button" class="btn btn-light">ปิด</button>
-        </div>
-        <p class="muted">ตั้งรหัสผ่านใหม่สำหรับบัญชีผู้ดูแลนี้ โดยไม่ต้องออกจากระบบ</p>
-        <form id="passwordForm" class="password-form">
-          <label>รหัสผ่านใหม่<input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></label>
-          <label>ยืนยันรหัสผ่านใหม่<input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></label>
-          <button id="savePasswordBtn" class="btn btn-primary" type="submit">บันทึกรหัสผ่านใหม่</button>
-        </form>
-        <p id="passwordMessage" class="message" role="status"></p>
-      </section>
+<div class="chat-layout">
+<div class="card">
+<h2>💬 รายการแชต</h2>
+<div id="threadList">กำลังโหลด...</div>
+</div>
 
-      <div class="stats">
-        <article class="stat"><span>ทั้งหมด</span><strong id="countAll">0</strong></article>
-        <article class="stat"><span>รอพิจารณา</span><strong id="countPending">0</strong></article>
-        <article class="stat"><span>อนุมัติแล้ว</span><strong id="countApproved">0</strong></article>
-        <article class="stat"><span>ไม่ผ่าน</span><strong id="countRejected">0</strong></article>
-      </div>
-      <section class="panel">
-        <div class="toolbar">
-          <h2>รายการส่งผลงาน</h2>
-          <select id="statusFilter" aria-label="กรองสถานะ">
-            <option value="all">ทุกสถานะ</option>
-            <option value="pending">รอพิจารณา</option>
-            <option value="approved">อนุมัติแล้ว</option>
-            <option value="rejected">ไม่ผ่าน</option>
-          </select>
-        </div>
-        <p id="dashboardMessage" class="message" role="status"></p>
-        <div id="submissionList" class="submission-list">
-          <p class="muted">กำลังโหลดข้อมูล…</p>
-        </div>
-      </section>
-    </section>
-  </main>
+<div class="card">
+<h2 id="chatTitle">เลือกห้องสนทนา</h2>
+<div id="messages"></div>
+<form id="replyForm" class="reply">
+<input id="replyText" placeholder="พิมพ์ข้อความตอบกลับ..." autocomplete="off" disabled>
+<button id="sendBtn" type="submit" disabled>ส่ง</button>
+</form>
+<p id="notice"></p>
+</div>
+</div>
+</section>
+</div>
 
-  <template id="submissionTemplate">
-    <article class="submission-card">
-      <div class="card-head">
-        <div><span class="status"></span><h3 class="novel-title"></h3><p class="author"></p></div>
-        <time class="created"></time>
-      </div>
-      <dl class="details">
-        <div><dt>หมวดหมู่</dt><dd class="category"></dd></div>
-        <div><dt>ตอนตัวอย่าง</dt><dd class="samples"></dd></div>
-        <div><dt>อีเมลติดต่อ</dt><dd class="contact"></dd></div>
-      </dl>
-      <p class="synopsis"></p>
-      <div class="links"></div>
-      <label class="note-label">หมายเหตุจากแอดมิน<textarea class="admin-note" rows="2" placeholder="เขียนหมายเหตุถึงผู้เขียน (ถ้ามี)"></textarea></label>
-      <div class="actions">
-        <button class="btn btn-approve" data-action="approved">อนุมัติผลงาน</button>
-        <button class="btn btn-reject" data-action="rejected">ไม่อนุมัติ</button>
-        <button class="btn btn-light save-note" data-action="note">บันทึกหมายเหตุ</button>
-      </div>
-    </article>
-  </template>
+<script>
+const SUPABASE_URL = "https://yvkabslbsfxkdsearcxx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js"></script>
+let currentThread = null;
+
+const $ = id => document.getElementById(id);
+const notice = text => $("notice").textContent = text;
+
+async function checkAdmin(){
+  const {data:{session}} = await db.auth.getSession();
+  if(!session) return false;
+
+  const {data,error} = await db
+    .from("user_roles")
+    .select("is_admin")
+    .eq("user_id",session.user.id)
+    .maybeSingle();
+
+  if(error || !data || data.is_admin !== true){
+    await db.auth.signOut();
+    $("loginNotice").textContent = "บัญชีนี้ไม่มีสิทธิ์แอดมิน";
+    return false;
+  }
+
+  $("adminEmail").textContent = session.user.email;
+  $("loginBox").style.display = "none";
+  $("dashboard").style.display = "block";
+  await loadThreads();
+  return true;
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  $("loginNotice").textContent = "กำลังเข้าสู่ระบบ...";
+  const {error} = await db.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+  if(error){
+    $("loginNotice").textContent = "เข้าสู่ระบบไม่สำเร็จ: "+error.message;
+    return;
+  }
+  await checkAdmin();
+});
+
+async function loadThreads(){
+  $("threadList").textContent = "กำลังโหลดรายการ...";
+  const {data,error} = await db
+    .from("chat_threads")
+    .select("*")
+    .order("updated_at",{ascending:false});
+
+  if(error){
+    $("threadList").textContent = "โหลดรายการไม่สำเร็จ: "+error.message;
+    return;
+  }
+
+  $("threadList").innerHTML = "";
+  if(!data || data.length===0){
+    $("threadList").textContent = "ยังไม่มีห้องสนทนา";
+    return;
+  }
+
+  data.forEach(thread=>{
+    const item=document.createElement("div");
+    item.className="thread"+(currentThread===thread.id?" active":"");
+    const name=document.createElement("strong");
+    name.textContent=thread.guest_name || "ผู้เข้าชม";
+    const status=document.createElement("small");
+    status.textContent="สถานะ: "+(thread.status || "open");
+    item.append(name,status);
+    item.addEventListener("click",()=>openThread(thread));
+    $("threadList").appendChild(item);
+  });
+}
+
+async function openThread(thread){
+  currentThread=thread.id;
+  $("chatTitle").textContent="แชตกับ "+(thread.guest_name || "ผู้เข้าชม");
+  $("replyText").disabled=false;
+  $("sendBtn").disabled=false;
+  $("messages").textContent="กำลังโหลดข้อความ...";
+  notice("");
+
+  await loadMessages();
+  await loadThreads();
+}
+
+async function loadMessages(){
+  if(!currentThread)return;
+  const {data,error}=await db
+    .from("chat_messages")
+    .select("*")
+    .eq("thread_id",currentThread)
+    .order("created_at",{ascending:true});
+
+  if(error){
+    $("messages").textContent="โหลดข้อความไม่สำเร็จ: "+error.message;
+    return;
+  }
+
+  $("messages").innerHTML="";
+  (data || []).forEach(message=>{
+    const bubble=document.createElement("div");
+    bubble.className="msg"+(message.sender_type==="admin"?" admin":"");
+    const content=document.createElement("div");
+    content.textContent=message.message;
+    const time=document.createElement("small");
+    time.textContent=new Date(message.created_at).toLocaleString("th-TH");
+    bubble.append(content,time);
+    $("messages").appendChild(bubble);
+  });
+  $("messages").scrollTop=$("messages").scrollHeight;
+}
+
+$("replyForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const message=$("replyText").value.trim();
+  if(!message || !currentThread)return;
+
+  $("sendBtn").disabled=true;
+  notice("กำลังส่งข้อความ...");
+
+  const {error}=await db.from("chat_messages").insert({
+    thread_id:currentThread,
+    sender_type:"admin",
+    message:message,
+    is_read:false
+  });
+
+  $("sendBtn").disabled=false;
+  if(error){
+    notice("ส่งไม่สำเร็จ: "+error.message);
+    return;
+  }
+
+  $("replyText").value="";
+  notice("ส่งข้อความเรียบร้อยแล้ว");
+  await loadMessages();
+
+  await db.from("chat_threads")
+    .update({updated_at:new Date().toISOString()})
+    .eq("id",currentThread);
+
+  await loadThreads();
+});
+
+$("refreshBtn").addEventListener("click",async()=>{
+  await loadThreads();
+  if(currentThread) await loadMessages();
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  location.reload();
+});
+
+checkAdmin();
+</script>
 </body>
 </html>
