@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff2f7">
+  <title>ชุมชนนักอ่าน | บ้านจิ๋วแจ๋ว</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .community-page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 48px 22px 70px;
+      min-height: 65vh;
+    }
+    .community-intro {
+      text-align: center;
+      margin-bottom: 38px;
+    }
+    .community-intro span {
+      color: #b45f83;
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+    .community-intro h1 {
+      color: #995474;
+      font-size: clamp(28px, 4vw, 42px);
+      margin: 10px 0;
+    }
+    .community-intro p {
+      color: #82747c;
+      font-size: 16px;
+    }
+    .community-welcome {
+      background: linear-gradient(120deg,#d98aaa,#b99bcf);
+      color: white;
+      padding: 32px;
+      border-radius: 24px;
+      margin-bottom: 30px;
+    }
+    .community-welcome h2 {
+      margin: 0 0 10px;
+      font-size: 25px;
+    }
+    .community-welcome p {
+      margin: 0;
+      line-height: 1.8;
+    }
+    .community-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 20px;
+    }
+    .community-card {
+      display: block;
+      background: white;
+      border: 1px solid #f0dce6;
+      border-radius: 22px;
+      padding: 25px;
+      color: #59434d;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(107,66,83,.06);
+    }
+    .community-card .icon {
+      font-size: 34px;
+      margin-bottom: 12px;
+    }
+    .community-card h2 {
+      color: #995474;
+      font-size: 21px;
+      margin: 0 0 8px;
+    }
+    .community-card p {
+      color: #887985;
+      line-height: 1.7;
+      margin: 0;
+    }
+    .community-note {
+      margin-top: 28px;
+      padding: 20px;
+      background: #fff7fa;
+      border-radius: 18px;
+      color: #927d86;
+      text-align: center;
+    }
+    @media(max-width:650px) {
+      .community-grid { grid-template-columns: 1fr; }
+      .community-welcome { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-top">
+    <div class="header-left">
+      <a class="brand" href="index.html" aria-label="บ้านจิ๋วแจ๋ว หน้าแรก">
+        <span class="brand-mark">
+          <img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว">
+        </span>
+        <span class="brand-copy">
+          <strong>บ้านจิ๋วแจ๋ว</strong>
+          <small>- นิยายรัก -</small>
+        </span>
+      </a>
+
+      <form class="site-search" id="siteSearch" role="search">
+        <input id="searchInput" type="search"
+          placeholder="ค้นหานิยาย / นามปากกา"
+          aria-label="ค้นหานิยายหรือนามปากกา">
+        <button type="submit" aria-label="ค้นหา">⌕</button>
+      </form>
+    </div>
+
+    <div class="header-actions">
+      <a class="submit-work" href="index.html#submit-work">⚑ ส่งผลงาน</a>
+      <a class="icon-action" href="index.html#notifications" title="การแจ้งเตือน">🔔</a>
+      <a class="icon-action" href="index.html#cart" title="ตะกร้าสินค้า">🛒</a>
+      <a class="icon-action" href="index.html#profile" title="โปรไฟล์">👤</a>
+      <button class="mobile-menu" id="menuBtn"
+        aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="nav" aria-label="เมนูหลัก">
+    <a href="index.html">หน้าแรก</a>
+    <a href="catalog.html">นิยายและอีบุ๊ก</a>
+    <a href="community.html" aria-current="page">ชุมชนนักอ่าน</a>
+    <a href="authors.html">นักเขียน</a>
+    <a href="activities.html">กิจกรรม</a>
+    <a href="shop.html">ร้านค้า</a>
+    <a href="contact.html">ติดต่อ</a>
+  </nav>
+</header>
+
+<main class="community-page">
+  <section class="community-intro">
+    <span>JIW JAEW COMMUNITY</span>
+    <h1>ชุมชนนักอ่าน</h1>
+    <p>พื้นที่เล็ก ๆ สำหรับคนรักนิยาย มาแบ่งปันเรื่องราวและความประทับใจไปด้วยกัน</p>
+  </section>
+
+  <section class="community-welcome">
+    <h2>ยินดีต้อนรับสู่บ้านของนักอ่าน 💗</h2>
+    <p>
+      มาพูดคุย แลกเปลี่ยนความคิดเห็น รีวิวเรื่องโปรด
+      และพบเพื่อนใหม่ที่ชื่นชอบนิยายเหมือนกัน
+    </p>
+  </section>
+
+  <section class="community-grid">
+    <a class="community-card" href="#discussion">
+      <div class="icon">💬</div>
+      <h2>กระดานพูดคุย</h2>
+      <p>แบ่งปันความคิดเห็น ตั้งคำถาม และพูดคุยเรื่องนิยายที่ชื่นชอบ</p>
+    </a>
+
+    <a class="community-card" href="#reviews">
+      <div class="icon">⭐</div>
+      <h2>รีวิวและแนะนำนิยาย</h2>
+      <p>แนะนำนิยายเรื่องโปรด พร้อมแบ่งปันความประทับใจให้เพื่อนนักอ่าน</p>
+    </a>
+
+    <a class="community-card" href="#reading-club">
+      <div class="icon">📚</div>
+      <h2>ชมรมคนรักการอ่าน</h2>
+      <p>พบปะนักอ่านที่มีแนวเรื่องโปรดเหมือนกัน</p>
+    </a>
+
+    <a class="community-card" href="activities.html">
+      <div class="icon">🎀</div>
+      <h2>กิจกรรมชุมชน</h2>
+      <p>ติดตามกิจกรรมสนุก ๆ และข่าวสารจากบ้านจิ๋วแจ๋ว</p>
+    </a>
+  </section>
+
+  <div class="community-note">
+    🌷 พื้นที่แห่งนี้จัดทำขึ้นเพื่อเป็นจุดเริ่มต้นของชุมชนนักอ่านบ้านจิ๋วแจ๋ว
+  </div>
+</main>
+
+<footer id="siteFooter">
+  <strong>♡ บ้านจิ๋วแจ๋ว</strong>
+  <p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p>
+  <small>© 2026 บ้านจิ๋วแจ๋ว</small>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
