@@ -295,3 +295,13 @@ body {
 .catalog-page {
   background: transparent !important;
 }
+/* ปรับพื้นหลังหน้ารวมอีบุ๊ก */
+.ebook-section {
+  background: transparent !important;
+}
+
+/* ปรับพื้นหลังหน้ารวมและหน้าเลือกประเภท */
+.catalog-hub,
+.catalog-page {
+  background: transparent !important;
+}
