@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff2f7">
+  <title>นักเขียน | บ้านจิ๋วแจ๋ว</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .authors-page {
+      max-width: 1080px;
+      margin: auto;
+      padding: 48px 22px 70px;
+      min-height: 65vh;
+    }
+    .authors-intro {
+      text-align: center;
+      margin-bottom: 38px;
+    }
+    .authors-intro span {
+      color: #b45f83;
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+    .authors-intro h1 {
+      color: #995474;
+      font-size: clamp(30px, 4vw, 42px);
+      margin: 10px 0;
+    }
+    .authors-intro p {
+      color: #82747c;
+      font-size: 16px;
+    }
+    .authors-welcome {
+      background: linear-gradient(120deg,#d98aaa,#b99bcf);
+      color: white;
+      padding: 32px;
+      border-radius: 24px;
+      margin-bottom: 30px;
+    }
+    .authors-welcome h2 {
+      margin: 0 0 10px;
+      font-size: 25px;
+    }
+    .authors-welcome p {
+      margin: 0;
+      line-height: 1.8;
+    }
+    .authors-heading {
+      color: #995474;
+      margin: 35px 0 18px;
+    }
+    .authors-empty {
+      background: white;
+      border: 1px solid #f0dce6;
+      border-radius: 22px;
+      padding: 38px 22px;
+      text-align: center;
+      color: #887985;
+      line-height: 1.8;
+      box-shadow: 0 8px 24px rgba(107,66,83,.06);
+    }
+    .authors-empty .icon {
+      font-size: 42px;
+      margin-bottom: 10px;
+    }
+    @media(max-width:650px) {
+      .authors-page { padding: 32px 16px 55px; }
+      .authors-welcome { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-top">
+    <div class="header-left">
+      <a class="brand" href="index.html" aria-label="บ้านจิ๋วแจ๋ว หน้าแรก">
+        <span class="brand-mark">
+          <img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว">
+        </span>
+        <span class="brand-copy">
+          <strong>บ้านจิ๋วแจ๋ว</strong>
+          <small>- นิยายรัก -</small>
+        </span>
+      </a>
+      <form class="site-search" id="siteSearch" role="search">
+        <input id="searchInput" type="search"
+          placeholder="ค้นหานิยาย / นามปากกา"
+          aria-label="ค้นหานิยายหรือนามปากกา">
+        <button type="submit" aria-label="ค้นหา">⌕</button>
+      </form>
+    </div>
+    <div class="header-actions">
+      <a class="submit-work" href="index.html#submit-work">⚑ ส่งผลงาน</a>
+      <a class="icon-action" href="index.html#notifications" title="การแจ้งเตือน">🔔</a>
+      <a class="icon-action" href="index.html#cart" title="ตะกร้าสินค้า">🛒</a>
+      <a class="icon-action" href="index.html#profile" title="โปรไฟล์">👤</a>
+      <button class="mobile-menu" id="menuBtn"
+        aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="nav" aria-label="เมนูหลัก">
+    <a href="index.html">หน้าแรก</a>
+    <a href="catalog.html">นิยายและอีบุ๊ก</a>
+    <a href="community.html">ชุมชนนักอ่าน</a>
+    <a href="authors.html" aria-current="page">นักเขียน</a>
+    <a href="activities.html">กิจกรรม</a>
+    <a href="shop.html">ร้านค้า</a>
+    <a href="contact.html">ติดต่อ</a>
+  </nav>
+</header>
+
+<main class="authors-page">
+  <section class="authors-intro">
+    <span>JIW JAEW AUTHORS</span>
+    <h1>พื้นที่ของนักเขียน</h1>
+    <p>ทำความรู้จักนักเขียนและค้นพบเรื่องราวจากปลายปากกาที่คุณชื่นชอบ</p>
+  </section>
+
+  <section class="authors-welcome">
+    <h2>ยินดีต้อนรับสู่นักเขียนบ้านจิ๋วแจ๋ว ✍️</h2>
+    <p>
+      พบกับนักเขียนมากมาย ประวัติ นามปากกา และผลงานที่น่าสนใจ
+      รวมเรื่องราวจากทุกปลายปากกาไว้ในพื้นที่เดียว
+    </p>
+  </section>
+
+  <h2 class="authors-heading">🌷 นักเขียนแนะนำ</h2>
+
+  <section class="authors-empty">
+    <div class="icon">📚</div>
+    <h2>กำลังเตรียมพื้นที่แนะนำนักเขียน</h2>
+    <p>
+      เร็ว ๆ นี้ คุณจะได้พบกับโปรไฟล์นักเขียน
+      ประวัติ นามปากกา และผลงานนิยายที่เผยแพร่ในบ้านจิ๋วแจ๋ว
+    </p>
+  </section>
+</main>
+
+<footer id="siteFooter">
+  <strong>♡ บ้านจิ๋วแจ๋ว</strong>
+  <p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p>
+  <small>© 2026 บ้านจิ๋วแจ๋ว</small>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
