@@ -102,17 +102,6 @@
     }
     fab.addEventListener("click", openPanel);
     root.querySelector(".jw-chat-close").addEventListener("click", () => { panel.hidden = true; });
-
-    const contact = document.querySelector(".contact-page");
-    const donate = contact?.querySelector(".donate-section");
-    if (contact && !document.getElementById("jiwjaew-chat-embed")) {
-      const embed = document.createElement("section");
-      embed.id = "jiwjaew-chat-embed"; embed.className = "jw-chat-embed";
-      embed.innerHTML = `<span>JIW JAEW LIVE CHAT</span><h2>💬 พูดคุยกับบ้านจิ๋วแจ๋ว</h2><p>มีคำถามหรือข้อเสนอแนะ ส่งข้อความหาเราได้เลยค่ะ</p><button type="button">เปิดหน้าต่างแชตสด</button>`;
-      embed.querySelector("button").addEventListener("click", openPanel);
-      if (donate) contact.insertBefore(embed, donate); else contact.appendChild(embed);
-    }
-
     async function ensureThread() {
       let id = localStorage.getItem(THREAD_KEY);
       if (id) {
