@@ -114,3 +114,53 @@
   left: auto !important;
   right: 24px !important;
 }
+
+/* จัดพื้นที่แชตสดให้อยู่เต็มแถวในการ์ดติดต่อ */
+#jw-chat-embed {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  cursor: default !important;
+}
+
+/* ซ่อนไอคอนและข้อความเดิม เพราะมีหน้าต่างแชตแสดงแทนแล้ว */
+#jw-chat-embed > .contact-icon,
+#jw-chat-embed > div:not(#jiwjaew-chat-root) {
+  display: none !important;
+}
+
+/* ขยายพื้นที่ระบบแชต */
+#jiwjaew-chat-root {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 16px auto 0 !important;
+}
+
+/* จัดหน้าต่างแชตให้อยู่กึ่งกลาง */
+#jiwjaew-chat-root .jw-chat-panel {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  max-width: 420px !important;
+  height: 470px !important;
+  max-height: 70vh !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+
+/* ซ่อนปุ่มแชตลอย */
+#jiwjaew-chat-root .jw-chat-fab {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  #jiwjaew-chat-root .jw-chat-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 470px !important;
+  }
+}
