@@ -69,6 +69,23 @@ if (chatEmbed) {
   chatEmbed.appendChild(root);
 } else {
   document.body.appendChild(root);
+} if (chatEmbed) {
+  chatEmbed.style.cursor = "pointer";
+
+  chatEmbed.addEventListener("click", (event) => {
+    if (event.target.closest(".jw-chat-panel")) return;
+
+    panel.hidden = false;
+
+    if (localStorage.getItem(THREAD_KEY)) {
+      nameWrap.hidden = true;
+      conversation.hidden = false;
+      loadMessages();
+    } else {
+  nameWrap.hidden = false;
+  conversation.hidden = true;
+}
+  }); 
 }
 
     const panel = root.querySelector(".jw-chat-panel");
