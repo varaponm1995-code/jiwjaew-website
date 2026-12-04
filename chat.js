@@ -57,7 +57,7 @@
   </svg> 
 <span class="jw-chat-badge" id="jwChatBadge" hidden>0</span>
 </button>
-      <section class="jw-chat-panel" aria-label="แชตสดบ้านจิ๋วแจ๋ว" hidden>
+      <section class="jw-chat-panel" aria-label="แชตสดบ้านจิ๋วแจ๋ว">
         <header class="jw-chat-head"><div><strong>แชตสดบ้านจิ๋วแจ๋ว</strong><small>พูดคุยกับทีมงานได้ที่นี่ค่ะ</small></div><button class="jw-chat-close" type="button" aria-label="ปิดแชต">×</button></header>
         <div class="jw-chat-name"><label for="jwChatName">ชื่อที่ใช้สนทนา</label><input id="jwChatName" maxlength="60" placeholder="กรอกชื่อของคุณ"><button id="jwChatStart" type="button">เริ่มสนทนา</button></div>
         <div class="jw-chat-conversation" hidden><div class="jw-chat-messages" aria-live="polite"></div><form class="jw-chat-send"><input id="jwChatMessage" maxlength="2000" autocomplete="off" placeholder="พิมพ์ข้อความ..." required><button type="submit">ส่ง</button></form></div>
@@ -66,11 +66,11 @@
   const chatEmbed = document.getElementById("jw-chat-embed");
 
 if (chatEmbed) {
-  chatEmbed.appendChild(root);
+    chatEmbed.appendChild(root);
+    chatEmbed.style.cursor = "default";
 } else {
-  document.body.appendChild(root);
-} if (chatEmbed) {
-  chatEmbed.style.cursor = "pointer";
+    document.body.appendChild(root);
+}
 
   chatEmbed.addEventListener("click", (event) => {
     if (event.target.closest(".jw-chat-panel")) return;
