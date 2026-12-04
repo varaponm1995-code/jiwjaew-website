@@ -114,15 +114,20 @@ if (chatEmbed) {
     nameInput.value = localStorage.getItem(NAME_KEY) || "";
     const setStatus = value => { status.textContent = value || ""; };
 
-    function openPanel() {
-      panel.hidden = false;
-      if (localStorage.getItem(THREAD_KEY)) {
-      nameWrap.hidden = true;
-      conversation.hidden = false;
-      updateChatBadge(0);
-      loadMessages();
-      }
-    }
+   function openPanel() {
+  panel.hidden = false;
+
+  if (localStorage.getItem(THREAD_KEY)) {
+    nameWrap.hidden = true;
+    conversation.hidden = false;
+    updateChatBadge(0);
+    loadMessages();
+  } else {
+    nameWrap.hidden = false;
+    conversation.hidden = true;
+    nameInput.focus();
+  }
+}
     fab.addEventListener("click", openPanel);
     root.querySelector(".jw-chat-close").addEventListener("click", () => { panel.hidden = true; });
     async function ensureThread() {
