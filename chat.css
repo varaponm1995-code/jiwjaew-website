@@ -89,3 +89,15 @@
 .jw-chat-badge[hidden] {
   display: none;
 }
+/* ย้ายปุ่มแชตไปมุมล่างขวา */
+.jw-chat-fab {
+  left: auto !important;
+  right: 24px !important;
+  bottom: 24px !important;
+}
+
+/* ย้ายหน้าต่างแชตไปมุมล่างขวา */
+.jw-chat-panel {
+  left: auto !important;
+  right: 24px !important;
+}
