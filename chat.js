@@ -264,6 +264,11 @@ async function checkNewAdminMessages() {
 }, 5000);
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => start().catch(console.error), { once:true });
-  else start().catch(console.error);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      start().catch(console.error);
+    }, { once: true });
+  } else {
+    start().catch(console.error);
+  }
 })();
