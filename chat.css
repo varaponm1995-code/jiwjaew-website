@@ -115,29 +115,6 @@
   right: 24px !important;
 }
 
-/* จัดพื้นที่แชตสดให้อยู่เต็มแถวในการ์ดติดต่อ */
-#jw-chat-embed {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  cursor: default !important;
-}
-
-/* ซ่อนไอคอนและข้อความเดิม เพราะมีหน้าต่างแชตแสดงแทนแล้ว */
-#jw-chat-embed > .contact-icon,
-#jw-chat-embed > div:not(#jiwjaew-chat-root) {
-  display: none !important;
-}
-
-/* ขยายพื้นที่ระบบแชต */
-#jiwjaew-chat-root {
-  display: block !important;
-  position: relative !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 16px auto 0 !important;
-}
-
 /* จัดหน้าต่างแชตให้อยู่กึ่งกลาง */
 #jiwjaew-chat-root .jw-chat-panel {
   position: relative !important;
