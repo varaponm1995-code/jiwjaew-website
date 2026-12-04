@@ -179,7 +179,9 @@
     });
 
     if (localStorage.getItem(THREAD_KEY)) { nameWrap.hidden = true; conversation.hidden = false; }
-let lastAdminMessageAt = null;
+function getChatReadKey(id) {
+  return "jiwjaew_chat_last_read_" + id;
+}
 
 async function checkNewAdminMessages() {
   const id = localStorage.getItem(THREAD_KEY);
@@ -198,31 +200,51 @@ async function checkNewAdminMessages() {
     return;
   }
 
-  if (!data || data.length === 0) return;
-
-  const latest = data[0].created_at;
-
-  if (lastAdminMessageAt === null) {
-    lastAdminMessageAt = latest;
+  if (!data || data.length === 0) {
+    updateChatBadge(0);
     return;
   }
 
-  if (latest !== lastAdminMessageAt) {
-    lastAdminMessageAt = latest;
+  const latest = data[0].created_at;
+  const readKey = getChatReadKey(id);
 
-    if (panel.hidden) {
-      const { count, error: countError } = await db
-        .from("chat_messages")
-        .select("id", { count: "exact", head: true })
-        .eq("thread_id", id)
-        .eq("sender_type", "admin")
-        .gt("created_at", latest);
-
-      if (!countError) updateChatBadge(count || 1);
-    }
+  // ถ้าเปิดอ่านข้อความอยู่ ให้บันทึกว่าอ่านข้อความล่าสุดแล้ว
+  if (!panel.hidden && !conversation.hidden) {
+    localStorage.setItem(readKey, latest);
+    updateChatBadge(0);
+    return;
   }
-}    
-    window.setInterval(() => { if (!panel.hidden && !conversation.hidden) loadMessages(); }, 5000);
+
+  let lastRead = localStorage.getItem(readKey);
+
+  // ครั้งแรกให้ตั้งต้นจากข้อความล่าสุด ไม่แจ้งเตือนข้อความเก่า
+  if (!lastRead) {
+    localStorage.setItem(readKey, latest);
+    updateChatBadge(0);
+    return;
+  }
+
+  const { count, error: countError } = await db
+    .from("chat_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("thread_id", id)
+    .eq("sender_type", "admin")
+    .gt("created_at", lastRead);
+
+  if (countError) {
+    console.error("Chat unread count error:", countError);
+    return;
+  }
+
+  updateChatBadge(count || 0);
+}
+   window.setInterval(() => {
+  checkNewAdminMessages();
+
+  if (!panel.hidden && !conversation.hidden) {
+    loadMessages();
+  }
+}, 5000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => start().catch(console.error), { once:true });
