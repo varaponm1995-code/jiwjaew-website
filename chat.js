@@ -63,7 +63,7 @@
         <div class="jw-chat-conversation" hidden><div class="jw-chat-messages" aria-live="polite"></div><form class="jw-chat-send"><input id="jwChatMessage" maxlength="2000" autocomplete="off" placeholder="พิมพ์ข้อความ..." required><button type="submit">ส่ง</button></form></div>
         <p class="jw-chat-status" role="status"></p>
       </section>`;
-  const chatEmbed = document.getElementById("jw-chat-embed");
+  const chatEmbed = document.getElementById("jw-chat-embed"); 
 
 if (chatEmbed) {
     chatEmbed.appendChild(root);
@@ -72,7 +72,11 @@ if (chatEmbed) {
     document.body.appendChild(root);
 }
   
-    const panel = root.querySelector(".jw-chat-panel");
+    const panel = root.querySelector(".jw-chat-panel"); 
+    
+    if (!chatEmbed) {
+  panel.hidden = true;
+}
     const fab = root.querySelector(".jw-chat-fab"); 
     const badge = root.querySelector("#jwChatBadge");
     let lastMessageCount = 0;
