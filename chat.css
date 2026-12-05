@@ -207,3 +207,30 @@
     max-width: 100% !important;
   }
 }
+/* ปรับแชตให้แสดงเต็มพื้นที่ในการ์ดติดต่อ */
+#jw-chat-embed {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#jw-chat-embed > #jiwjaew-chat-root {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+#jiwjaew-chat-root .jw-chat-panel {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 470px !important;
+  max-height: 70vh !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#jiwjaew-chat-root .jw-chat-fab {
+  display: none !important;
+}
