@@ -293,3 +293,7 @@
 #jiwjaew-chat-root .jw-chat-send {
   flex: 0 0 auto !important;
 }
+/* แก้ปัญหาหน้าต่างแชตไม่ยอมซ่อน */
+#jiwjaew-chat-root .jw-chat-panel[hidden] {
+  display: none !important;
+}
