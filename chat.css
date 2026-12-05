@@ -242,3 +242,54 @@
 #jiwjaew-chat-root .jw-chat-fab {
   display: none !important;
 }
+/* จัดห้องแชตให้อยู่ภายในการ์ดติดต่อ */
+#jw-chat-embed {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#jw-chat-embed > #jiwjaew-chat-root {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+}
+
+#jiwjaew-chat-root .jw-chat-panel {
+  position: relative !important;
+  inset: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 470px !important;
+  max-height: 470px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+#jiwjaew-chat-root .jw-chat-conversation {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+#jiwjaew-chat-root .jw-chat-messages {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+#jiwjaew-chat-root .jw-chat-send {
+  flex: 0 0 auto !important;
+}
