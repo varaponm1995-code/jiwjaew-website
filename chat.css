@@ -22,7 +22,15 @@
 .jw-chat-name input,.jw-chat-send input{min-width:0;border:1px solid #ead6e0;border-radius:12px;padding:12px;font:inherit}
 .jw-chat-name button,.jw-chat-send button,.jw-chat-embed button{border:0;border-radius:24px;padding:11px 18px;background:#d98aaa;color:white;font-weight:700;cursor:pointer}
 .jw-chat-conversation{display:flex;flex:1;min-height:0;flex-direction:column}
-.jw-chat-messages{padding:14px;overflow:auto;flex:1;background:#fffafd}
+.jw-chat-messages {
+  padding: 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #fffafd;
+  scroll-behavior: smooth;
+}
 .jw-chat-bubble{max-width:85%;padding:10px 12px;border-radius:14px;margin:8px 0;overflow-wrap:anywhere;background:#f5edf8;color:#684f63}
 .jw-chat-bubble.is-guest{margin-left:auto;background:#f9e5ee}.jw-chat-bubble small{display:block;font-size:10px;opacity:.65;margin-top:5px}
 .jw-chat-send{display:flex;gap:8px;padding:12px;border-top:1px solid #f0dce6}.jw-chat-send input{flex:1}
