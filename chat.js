@@ -71,23 +71,7 @@ if (chatEmbed) {
 } else {
     document.body.appendChild(root);
 }
-
-  chatEmbed.addEventListener("click", (event) => {
-    if (event.target.closest(".jw-chat-panel")) return;
-
-    panel.hidden = false;
-
-    if (localStorage.getItem(THREAD_KEY)) {
-      nameWrap.hidden = true;
-      conversation.hidden = false;
-      loadMessages();
-    } else {
-  nameWrap.hidden = false;
-  conversation.hidden = true;
-}
-  }); 
-}
-
+  
     const panel = root.querySelector(".jw-chat-panel");
     const fab = root.querySelector(".jw-chat-fab"); 
     const badge = root.querySelector("#jwChatBadge");
