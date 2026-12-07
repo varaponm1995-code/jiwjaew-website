@@ -41,7 +41,12 @@ footer{text-align:center;padding:28px 16px;background:#fff0f5;color:#987d8b}
 <form id="promotionForm" class="layout">
 <section class="panel"><h2>กรอกข้อมูล แล้วส่งคำขอได้เลย</h2><p class="intro">กรุณากรอกข้อมูลให้ครบถ้วน เพื่อให้ทีมงานติดต่อกลับและจัดทำรายการโปรโมตได้ถูกต้อง</p>
 <div class="field"><span class="field-label">เลือกแพ็กเกจ <span class="required">*</span></span><div class="packages">
-<label class="package"><input type="radio" name="package" value="free" required><strong>แพ็กเกจทดลอง</strong><span class="price">ฟรี 0 บาท</span><small>สำหรับทดลองใช้บริการตามเงื่อนไขที่กำหนด</small></label>
+<label class="package package-free"><input type="radio" name="package" value="free" required>
+<strong>แพ็กเกจฟรี</strong><span class="price">ฟรี 0 บาท</span>
+<small>ระยะเวลาโปรโมต 7 วัน</small>
+<small style="margin-top:8px"><b>เงื่อนไขและข้อจำกัด</b><br>• จำกัด 1 สิทธิ์ต่อผลงาน<br>• จำกัดจำนวนผลงานตามโควตารายเดือน<br>• ต้องผ่านการอนุมัติจากทีมงาน<br>• เมื่อโควตาเต็ม จะปิดรับสิทธิ์ฟรีชั่วคราว</small>
+<small style="display:inline-block;margin-top:9px;padding:5px 9px;border-radius:20px;background:#fbe7ef;color:#a94e75;font-weight:700">สิทธิ์คงเหลือ 10 สิทธิ์*</small>
+</label>
 <label class="package"><input type="radio" name="package" value="100"><strong>แพ็กเกจเริ่มต้น</strong><span class="price">฿100.00</span><small>รายละเอียดและระยะเวลาโปรโมตตามที่ทีมงานกำหนด</small></label>
 <label class="package"><input type="radio" name="package" value="180"><strong>แพ็กเกจพิเศษ</strong><span class="price">฿180.00</span><small>รายละเอียดและระยะเวลาโปรโมตตามที่ทีมงานกำหนด</small></label>
 <label class="package"><input type="radio" name="package" value="250"><strong>แพ็กเกจพรีเมียม</strong><span class="price">฿250.00</span><small>รายละเอียดและระยะเวลาโปรโมตตามที่ทีมงานกำหนด</small></label></div></div>
@@ -55,7 +60,7 @@ footer{text-align:center;padding:28px 16px;background:#fff0f5;color:#987d8b}
 <div class="form-grid">
 <div class="field"><label>รูปปกนิยาย <span class="required">*</span></label><input name="cover_file" type="file" accept="image/jpeg,image/png,image/webp" required><small class="fine">รองรับ JPG, PNG และ WEBP</small></div>
 <div class="field"><label>ภาพสำหรับโปรโมต (ถ้ามี)</label><input name="banner_file" type="file" accept="image/jpeg,image/png,image/webp"><small class="fine">หากมีภาพแบนเนอร์ที่จัดทำไว้แล้ว สามารถแนบได้</small></div></div>
-<div class="field"><label>หลักฐานการชำระเงิน / สลิป <span class="required">*</span></label><input name="slip_file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><small class="fine">สำหรับแพ็กเกจที่มีค่าใช้จ่าย กรุณาแนบสลิปเพื่อให้ทีมงานตรวจสอบ</small></div>
+<div class="field"><label>หลักฐานการชำระเงิน / สลิป <span id="slipRequiredMark" class="required">*</span></label><input id="slipFile" name="slip_file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><small class="fine">แพ็กเกจที่มีค่าใช้จ่ายต้องแนบสลิป ส่วนแพ็กเกจฟรีไม่ต้องแนบ</small></div>
 <div class="field"><label>หมายเหตุเพิ่มเติม</label><textarea name="note" placeholder="รายละเอียดเพิ่มเติมที่ต้องการแจ้งทีมงาน"></textarea></div>
 <label class="field" style="flex-direction:row;align-items:flex-start;gap:9px;font-size:12px;line-height:1.7"><input type="checkbox" required style="margin-top:4px">ข้าพเจ้าตรวจสอบข้อมูลแล้วและยินยอมให้ทีมงานติดต่อกลับเพื่อดำเนินการตามคำขอ <span class="required">*</span></label>
 <button class="submit" type="submit">ส่งคำขอฝากโปรโมตนิยาย</button><p class="fine">หมายเหตุ: การส่งแบบฟอร์มยังไม่ถือว่าได้รับการอนุมัติโปรโมต ทีมงานจะตรวจสอบข้อมูลและหลักฐานการชำระเงินก่อนแจ้งผล</p><p id="formMessage" class="fine" role="status"></p>
@@ -66,10 +71,23 @@ footer{text-align:center;padding:28px 16px;background:#fff0f5;color:#987d8b}
 <div class="bank"><small>ชื่อบัญชี</small><strong>นางสาว วราพร เอมอยู่</strong></div>
 <div class="bank"><small>เลขที่บัญชี</small><strong>160-274-5214</strong></div>
 <div class="note"><strong>ขั้นตอนการชำระเงิน</strong><br>1. เลือกแพ็กเกจที่ต้องการ<br>2. ชำระเงินตามยอดของแพ็กเกจ<br>3. แนบสลิปในแบบฟอร์มฝั่งซ้าย<br>4. กดส่งคำขอและรอทีมงานตรวจสอบ</div>
-<p class="fine">หากเลือกแพ็กเกจฟรี ไม่ต้องชำระเงิน แต่โปรดส่งแบบฟอร์มเพื่อให้ทีมงานรับคำขอ</p></aside>
+<p class="fine">หากเลือกแพ็กเกจฟรี ไม่ต้องชำระเงินและไม่ต้องแนบสลิป แต่ยังต้องส่งคำขอเพื่อให้ทีมงานตรวจสอบและอนุมัติ<br>* จำนวนสิทธิ์คงเหลือ 10 สิทธิ์เป็นตัวเลขตัวอย่าง จนกว่าจะเชื่อมระบบโควตากับฐานข้อมูล</p></aside>
 </form></main>
 <footer><strong>♡ บ้านจิ๋วแจ๋ว</strong><p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p></footer>
 <script>
-document.getElementById("promotionForm").addEventListener("submit",function(e){e.preventDefault();document.getElementById("formMessage").textContent="หน้าแบบฟอร์มพร้อมแล้ว ขั้นตอนถัดไปจะเชื่อมระบบบันทึกข้อมูลและอัปโหลดไฟล์อย่างปลอดภัย";});
+const promotionForm=document.getElementById("promotionForm");
+const slipFile=document.getElementById("slipFile");
+const slipRequiredMark=document.getElementById("slipRequiredMark");
+promotionForm.querySelectorAll('input[name="package"]').forEach(function(radio){
+  radio.addEventListener("change",function(){
+    const isFree=this.value==="free";
+    slipFile.required=!isFree;
+    slipRequiredMark.hidden=isFree;
+  });
+});
+promotionForm.addEventListener("submit",function(e){
+  e.preventDefault();
+  document.getElementById("formMessage").textContent="หน้าแบบฟอร์มพร้อมแล้ว ขั้นตอนถัดไปจะเชื่อมระบบบันทึกข้อมูลและอัปโหลดไฟล์อย่างปลอดภัย";
+});
 </script>
 </body></html>
