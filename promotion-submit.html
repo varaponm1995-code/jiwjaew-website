@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ฝากโปรโมตนิยาย | บ้านจิ๋วแจ๋ว</title>
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--ink:#684052;--muted:#927d89;--pink:#bd4e7d;--line:#efd4df}
+body{background:#fff7fa;color:var(--ink)}
+.promo-page{max-width:1180px;margin:auto;padding:42px 22px 70px}
+.heading{text-align:center;max-width:760px;margin:0 auto 34px}.heading small{color:#bd7896;letter-spacing:.12em;font-weight:700}.heading h1{font-size:clamp(27px,4vw,38px);margin:9px 0 12px}.heading p,.intro{color:var(--muted);line-height:1.8}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.9fr);gap:22px;align-items:start}
+.panel{background:#fffdfd;border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 8px 26px #b4698b14}
+.panel h2{font-size:20px;margin:0 0 5px}.intro{font-size:13px;margin:0 0 18px}
+.field{display:flex;flex-direction:column;gap:7px;margin:0 0 14px}.field label,.field-label{font-size:13px;font-weight:700;color:#765366}
+.field input:not([type=checkbox]),.field textarea,.field select{box-sizing:border-box;width:100%;border:1px solid #e8cfda;border-radius:13px;background:white;padding:12px 13px;font:inherit;color:var(--ink)}
+.field textarea{resize:vertical;min-height:90px}.required{color:#c34d79}
+.packages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 18px}
+.package{display:block;border:1px solid #ead2dd;border-radius:16px;padding:13px;background:#fffafa;cursor:pointer;min-height:94px}
+.package:has(input:checked){border:2px solid var(--pink);padding:12px;background:#fff1f6}
+.package input{margin-right:5px}.package strong{display:block;font-size:14px;margin:5px 0}.price{font-size:19px;font-weight:800;color:var(--pink)}.package small{display:block;font-size:11px;color:var(--muted);line-height:1.5}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}
+.payment-card{border:1px solid #ead2dd;border-radius:17px;padding:14px;margin-bottom:12px;background:#fff}
+.qr{display:block;width:100%;max-width:340px;max-height:360px;object-fit:contain;margin:auto}
+.bank{border:1px solid #ead2dd;border-radius:13px;background:#fff;padding:12px 14px;margin-top:9px}.bank small{display:block;color:var(--muted);font-size:11px}.bank strong{font-size:14px}
+.note{background:#fff2f6;border-radius:15px;padding:14px;font-size:12px;line-height:1.8;color:#8d6578;margin-top:14px}
+.submit{width:100%;border:0;border-radius:30px;background:var(--pink);color:white;padding:14px;font:inherit;font-weight:800;cursor:pointer}
+.fine{font-size:11px;color:var(--muted);line-height:1.7}.back{display:inline-block;margin-bottom:18px;color:var(--pink);text-decoration:none;font-size:13px;font-weight:700}
+footer{text-align:center;padding:28px 16px;background:#fff0f5;color:#987d8b}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.promo-page{padding:30px 14px 48px}.panel{padding:18px}}
+@media(max-width:480px){.form-grid{grid-template-columns:1fr}.packages{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="header-top"><div class="header-left">
+<a class="brand" href="index.html"><span class="brand-mark"><img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว"></span><span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span></a>
+</div></div><nav class="bottom-nav" aria-label="เมนูหลัก"><a href="index.html">หน้าแรก</a><a href="catalog.html">นิยายและอีบุ๊ก</a><a href="community.html">ชุมชนนักอ่าน</a><a href="authors.html">นักเขียน</a><a href="contact.html">ติดต่อ</a></nav></header>
+<main class="promo-page">
+<a class="back" href="submit.html">← กลับไปเลือกประเภทการส่งผลงาน</a>
+<section class="heading"><small>JIW JAEW · NOVEL PROMOTION</small><h1>ฝากโปรโมตนิยาย</h1><p>กรอกข้อมูลนิยาย เลือกแพ็กเกจที่ต้องการ และแนบหลักฐานการชำระเงิน<br>ทีมงานจะตรวจสอบข้อมูลก่อนดำเนินการโปรโมต</p></section>
+<form id="promotionForm" class="layout">
+<section class="panel"><h2>กรอกข้อมูล แล้วส่งคำขอได้เลย</h2><p class="intro">กรุณากรอกข้อมูลให้ครบถ้วน เพื่อให้ทีมงานติดต่อกลับและจัดทำรายการโปรโมตได้ถูกต้อง</p>
+<div class="field"><span class="field-label">เลือกแพ็กเกจ <span class="required">*</span></span><div class="packages">
+<label class="package"><input type="radio" name="package" value="free" required><strong>แพ็กเกจทดลอง</strong><span class="price">ฟรี 0 บาท</span><small>สำหรับทดลองใช้บริการตามเงื่อนไขที่กำหนด</small></label>
+<label class="package"><input type="radio" name="package" value="100"><strong>แพ็กเกจเริ่มต้น</strong><span class="price">฿100.00</span><small>รายละเอียดและระยะเวลาโปรโมตตามที่ทีมงานกำหนด</small></label>
+<label class="package"><input type="radio" name="package" value="180"><strong>แพ็กเกจพิเศษ</strong><span class="price">฿180.00</span><small>รายละเอียดและระยะเวลาโปรโมตตามที่ทีมงานกำหนด</small></label>
+<label class="package"><input type="radio" name="package" value="250"><strong>แพ็กเกจพรีเมียม</strong><span class="price">฿250.00</span><small>รายละเอียดและระยะเวลาโปรโมตตามที่ทีมงานกำหนด</small></label></div></div>
+<div class="form-grid">
+<div class="field"><label>ชื่อนักเขียน <span class="required">*</span></label><input name="author_name" required placeholder="ชื่อนามปากกา"></div>
+<div class="field"><label>ชื่อเรื่องนิยาย <span class="required">*</span></label><input name="novel_title" required placeholder="ชื่อเรื่อง"></div>
+<div class="field"><label>อีเมล <span class="required">*</span></label><input name="contact_email" type="email" required placeholder="example@email.com"></div>
+<div class="field"><label>เบอร์โทรศัพท์ <span class="required">*</span></label><input name="phone" type="tel" required placeholder="08X-XXX-XXXX"></div></div>
+<div class="field"><label>คำโปรย / รายละเอียดนิยาย</label><textarea name="synopsis" placeholder="แนะนำเรื่องย่อหรือข้อความที่ต้องการให้แสดงในการโปรโมต"></textarea></div>
+<div class="field"><label>ลิงก์นิยาย <span class="required">*</span></label><input name="destination_url" type="url" required placeholder="https://..."></div>
+<div class="form-grid">
+<div class="field"><label>รูปปกนิยาย <span class="required">*</span></label><input name="cover_file" type="file" accept="image/jpeg,image/png,image/webp" required><small class="fine">รองรับ JPG, PNG และ WEBP</small></div>
+<div class="field"><label>ภาพสำหรับโปรโมต (ถ้ามี)</label><input name="banner_file" type="file" accept="image/jpeg,image/png,image/webp"><small class="fine">หากมีภาพแบนเนอร์ที่จัดทำไว้แล้ว สามารถแนบได้</small></div></div>
+<div class="field"><label>หลักฐานการชำระเงิน / สลิป <span class="required">*</span></label><input name="slip_file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><small class="fine">สำหรับแพ็กเกจที่มีค่าใช้จ่าย กรุณาแนบสลิปเพื่อให้ทีมงานตรวจสอบ</small></div>
+<div class="field"><label>หมายเหตุเพิ่มเติม</label><textarea name="note" placeholder="รายละเอียดเพิ่มเติมที่ต้องการแจ้งทีมงาน"></textarea></div>
+<label class="field" style="flex-direction:row;align-items:flex-start;gap:9px;font-size:12px;line-height:1.7"><input type="checkbox" required style="margin-top:4px">ข้าพเจ้าตรวจสอบข้อมูลแล้วและยินยอมให้ทีมงานติดต่อกลับเพื่อดำเนินการตามคำขอ <span class="required">*</span></label>
+<button class="submit" type="submit">ส่งคำขอฝากโปรโมตนิยาย</button><p class="fine">หมายเหตุ: การส่งแบบฟอร์มยังไม่ถือว่าได้รับการอนุมัติโปรโมต ทีมงานจะตรวจสอบข้อมูลและหลักฐานการชำระเงินก่อนแจ้งผล</p><p id="formMessage" class="fine" role="status"></p>
+</section>
+<aside class="panel"><h2>ช่องทางชำระเงิน</h2><p class="intro">ตรวจสอบยอดตามแพ็กเกจที่เลือก แล้วชำระผ่าน QR Code หรือโอนเข้าบัญชีด้านล่าง</p>
+<div class="payment-card"><h3>สแกนเพื่อชำระเงินผ่าน PromptPay</h3><img class="qr" src="donation-qr.webp.jpg" alt="QR Code Thai QR Payment และ PromptPay"></div>
+<div class="bank"><small>ธนาคาร</small><strong>ธนาคารไทยพาณิชย์ (SCB)</strong></div>
+<div class="bank"><small>ชื่อบัญชี</small><strong>นางสาว วราพร เอมอยู่</strong></div>
+<div class="bank"><small>เลขที่บัญชี</small><strong>160-274-5214</strong></div>
+<div class="note"><strong>ขั้นตอนการชำระเงิน</strong><br>1. เลือกแพ็กเกจที่ต้องการ<br>2. ชำระเงินตามยอดของแพ็กเกจ<br>3. แนบสลิปในแบบฟอร์มฝั่งซ้าย<br>4. กดส่งคำขอและรอทีมงานตรวจสอบ</div>
+<p class="fine">หากเลือกแพ็กเกจฟรี ไม่ต้องชำระเงิน แต่โปรดส่งแบบฟอร์มเพื่อให้ทีมงานรับคำขอ</p></aside>
+</form></main>
+<footer><strong>♡ บ้านจิ๋วแจ๋ว</strong><p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p></footer>
+<script>
+document.getElementById("promotionForm").addEventListener("submit",function(e){e.preventDefault();document.getElementById("formMessage").textContent="หน้าแบบฟอร์มพร้อมแล้ว ขั้นตอนถัดไปจะเชื่อมระบบบันทึกข้อมูลและอัปโหลดไฟล์อย่างปลอดภัย";});
+</script>
+</body></html>
