@@ -1,0 +1,162 @@
+
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>เลือกประเภทการส่งผลงาน | บ้านจิ๋วแจ๋ว</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .submit-page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 55px 24px 65px;
+      text-align: center;
+    }
+    .submit-page h1 {
+      color: #684052;
+      font-size: clamp(26px, 4vw, 36px);
+      margin-bottom: 14px;
+    }
+    .submit-intro {
+      color: #987d89;
+      line-height: 1.9;
+      margin-bottom: 40px;
+    }
+    .submit-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      text-align: left;
+    }
+    .submit-option {
+      display: flex;
+      flex-direction: column;
+      padding: 30px;
+      min-height: 310px;
+      border: 1px solid #efd4df;
+      border-radius: 28px;
+      background: #fffaf8;
+      color: #684052;
+      text-decoration: none;
+      box-shadow: 0 8px 25px rgba(180, 105, 139, .06);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .submit-option:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(180, 105, 139, .14);
+    }
+    .submit-icon {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #fbe6ee;
+      font-size: 25px;
+      margin-bottom: 18px;
+    }
+    .submit-option h2 {
+      font-size: 22px;
+      margin: 0 0 12px;
+    }
+    .submit-option p {
+      color: #927c85;
+      font-size: 14px;
+      line-height: 1.9;
+      margin: 0 0 22px;
+    }
+    .submit-link {
+      margin-top: auto;
+      display: block;
+      text-align: center;
+      padding: 12px;
+      border: 1px solid #e8cbd7;
+      border-radius: 30px;
+      font-weight: 600;
+    }
+    .submit-option:first-child .submit-link {
+      color: white;
+      background: #bd4e7d;
+      border-color: #bd4e7d;
+    }
+    .submit-login-note {
+      margin-top: 38px;
+      color: #927c85;
+      font-size: 14px;
+    }
+    .submit-login-note a {
+      color: #bd4e7d;
+      font-weight: 600;
+    }
+    @media(max-width:760px) {
+      .submit-options { grid-template-columns: 1fr; }
+      .submit-option { min-height: 250px; }
+      .submit-page { padding: 38px 18px; }
+    }
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-top">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">
+        <img src="jiwjaew-logo.webp.png" alt="บ้านจิ๋วแจ๋ว">
+      </span>
+      <span class="brand-copy">
+        <strong>บ้านจิ๋วแจ๋ว</strong>
+        <small>- นิยายรัก -</small>
+      </span>
+    </a>
+  </div>
+  <nav class="bottom-nav" aria-label="เมนูหลัก">
+    <a href="index.html">หน้าแรก</a>
+    <a href="catalog.html">นิยายและอีบุ๊ก</a>
+    <a href="community.html">ชุมชนนักอ่าน</a>
+    <a href="authors.html">นักเขียน</a>
+    <a href="contact.html">ติดต่อ</a>
+  </nav>
+</header>
+
+<main class="submit-page">
+  <h1>เลือกประเภทการส่งผลงาน</h1>
+  <p class="submit-intro">
+    อยากให้นิยายของคุณขึ้นหน้าแรก อยากให้ลองอ่านนิยายให้อ่านตัวอย่างฟรี
+    หรืออยากส่งอีบุ๊กของคุณให้เราช่วยโปรโมต เลือกช่องทางที่ตรงกับคุณได้เลย
+  </p>
+
+  <div class="submit-options">
+    <a class="submit-option" href="promotion-submit.html">
+      <span class="submit-icon">📢</span>
+      <h2>ฝากโปรโมตนิยาย</h2>
+      <p>ส่งเรื่องของคุณให้ขึ้นแสดงบนหน้าแรก ทั้งแพ็กเกจฟรี ช่วงทดลองระบบ และแพ็กเกจระยะยาวให้เลือกตามงบประมาณ</p>
+      <span class="submit-link">ไปหน้าฝากโปรโมตนิยาย →</span>
+    </a>
+
+    <a class="submit-option" href="novel-submit.html">
+      <span class="submit-icon">📖</span>
+      <h2>ส่งนิยายอ่านตัวอย่าง</h2>
+      <p>ส่งนิยายให้ทีมงานพิจารณาลงคลังนิยาย เปิดให้อ่านตัวอย่างฟรีตามจำนวนตอนที่กำหนด ไม่มีค่าใช้จ่ายเพิ่มเติม</p>
+      <span class="submit-link">ไปหน้าส่งนิยายอ่านตัวอย่าง →</span>
+    </a>
+
+    <a class="submit-option" href="ebook-submit.html">
+      <span class="submit-icon">📱</span>
+      <h2>ส่งอีบุ๊ก</h2>
+      <p>ส่งข้อมูลอีบุ๊ก ภาพปก เรื่องย่อ และลิงก์ซื้อจากแพลตฟอร์มภายนอก เพื่อให้ทีมงานพิจารณารวบรวมไว้ในหน้ารวมอีบุ๊ก</p>
+      <span class="submit-link">ไปหน้าส่งอีบุ๊ก →</span>
+    </a>
+  </div>
+
+  <p class="submit-login-note">
+    อยากร่วมงานกับเราในระยะยาว?
+    <a href="novel-submit.html">สมัครฝากผลงานนักเขียน</a>
+  </p>
+</main>
+
+<footer>
+  <strong>♡ บ้านจิ๋วแจ๋ว</strong>
+  <p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p>
+</footer>
+</body>
+</html>
