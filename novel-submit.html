@@ -95,6 +95,19 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
  <form id="novelForm">
   <div class="field"><label>ชื่อเรื่อง <span class="req">*</span></label><input name="novel_title" required placeholder="ชื่อเรื่องนิยายของคุณ"></div>
   <div class="field"><label>นามปากกา <span class="req">*</span></label><input name="pen_name" required placeholder="นามปากกาของคุณ"></div>
+  <section class="episode-card" aria-labelledby="authorProfileHeading">
+   <div class="episode-title" id="authorProfileHeading">ข้อมูลนักเขียน (ไม่บังคับ)</div>
+   <div class="field">
+    <label for="authorProfileFile">ภาพ / โลโก้นักเขียน</label>
+    <input id="authorProfileFile" name="author_profile_file" type="file" accept="image/jpeg,image/png,image/webp">
+    <span class="hint">อัปโหลดภาพโปรไฟล์หรือโลโก้นามปากกา รองรับ JPG, PNG, WEBP ขนาดไม่เกิน 5 MB</span>
+   </div>
+   <div class="field">
+    <label for="authorBio">ประวัตินักเขียน</label>
+    <textarea id="authorBio" name="author_bio" placeholder="แนะนำตัว ประสบการณ์การเขียน แนวนิยายที่ถนัด หรือเรื่องราวที่อยากให้ผู้อ่านรู้จัก"></textarea>
+   </div>
+   <span class="hint">ข้อมูลนี้จะส่งให้แอดมินตรวจสอบพร้อมนิยาย และจะยังไม่เผยแพร่ในหน้านักเขียนจนกว่าแอดมินจะอนุมัติ</span>
+  </section>
   <div class="field"><label>หมวดหมู่</label><select name="category"><option value="">เลือกหมวดหมู่</option><option>โรแมนติก</option><option>ดราม่า</option><option>แซ่บ</option><option>แฟนตาซี</option><option>สืบสวน</option><option>วาย</option><option>พีเรียดไทย</option><option>จีนโบราณ</option><option>อื่น ๆ</option></select></div>
   <div class="field"><label>คำโปรย</label><input name="tagline" placeholder="ประโยคสั้น ๆ ที่ดึงดูดนักอ่าน"></div>
   <div class="field"><label>เรื่องย่อ</label><textarea name="synopsis" placeholder="เล่าเรื่องย่อของนิยายให้ทีมงานอ่าน"></textarea></div>
@@ -154,7 +167,7 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
  function addEpisode(data){makeEpisode(episodesBox.children.length,data);renumberEpisodes();}
  function readDraft(){
   const values=Object.fromEntries(new FormData(form).entries());
-  delete values.cover_file;
+  delete values.cover_file;\n  delete values.author_profile_file;
   values.episodes=[...episodesBox.children].map(card=>({title:card.querySelector('[name="episode_title"]').value,content:card.querySelector('[name="episode_content"]').value}));
   return values;
  }
@@ -192,12 +205,22 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
   if(episodeRows.some(ep=>!ep.title||!ep.content)){formStatus.textContent='กรุณากรอกชื่อตอนและเนื้อหาให้ครบทุกตอน';return;}
   const cover=$('coverFile').files[0];
   if(!cover||!['image/jpeg','image/png','image/webp'].includes(cover.type)||cover.size>5*1024*1024){formStatus.textContent='กรุณาเลือกภาพปก JPG, PNG หรือ WEBP ขนาดไม่เกิน 5 MB';return;}
+  const profileFile=$('authorProfileFile').files[0];
+  if(profileFile&&(!['image/jpeg','image/png','image/webp'].includes(profileFile.type)||profileFile.size>5*1024*1024)){formStatus.textContent='ภาพนักเขียนต้องเป็น JPG, PNG หรือ WEBP ขนาดไม่เกิน 5 MB';return;}
   btn.disabled=true;formStatus.textContent='กำลังส่งข้อมูล...';
   try{
    const ext=cover.name.split('.').pop().toLowerCase();
    const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
    const {data:uploaded,error:uploadError}=await db.storage.from(BUCKET).upload(path,cover,{upsert:false,contentType:cover.type});
    if(uploadError)throw uploadError;
+   let profilePath=null;
+   if(profileFile){
+    const profileExt=profileFile.name.split('.').pop().toLowerCase();
+    const profileObjectPath=currentUser.id+'/author-profile/'+crypto.randomUUID()+'.'+profileExt;
+    const {data:profileUploaded,error:profileUploadError}=await db.storage.from(BUCKET).upload(profileObjectPath,profileFile,{upsert:false,contentType:profileFile.type});
+    if(profileUploadError)throw profileUploadError;
+    profilePath=profileUploaded.path;
+   }
    const v=Object.fromEntries(new FormData(form).entries());
    const row={
     user_id:currentUser.id,
@@ -212,7 +235,9 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
     full_text_url_1:v.full_link_1.trim()||null,
     full_text_url_2:v.full_link_2.trim()||null,
     full_text_url_3:v.full_link_3.trim()||null,
-    author_message:v.notes.trim()||null
+    author_message:v.notes.trim()||null,
+    author_profile_image_path:profilePath,
+    author_bio:v.author_bio.trim()||null
    };
    const {data:submission,error:insertError}=await db
     .from('author_submissions')
