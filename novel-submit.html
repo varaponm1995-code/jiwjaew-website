@@ -166,17 +166,47 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
    if(uploadError)throw uploadError;
    const v=Object.fromEntries(new FormData(form).entries());
    const row={
-    user_id:currentUser.id,author_name:v.pen_name.trim(),contact_email:v.contact_email.trim(),
-    novel_title:v.novel_title.trim(),synopsis:[v.tagline.trim(),v.synopsis.trim()].filter(Boolean).join('\n\n')||null,
-    category:v.category||null,cover_url:uploaded.path,destination_url:v.full_link_1.trim()||null,
-    sample_episode_count:episodeRows.length,status:'pending',
-    sample_episodes:episodeRows,pen_name:v.pen_name.trim(),tagline:v.tagline.trim()||null,
-    full_links:[v.full_link_1,v.full_link_2,v.full_link_3].map(x=>x.trim()).filter(Boolean),author_notes:v.notes.trim()||null
+    user_id:currentUser.id,
+    author_name:v.pen_name.trim(),
+    contact_email:v.contact_email.trim(),
+    novel_title:v.novel_title.trim(),
+    synopsis:[v.tagline.trim(),v.synopsis.trim()].filter(Boolean).join('\n\n')||null,
+    category:v.category||null,
+    cover_url:uploaded.path,
+    sample_episode_count:episodeRows.length,
+    status:'pending',
+    full_text_url_1:v.full_link_1.trim()||null,
+    full_text_url_2:v.full_link_2.trim()||null,
+    full_text_url_3:v.full_link_3.trim()||null,
+    author_message:v.notes.trim()||null
    };
-   const {error:insertError}=await db.from('author_submissions').insert(row);
+   const {data:submission,error:insertError}=await db
+    .from('author_submissions')
+    .insert(row)
+    .select('id')
+    .single();
    if(insertError)throw insertError;
-   localStorage.removeItem(DRAFT_KEY);form.reset();episodesBox.replaceChildren();for(let i=0;i<5;i++)addEpisode();form.elements.contact_email.value=currentUser.email||'';
-   formStatus.textContent='ส่งนิยายเรียบร้อยแล้วค่ะ ทีมงานจะตรวจสอบและแจ้งผลตามอีเมลที่ระบุ';
+
+   const episodeRecords=episodeRows.map((episode,index)=>({
+    submission_id:submission.id,
+    episode_number:index+1,
+    title:episode.title,
+    content:episode.content
+   }));
+   const {error:episodesError}=await db
+    .from('author_submission_episodes')
+    .insert(episodeRecords);
+   if(episodesError){
+    console.error('Episode insert failed for submission:',submission.id,episodesError);
+    throw new Error('บันทึกข้อมูลนิยายแล้ว แต่บันทึกเนื้อหาตอนไม่สำเร็จ กรุณาติดต่อทีมงานพร้อมแจ้งรหัสรายการ '+submission.id+' ('+episodesError.message+')');
+   }
+
+   localStorage.removeItem(DRAFT_KEY);
+   form.reset();
+   episodesBox.replaceChildren();
+   for(let i=0;i<5;i++)addEpisode();
+   form.elements.contact_email.value=currentUser.email||'';
+   formStatus.textContent='ส่งนิยายและเนื้อหาตัวอย่างเรียบร้อยแล้วค่ะ ทีมงานจะตรวจสอบและแจ้งผลตามอีเมลที่ระบุ';
   }catch(err){console.error(err);formStatus.textContent='ส่งข้อมูลไม่สำเร็จ: '+(err.message||'กรุณาลองใหม่');}
   finally{btn.disabled=false;}
  });
