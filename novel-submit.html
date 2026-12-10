@@ -9,7 +9,7 @@
 <style>
 :root{--ink:#684052;--muted:#927d89;--pink:#bd4e7d;--line:#efd4df}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(135deg,#fff3f7,#fff9f8 52%,#fff0f5);color:var(--ink);font-family:inherit}
+body{margin:0;background-color:#fff3f8;background-image:linear-gradient(rgba(255,247,251,.28),rgba(255,247,251,.28)),url("admin-background-v2.png");background-size:cover;background-position:center top;background-repeat:no-repeat;background-attachment:fixed;color:var(--ink);font-family:inherit}
 .site-header{position:relative;background:#fffdfd;border-bottom:1px solid #f3e5eb}
 .header-top{min-height:76px;padding:10px 3vw;display:flex;align-items:center}
 .brand{display:flex;gap:11px;align-items:center;text-decoration:none;color:inherit}
@@ -42,13 +42,39 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
 .auth-box .field{text-align:left}.auth-actions{display:flex;gap:10px}.auth-actions button{flex:1}
 .status{font-size:13px;color:#a34e76;margin-top:15px;line-height:1.7;overflow-wrap:anywhere}
 [hidden]{display:none!important}
-@media(max-width:650px){.form-shell{padding:22px 16px;border-radius:22px}.bottom-nav{justify-content:flex-start;overflow:auto;gap:17px;white-space:nowrap}.actions{grid-template-columns:1fr}.episode-card{padding:18px 14px}.page{margin-top:18px}}
+@media(max-width:650px){.form-shell{padding:22px 16px;border-radius:22px}.actions{grid-template-columns:1fr}.episode-card{padding:18px 14px}.page{margin-top:18px}body{background-attachment:scroll;background-position:center top}}
 </style>
 </head>
 <body>
 <header class="site-header">
- <div class="header-top"><a class="brand" href="index.html"><span class="brand-mark"><img src="jiwjaew-logo.webp.png" alt="บ้านจิ๋วแจ๋ว"></span><span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span></a></div>
- <nav class="bottom-nav"><a href="index.html">หน้าแรก</a><a href="catalog.html">นิยายและอีบุ๊ก</a><a href="authors.html">นักเขียน</a><a href="contact.html">ติดต่อ</a></nav>
+ <div class="header-top">
+  <div class="header-left">
+   <a class="brand" href="index.html" aria-label="นิยาย บ้านจิ๋วแจ๋ว หน้าแรก">
+    <span class="brand-mark"><img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว"></span>
+    <span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span>
+   </a>
+   <form class="site-search" id="siteSearch" role="search" action="catalog.html" method="get">
+    <input id="searchInput" name="q" type="search" placeholder="ค้นหานิยาย / นามปากกา" aria-label="ค้นหานิยายหรือนามปากกา">
+    <button type="submit" aria-label="ค้นหา">⌕</button>
+   </form>
+  </div>
+  <div class="header-actions">
+   <a class="submit-work" href="novel-submit.html">⚑ ส่งผลงาน</a>
+   <a class="icon-action" href="index.html#notifications" aria-label="การแจ้งเตือน" title="การแจ้งเตือน">🔔</a>
+   <a class="icon-action" href="index.html#cart" aria-label="ตะกร้าสินค้า" title="ตะกร้าสินค้า">🛒</a>
+   <a class="icon-action" href="index.html#profile" aria-label="โปรไฟล์" title="โปรไฟล์">👤</a>
+   <button class="mobile-menu" id="menuBtn" type="button" aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+  </div>
+ </div>
+ <nav class="bottom-nav" id="nav" aria-label="เมนูหลัก">
+  <a href="index.html">หน้าแรก</a>
+  <a href="catalog.html">นิยายและอีบุ๊ก</a>
+  <a href="community.html">ชุมชนนักอ่าน</a>
+  <a href="authors.html">นักเขียน</a>
+  <a href="activities.html">กิจกรรม</a>
+  <a href="shop.html">ร้านค้า</a>
+  <a href="contact.html">ติดต่อ</a>
+ </nav>
 </header>
 <main class="page">
 <section id="authPanel" class="form-shell auth-box" hidden>
@@ -99,6 +125,14 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
  const authPanel=$('authPanel'), submissionPanel=$('submissionPanel'), authStatus=$('authStatus'), formStatus=$('formStatus'), form=$('novelForm'), episodesBox=$('episodes');
  let currentUser=null;
  const DRAFT_KEY='jiwjaew_novel_submission_draft_v1';
+ const menuBtn=$('menuBtn'), nav=$('nav');
+ if(menuBtn&&nav){
+  menuBtn.addEventListener('click',()=>{
+   const isOpen=nav.classList.toggle('open');
+   menuBtn.setAttribute('aria-expanded',String(isOpen));
+   menuBtn.setAttribute('aria-label',isOpen?'ปิดเมนู':'เปิดเมนู');
+  });
+ }
 
  function makeEpisode(index,data={}) {
   const card=document.createElement('section'); card.className='episode-card';
