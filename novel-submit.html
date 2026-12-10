@@ -186,7 +186,8 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
  function addEpisode(data){makeEpisode(episodesBox.children.length,data);renumberEpisodes();}
  function readDraft(){
   const values=Object.fromEntries(new FormData(form).entries());
-  delete values.cover_file;\n  delete values.author_profile_file;
+  delete values.cover_file;
+  delete values.author_profile_file;
   values.episodes=[...episodesBox.children].map(card=>({title:card.querySelector('[name="episode_title"]').value,content:card.querySelector('[name="episode_content"]').value}));
   return values;
  }
