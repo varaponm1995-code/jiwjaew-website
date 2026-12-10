@@ -77,7 +77,7 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
  </nav>
 </header>
 <main class="page">
-<section id="authPanel" class="form-shell auth-box" hidden>
+<section id="authPanel" class="form-shell auth-box">
  <h2>เข้าสู่ระบบก่อนส่งผลงาน</h2>
  <p>กรุณาเข้าสู่ระบบบัญชีบ้านจิ๋วแจ๋วเพื่อส่งนิยายเข้าคลังนิยายค่ะ</p>
  <form id="loginForm">
@@ -133,6 +133,13 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
  const SUPABASE_URL='https://yvkabslbsfxkdsearcxx.supabase.co';
  const SUPABASE_KEY='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
  const BUCKET='novel-covers-pending';
+ if(!window.supabase || typeof window.supabase.createClient!=='function'){
+  const panel=document.getElementById('authPanel');
+  const status=document.getElementById('authStatus');
+  panel.hidden=false;
+  status.textContent='โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณารีเฟรชหน้าเว็บอีกครั้ง หากยังพบปัญหา โปรดแจ้งทีมงาน';
+  return;
+ }
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
  const $=id=>document.getElementById(id);
  const authPanel=$('authPanel'), submissionPanel=$('submissionPanel'), authStatus=$('authStatus'), formStatus=$('formStatus'), form=$('novelForm'), episodesBox=$('episodes');
