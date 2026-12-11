@@ -86,6 +86,9 @@ const url='https://yvkabslbsfxkdsearcxx.supabase.co';
 const key='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
 const $=id=>document.getElementById(id);
 const authPanel=$('authPanel'),signedInPanel=$('signedInPanel'),status=$('authStatus');
+const allowedNextPages=new Set(['submit.html','novel-submit.html','promotion-submit.html','ebook-submit.html']);
+const requestedNext=new URLSearchParams(window.location.search).get('next');
+const nextPage=allowedNextPages.has(requestedNext)?requestedNext:null;
 if(!window.supabase||!window.supabase.createClient){status.textContent='โหลดระบบสมาชิกไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ';return;}
 const db=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true}});
 const menu=$('menuBtn'),nav=$('nav');
@@ -112,7 +115,7 @@ $('signupForm').addEventListener('submit',async e=>{
  }catch(err){status.textContent='สมัครบัญชีไม่สำเร็จ: '+(err.message||'กรุณาลองใหม่');}
  finally{button.disabled=false;}
 });
-function showSignedIn(user){authPanel.hidden=true;signedInPanel.hidden=false;$('signedInEmail').textContent='เข้าสู่ระบบด้วย '+(user.email||'บัญชีของคุณ');}
+function showSignedIn(user){if(nextPage){window.location.replace(nextPage);return;}authPanel.hidden=true;signedInPanel.hidden=false;$('signedInEmail').textContent='เข้าสู่ระบบด้วย '+(user.email||'บัญชีของคุณ');}
 $('signOutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){$('signedInStatus').textContent='ออกจากระบบไม่สำเร็จ: '+error.message;return;}signedInPanel.hidden=true;authPanel.hidden=false;$('loginForm').reset();$('signupForm').reset();});
 (async()=>{const {data,error}=await db.auth.getSession();if(error){status.textContent='ตรวจสอบสถานะบัญชีไม่สำเร็จ';return;}if(data.session?.user)showSignedIn(data.session.user);})();
 })();
