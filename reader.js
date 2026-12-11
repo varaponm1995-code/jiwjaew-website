@@ -72,7 +72,72 @@
       addText(details, 'p', 'reader-meta', 'โดย ' + text(novel.author_name || novel.pen_name, 'ไม่ระบุนามปากกา'));
       addText(details, 'p', 'reader-summary', text(novel.synopsis, 'ยังไม่มีเรื่องย่อ'));
       if (novel.category) addText(details, 'span', 'live-novel-category', text(novel.category));
-      header.appendChild(details);
+      const shelfActions = document.createElement('div');
+      shelfActions.className = 'reader-shelf-actions';
+      details.appendChild(shelfActions);
+
+      const { data: sessionData } = await client.auth.getSession();
+      const signedInUser = sessionData.session?.user || null;
+      const shelfTypes = [
+        { type: 'saved', label: '📚 เก็บเข้าชั้น' },
+        { type: 'favorite', label: '💗 เล่มโปรด' }
+      ];
+      let shelfRows = [];
+      if (signedInUser) {
+        const { data: savedRows, error: shelfReadError } = await client
+          .from('member_novel_shelf')
+          .select('shelf_type')
+          .eq('user_id', signedInUser.id)
+          .eq('novel_id', novel.id);
+        if (shelfReadError) console.warn('อ่านชั้นหนังสือไม่สำเร็จ:', shelfReadError);
+        shelfRows = savedRows || [];
+      }
+
+      shelfTypes.forEach(item => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'reader-shelf-button';
+        const isActive = () => shelfRows.some(row => row.shelf_type === item.type);
+        const updateButton = () => {
+          button.classList.toggle('active', isActive());
+          button.setAttribute('aria-pressed', String(isActive()));
+          button.textContent = isActive()
+            ? (item.type === 'saved' ? '✓ อยู่ในชั้นหนังสือ' : '✓ เป็นเล่มโปรด')
+            : item.label;
+        };
+        updateButton();
+        button.addEventListener('click', async () => {
+          if (!signedInUser) {
+            const next = 'reading.html?id=' + encodeURIComponent(novel.id);
+            window.location.href = 'account.html?next=' + encodeURIComponent(next);
+            return;
+          }
+          button.disabled = true;
+          try {
+            if (isActive()) {
+              const { error } = await client.from('member_novel_shelf')
+                .delete()
+                .eq('user_id', signedInUser.id)
+                .eq('novel_id', novel.id)
+                .eq('shelf_type', item.type);
+              if (error) throw error;
+              shelfRows = shelfRows.filter(row => row.shelf_type !== item.type);
+            } else {
+              const { error } = await client.from('member_novel_shelf')
+                .insert({ user_id: signedInUser.id, novel_id: novel.id, shelf_type: item.type });
+              if (error) throw error;
+              shelfRows.push({ shelf_type: item.type });
+            }
+            updateButton();
+          } catch (error) {
+            console.error('บันทึกชั้นหนังสือไม่สำเร็จ:', error);
+            alert('บันทึกไม่สำเร็จค่ะ กรุณาลองใหม่อีกครั้ง');
+          } finally {
+            button.disabled = false;
+          }
+        });
+        shelfActions.appendChild(button);
+      });
 
       const { data: episodes, error: episodeError } = await client
         .from('episodes')
