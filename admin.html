@@ -46,6 +46,30 @@ h1,h2{color:#995474}
  #threadList{max-height:230px}
  #messages{height:350px}
 }
+
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.tabs button{background:#f8e8ef;color:#995474}
+.tabs button.active{background:#c45d89;color:white}
+#submissionSection{display:none}
+.submission-grid{display:grid;gap:15px}
+.review-card{border:1px solid #f0dce6;border-radius:16px;padding:18px;background:#fff}
+.review-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.review-card h3{margin:0 0 6px;color:#995474}
+.review-meta{color:#927b87;font-size:13px}
+.review-content{white-space:pre-wrap;line-height:1.65;background:#fff8fb;border-radius:12px;padding:12px;margin:12px 0}
+.review-images{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}
+.review-images img{width:125px;height:165px;object-fit:cover;border-radius:12px;border:1px solid #ead5df}
+.review-images .profile-pic{width:90px;height:90px;border-radius:50%}
+.review-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.btn-soft{background:#f7e8ef;color:#995474}
+.btn-approve{background:#4d9b70}.btn-reject{background:#c96b70}
+.episode-list{display:grid;gap:10px;margin-top:12px}
+.episode-item{background:#fff8fb;border:1px solid #f0dce6;border-radius:12px;padding:12px}
+.episode-item p{white-space:pre-wrap;max-height:240px;overflow:auto;margin:8px 0 0}
+.review-status{display:inline-block;border-radius:30px;padding:5px 11px;background:#fff2d6;color:#926600;font-size:12px;font-weight:bold}
+.review-status.approved{background:#e6f6ec;color:#287747}.review-status.rejected{background:#fff0f0;color:#b74646}
+@media(max-width:700px){.review-images img{width:100px;height:135px}}
+
 </style>
 </head>
 <body>
@@ -76,7 +100,18 @@ h1,h2{color:#995474}
 </div>
 </div>
 
-<div class="chat-layout">
+
+<div class="tabs">
+ <button type="button" id="showChatTab" class="active">💬 จัดการแชต</button>
+ <button type="button" id="showSubmissionTab">📚 นิยายที่ส่งเข้ามา</button>
+</div>
+<section id="submissionSection" class="card">
+ <div class="top"><div><h2>📚 รายการนิยายรอพิจารณา</h2><p class="review-meta">ตรวจสอบข้อมูลนักเขียน ภาพปก และเนื้อหาตัวอย่างก่อนอนุมัติ</p></div><button type="button" id="refreshSubmissionsBtn">รีเฟรชรายการ</button></div>
+ <p id="submissionNotice" class="review-meta">กำลังโหลดรายการ...</p>
+ <div id="submissionList" class="submission-grid"></div>
+</section>
+
+<div id="chatSection" class="chat-layout">
 <div class="card">
 <h2>💬 รายการแชต</h2>
 <div id="threadList">กำลังโหลด...</div>
@@ -141,6 +176,92 @@ $("loginForm").addEventListener("submit",async e=>{
   }
   await checkAdmin();
 });
+
+
+async function signedImage(path){
+ if(!path)return null;
+ const {data,error}=await db.storage.from("novel-covers-pending").createSignedUrl(path,3600);
+ if(error){console.warn("เปิดภาพไม่สำเร็จ",error);return null;}
+ return data.signedUrl;
+}
+function statusText(status){
+ return status==="approved"?"อนุมัติแล้ว":status==="rejected"?"ไม่ผ่าน":"รอพิจารณา";
+}
+async function loadSubmissions(){
+ $("submissionNotice").textContent="กำลังโหลดรายการนิยาย...";
+ $("submissionList").innerHTML="";
+ const {data,error}=await db.from("author_submissions")
+  .select("id,user_id,author_name,author_profile_image_path,author_bio,contact_email,novel_title,synopsis,category,cover_url,sample_episode_count,status,full_text_url_1,full_text_url_2,full_text_url_3,author_message,created_at")
+  .order("created_at",{ascending:false});
+ if(error){$("submissionNotice").textContent="โหลดรายการไม่สำเร็จ: "+error.message;return;}
+ if(!data||!data.length){$("submissionNotice").textContent="ยังไม่มีนิยายที่ส่งเข้ามาค่ะ";return;}
+ $("submissionNotice").textContent="พบรายการทั้งหมด "+data.length+" รายการ";
+ for(const row of data){
+  const card=document.createElement("article");card.className="review-card";
+  const head=document.createElement("div");head.className="review-head";
+  const heading=document.createElement("div");
+  const title=document.createElement("h3");title.textContent=row.novel_title||"ไม่มีชื่อเรื่อง";
+  const author=document.createElement("div");author.className="review-meta";author.textContent="นามปากกา: "+(row.author_name||"-")+" · "+(row.contact_email||"-");
+  heading.append(title,author);
+  const badge=document.createElement("span");badge.className="review-status "+(row.status||"pending");badge.textContent=statusText(row.status);
+  head.append(heading,badge);card.append(head);
+  const images=document.createElement("div");images.className="review-images";
+  const coverUrl=await signedImage(row.cover_url);
+  if(coverUrl){const a=document.createElement("a");a.href=coverUrl;a.target="_blank";a.rel="noopener";const img=document.createElement("img");img.src=coverUrl;img.alt="ภาพปกนิยาย";a.append(img);images.append(a);}
+  const profileUrl=await signedImage(row.author_profile_image_path);
+  if(profileUrl){const a=document.createElement("a");a.href=profileUrl;a.target="_blank";a.rel="noopener";const img=document.createElement("img");img.src=profileUrl;img.alt="รูปโปรไฟล์นักเขียน";img.className="profile-pic";a.append(img);images.append(a);}
+  if(images.children.length)card.append(images);
+  const bio=document.createElement("div");bio.className="review-content";bio.textContent="ประวัตินักเขียน: "+(row.author_bio||"ไม่ได้กรอกข้อมูล");card.append(bio);
+  const info=document.createElement("div");info.className="review-meta";info.textContent="หมวดหมู่: "+(row.category||"-")+" · เนื้อหาตัวอย่าง "+(row.sample_episode_count??"-")+" ตอน · ส่งเมื่อ "+(row.created_at?new Date(row.created_at).toLocaleString("th-TH"):"-");card.append(info);
+  const synopsis=document.createElement("div");synopsis.className="review-content";synopsis.textContent=row.synopsis||"ไม่มีคำโปรยหรือเรื่องย่อ";card.append(synopsis);
+  if(row.author_message){const note=document.createElement("div");note.className="review-content";note.textContent="หมายเหตุจากนักเขียน: "+row.author_message;card.append(note);}
+  const links=document.createElement("div");links.className="review-meta";
+  [row.full_text_url_1,row.full_text_url_2,row.full_text_url_3].filter(Boolean).forEach((url,i)=>{const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="ลิงก์อ่านฉบับเต็ม "+(i+1);a.style.marginRight="16px";links.append(a);});
+  if(links.children.length)card.append(links);
+  const episodeBtn=document.createElement("button");episodeBtn.type="button";episodeBtn.className="btn-soft";episodeBtn.textContent="ดูเนื้อหาตัวอย่าง";
+  const episodes=document.createElement("div");episodes.className="episode-list";episodes.hidden=true;
+  episodeBtn.addEventListener("click",async()=>{
+   if(!episodes.hidden){episodes.hidden=true;episodeBtn.textContent="ดูเนื้อหาตัวอย่าง";return;}
+   episodes.hidden=false;episodeBtn.textContent="ซ่อนเนื้อหาตัวอย่าง";
+   if(episodes.dataset.loaded==="yes")return;
+   episodes.textContent="กำลังโหลดตอนตัวอย่าง...";
+   const {data:eps,error:epError}=await db.from("author_submission_episodes").select("episode_number,title,content").eq("submission_id",row.id).order("episode_number",{ascending:true});
+   episodes.innerHTML="";
+   if(epError){episodes.textContent="โหลดเนื้อหาตอนไม่สำเร็จ: "+epError.message;return;}
+   if(!eps||!eps.length){episodes.textContent="ไม่พบเนื้อหาตัวอย่าง";return;}
+   eps.forEach(ep=>{const box=document.createElement("div");box.className="episode-item";const h=document.createElement("strong");h.textContent="ตอนที่ "+ep.episode_number+" · "+(ep.title||"ไม่มีชื่อตอน");const p=document.createElement("p");p.textContent=ep.content||"";box.append(h,p);episodes.append(box);});
+   episodes.dataset.loaded="yes";
+  });
+  const actions=document.createElement("div");actions.className="review-actions";actions.append(episodeBtn);
+  if(row.status!=="approved"){
+   const approve=document.createElement("button");approve.type="button";approve.className="btn-approve";approve.textContent="อนุมัติ";approve.addEventListener("click",()=>updateSubmissionStatus(row,"approved",approve));actions.append(approve);
+  }
+  if(row.status!=="rejected"){
+   const reject=document.createElement("button");reject.type="button";reject.className="btn-reject";reject.textContent="ไม่อนุมัติ";reject.addEventListener("click",()=>updateSubmissionStatus(row,"rejected",reject));actions.append(reject);
+  }
+  card.append(actions,episodes);$("submissionList").append(card);
+ }
+}
+async function updateSubmissionStatus(row,status,button){
+ const label=status==="approved"?"อนุมัติ":"ไม่อนุมัติ";
+ if(!window.confirm("ยืนยัน"+label+"นิยายเรื่อง “"+(row.novel_title||"")+"” หรือไม่?"))return;
+ button.disabled=true;
+ const {error}=await db.from("author_submissions").update({status,updated_at:new Date().toISOString()}).eq("id",row.id);
+ button.disabled=false;
+ if(error){$("submissionNotice").textContent="บันทึกสถานะไม่สำเร็จ: "+error.message;return;}
+ $("submissionNotice").textContent="อัปเดตสถานะเรียบร้อยแล้ว";
+ await loadSubmissions();
+}
+$("showChatTab").addEventListener("click",()=>{
+ $("chatSection").style.display="grid";$("submissionSection").style.display="none";
+ $("showChatTab").classList.add("active");$("showSubmissionTab").classList.remove("active");
+});
+$("showSubmissionTab").addEventListener("click",()=>{
+ $("chatSection").style.display="none";$("submissionSection").style.display="block";
+ $("showSubmissionTab").classList.add("active");$("showChatTab").classList.remove("active");
+ loadSubmissions();
+});
+$("refreshSubmissionsBtn").addEventListener("click",loadSubmissions);
 
 async function loadThreads(){
   $("threadList").textContent = "กำลังโหลดรายการ...";
