@@ -85,6 +85,7 @@ h1,h2{color:#995474}
 .stat-card span{font-size:14px;color:#815b70}.stat-card strong{font-size:30px;line-height:1.1;color:#b34f7d}.stat-card small{color:#a18794}
 @media(max-width:850px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.dashboard-stats{grid-template-columns:1fr}}
+.payment-preview-image{max-width:240px;max-height:280px;object-fit:contain;border:1px solid #ead5df;border-radius:14px;background:#fff;padding:8px}
 .tabs{display:none}
 @media(max-width:850px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{position:static;max-height:none}.nav-groups-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nav-group{margin:0}.admin-nav{font-size:13px;padding:9px}.top{align-items:flex-start}}
 @media(max-width:520px){.nav-groups-wrap{grid-template-columns:1fr}.admin-nav{display:inline-block;width:48%}#overviewSection .overview-grid{grid-template-columns:1fr}}
@@ -174,7 +175,41 @@ h1,h2{color:#995474}
 <div id="visitPages" class="submission-grid"><p class="review-meta">กำลังโหลด...</p></div>
 <button type="button" id="refreshStatsBtn" class="btn-soft">รีเฟรชสถิติ</button>
 <p class="review-meta">หมายเหตุ: ตัวเลขนี้นับจำนวนครั้งที่เกิดกิจกรรม ไม่ใช่จำนวนบุคคลที่ไม่ซ้ำกัน</p>
-</section><section id="placeholderSection" class="card"><h2 id="placeholderTitle">เมนู</h2><div class="placeholder-note">เมนูนี้จัดเตรียมไว้ในโครงสร้างหลังบ้านแล้ว<br>ขั้นตอนถัดไปจะเชื่อมข้อมูลและเพิ่มเครื่องมือจัดการให้ใช้งานได้จริงค่ะ</div></section><div class="tabs">
+</section><section id="paymentsSection" class="card" style="display:none">
+<h2>💳 ตั้งค่าการชำระเงิน</h2>
+<p>จัดการ QR พร้อมเพย์และบัญชีธนาคารที่ลูกค้าใช้ชำระเงิน</p>
+<p id="paymentNotice" class="review-meta" role="status">กำลังโหลดข้อมูล...</p>
+<div class="review-card">
+ <h3>📱 QR พร้อมเพย์ (ช่องทางหลัก)</h3>
+ <p class="review-meta">เลือกรูป QR พร้อมเพย์จากอุปกรณ์ของคุณ รองรับ PNG, JPG และ WEBP ไม่เกิน 5 MB</p>
+ <div id="paymentQrPreview" class="review-images"></div>
+ <label for="paymentQrFile">เลือกรูป QR พร้อมเพย์</label>
+ <input id="paymentQrFile" type="file" accept="image/png,image/jpeg,image/webp">
+</div>
+<div class="review-card" style="margin-top:15px">
+ <h3>🏦 บัญชีธนาคาร (ช่องทางสำรอง)</h3>
+ <label for="paymentBankName">ธนาคาร</label>
+ <input id="paymentBankName" type="text" placeholder="เช่น ธนาคารไทยพาณิชย์">
+ <label for="paymentAccountName">ชื่อบัญชี</label>
+ <input id="paymentAccountName" type="text" placeholder="ชื่อเจ้าของบัญชี">
+ <label for="paymentAccountNumber">เลขที่บัญชี</label>
+ <input id="paymentAccountNumber" type="text" inputmode="numeric" placeholder="กรอกเลขที่บัญชี">
+ <label for="paymentInstructions">คำแนะนำสำหรับลูกค้า</label>
+ <textarea id="paymentInstructions" rows="4" style="width:100%;padding:13px;border:1px solid #ead5df;border-radius:12px;margin:7px 0 15px;font:inherit" placeholder="เช่น กรุณากรอกยอดเงินตามคำสั่งซื้อ และแนบสลิปหลังโอนเงิน"></textarea>
+</div>
+<div class="review-card" style="margin-top:15px">
+ <label style="display:flex;align-items:center;gap:10px">
+  <input id="paymentEnabled" type="checkbox" style="width:auto;margin:0">
+  เปิดใช้งานช่องทางชำระเงิน
+ </label>
+ <p class="review-meta">เมื่อปิดใช้งาน ลูกค้าจะไม่เห็นข้อมูลช่องทางชำระเงิน</p>
+</div>
+<div class="review-actions">
+ <button type="button" id="savePaymentBtn">บันทึกการตั้งค่า</button>
+ <button type="button" class="btn-soft" id="reloadPaymentBtn">โหลดข้อมูลอีกครั้ง</button>
+</div>
+</section>
+<div class="tabs">
  <button type="button" id="showChatTab" class="active">💬 จัดการแชต</button>
  <button type="button" id="showSubmissionTab">📚 นิยายที่ส่งเข้ามา</button>
 </div>
@@ -301,6 +336,72 @@ async function loadVisitStats(){
  $("statsUpdated").textContent="อัปเดตล่าสุด: "+now.toLocaleString("th-TH");
  $("statsNotice").textContent=errors.length?"บางข้อมูลโหลดไม่สำเร็จ โปรดตรวจสอบสิทธิ์อ่านตาราง site_visits":"โหลดสถิติเรียบร้อยแล้วค่ะ";
 }
+
+
+let currentPaymentQrUrl = "";
+async function loadPaymentSettings(){
+ $("paymentNotice").textContent="กำลังโหลดข้อมูลการชำระเงิน...";
+ const {data,error}=await db.from("payment_settings").select("*").eq("id",true).maybeSingle();
+ if(error){$("paymentNotice").textContent="โหลดข้อมูลไม่สำเร็จ: "+error.message;return;}
+ $("paymentBankName").value=data?.bank_name||"";
+ $("paymentAccountName").value=data?.account_name||"";
+ $("paymentAccountNumber").value=data?.account_number||"";
+ $("paymentInstructions").value=data?.instructions||"";
+ $("paymentEnabled").checked=data?.is_enabled??true;
+ currentPaymentQrUrl=data?.promptpay_qr_url||"";
+ renderPaymentQrPreview();
+ $("paymentNotice").textContent=data?"โหลดข้อมูลการชำระเงินแล้วค่ะ":"ยังไม่มีการตั้งค่า กรุณากรอกข้อมูลและกดบันทึก";
+}
+function renderPaymentQrPreview(){
+ const box=$("paymentQrPreview");box.replaceChildren();
+ if(!currentPaymentQrUrl){const p=document.createElement("p");p.className="review-meta";p.textContent="ยังไม่มีรูป QR พร้อมเพย์";box.append(p);return;}
+ const img=document.createElement("img");img.src=currentPaymentQrUrl;img.alt="QR พร้อมเพย์";img.className="payment-preview-image";box.append(img);
+}
+$("paymentQrFile").addEventListener("change",()=>{
+ const file=$("paymentQrFile").files[0];if(!file)return;
+ if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>5*1024*1024){
+  $("paymentNotice").textContent="กรุณาเลือกรูป PNG, JPG หรือ WEBP ขนาดไม่เกิน 5 MB";
+  $("paymentQrFile").value="";return;
+ }
+ const preview=URL.createObjectURL(file);
+ const box=$("paymentQrPreview");box.replaceChildren();
+ const img=document.createElement("img");img.src=preview;img.alt="ตัวอย่าง QR พร้อมเพย์";img.className="payment-preview-image";box.append(img);
+ $("paymentNotice").textContent="เลือกรูปแล้ว อย่าลืมกดบันทึกการตั้งค่าค่ะ";
+});
+$("savePaymentBtn").addEventListener("click",async()=>{
+ const button=$("savePaymentBtn");button.disabled=true;
+ $("paymentNotice").textContent="กำลังบันทึกข้อมูล...";
+ try{
+  const file=$("paymentQrFile").files[0];
+  if(file){
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   const path="promptpay-"+Date.now()+"."+ext;
+   const {error:uploadError}=await db.storage.from("payment-qr").upload(path,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+   const {data}=db.storage.from("payment-qr").getPublicUrl(path);
+   currentPaymentQrUrl=data.publicUrl;
+  }
+  const payload={
+   id:true,
+   promptpay_qr_url:currentPaymentQrUrl||null,
+   bank_name:$("paymentBankName").value.trim()||null,
+   account_name:$("paymentAccountName").value.trim()||null,
+   account_number:$("paymentAccountNumber").value.trim()||null,
+   instructions:$("paymentInstructions").value.trim()||null,
+   is_enabled:$("paymentEnabled").checked,
+   updated_at:new Date().toISOString()
+  };
+  const {error}=await db.from("payment_settings").upsert(payload,{onConflict:"id"});
+  if(error)throw error;
+  $("paymentQrFile").value="";
+  renderPaymentQrPreview();
+  $("paymentNotice").textContent="บันทึกการตั้งค่าการชำระเงินเรียบร้อยแล้วค่ะ";
+ }catch(error){
+  console.error("Payment settings save failed:",error);
+  $("paymentNotice").textContent="บันทึกไม่สำเร็จ: "+(error.message||"เกิดข้อผิดพลาด");
+ }finally{button.disabled=false;}
+});
+$("reloadPaymentBtn").addEventListener("click",loadPaymentSettings);
 
 async function checkAdmin(){
   const {data:{session}} = await db.auth.getSession();
@@ -431,13 +532,15 @@ function showAdminPage(page){
  document.querySelectorAll(".admin-nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  $("overviewSection").style.display=page==="overview"?"block":"none";
  $("statsSection").style.display=page==="stats"?"block":"none";
- $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="chat"&&page!=="submissions"?"block":"none";
+ $("paymentsSection").style.display=page==="payments"?"block":"none";
+ $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="chat"&&page!=="submissions"?"block":"none";
  $("chatSection").style.display=page==="chat"?"grid":"none";
  $("submissionSection").style.display=page==="submissions"?"block":"none";
  if(page==="submissions")loadSubmissions();
  if(page==="stats")loadVisitStats();
+ if(page==="payments")loadPaymentSettings();
  if(page==="chat")loadThreads();
- if(page!=="overview"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
+ if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
 }
 document.querySelectorAll(".admin-nav").forEach(b=>b.addEventListener("click",()=>showAdminPage(b.dataset.page)));
 $("refreshStatsBtn").addEventListener("click",loadVisitStats);
