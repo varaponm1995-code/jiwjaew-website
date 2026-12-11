@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fff2f7"><title>เข้าสู่ระบบ / สมัครสมาชิก | บ้านจิ๋วแจ๋ว</title><link rel="stylesheet" href="style.css">
+<style>
+:root{--ink:#684052;--muted:#927d89;--pink:#bd4e7d}
+*{box-sizing:border-box}
+body{margin:0;background-color:#fff3f8;background-image:linear-gradient(rgba(255,247,251,.28),rgba(255,247,251,.28)),url("admin-background-v2.png");background-size:cover;background-position:center top;background-repeat:no-repeat;background-attachment:fixed;color:var(--ink);font-family:inherit}
+.site-header{position:relative;background:#fffdfd;border-bottom:1px solid #f3e5eb}
+.header-top{min-height:76px;padding:10px 3vw;display:flex;align-items:center}
+.brand{display:flex;gap:11px;align-items:center;text-decoration:none;color:inherit}
+.brand-mark{width:52px;height:52px;overflow:hidden;border-radius:15px;background:#fff2f7}
+.brand-mark img{width:100%;height:100%;object-fit:contain}
+.brand-copy strong{display:block;color:#a94f75;font-size:21px}.brand-copy small{color:#927d86}
+.bottom-nav{display:flex;justify-content:center;gap:30px;padding:10px;border-top:1px solid #fbf2f5;flex-wrap:wrap}.bottom-nav a{color:#765d68;text-decoration:none;font-size:13px}
+.page{max-width:900px;margin:30px auto 60px;padding:0 16px}
+.form-shell{background:rgba(255,253,251,.96);border:1px solid #f0d8e2;border-radius:30px;padding:30px;box-shadow:0 12px 38px #b4698b12}
+h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}
+.field{margin:0 0 17px}.field label{display:block;font-size:13px;font-weight:700;color:#765366;margin:0 0 8px}
+.field input{width:100%;height:48px;border:1px solid #ead6df;border-radius:18px;background:#fff;padding:11px 17px;color:var(--ink);font:inherit;outline:none}
+.field input:focus{border-color:#cc7b9c;box-shadow:0 0 0 3px #fbe8f0}
+.btn{border-radius:28px;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn-draft{background:#fffaf8;border:1px solid #ead5df;color:#795b6b}.btn-submit{background:#bd4e7d;border:1px solid #bd4e7d;color:white;box-shadow:0 8px 18px #bd4e7d25}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.auth-box{max-width:600px;margin:42px auto;text-align:center}.auth-box h1{color:#995474;margin:0 0 8px}.auth-box p{color:var(--muted);font-size:13px;line-height:1.8}
+.auth-box .field{text-align:left}.status{font-size:13px;color:#a34e76;margin-top:15px;line-height:1.7;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:650px){.form-shell{padding:22px 16px;border-radius:22px}.page{margin-top:18px}body{background-attachment:scroll}.header-top{padding:10px 4vw}.site-search{display:none}}
+</style></head><body><header class="site-header">
+ <div class="header-top">
+  <div class="header-left">
+   <a class="brand" href="index.html" aria-label="บ้านจิ๋วแจ๋ว หน้าแรก">
+    <span class="brand-mark"><img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว"></span>
+    <span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span>
+   </a>
+   <form class="site-search" action="catalog.html" method="get" role="search">
+    <input name="q" type="search" placeholder="ค้นหานิยาย / นามปากกา" aria-label="ค้นหานิยายหรือนามปากกา">
+    <button type="submit" aria-label="ค้นหา">⌕</button>
+   </form>
+  </div>
+  <div class="header-actions">
+   <a class="submit-work" href="novel-submit.html">⚑ ส่งผลงาน</a>
+   <a class="icon-action" href="index.html#notifications" aria-label="การแจ้งเตือน" title="การแจ้งเตือน">🔔</a>
+   <a class="icon-action" href="index.html#cart" aria-label="ตะกร้าสินค้า" title="ตะกร้าสินค้า">🛒</a>
+   <a class="icon-action" href="account.html" aria-label="เข้าสู่ระบบ / สมัครสมาชิก" title="เข้าสู่ระบบ / สมัครสมาชิก">👤</a>
+   <button class="mobile-menu" id="menuBtn" type="button" aria-label="เปิดเมนู" aria-expanded="false">☰</button>
+  </div>
+ </div>
+ <nav class="bottom-nav" id="nav" aria-label="เมนูหลัก">
+  <a href="index.html">หน้าแรก</a><a href="catalog.html">นิยายและอีบุ๊ก</a><a href="community.html">ชุมชนนักอ่าน</a><a href="authors.html">นักเขียน</a><a href="activities.html">กิจกรรม</a><a href="shop.html">ร้านค้า</a><a href="contact.html">ติดต่อ</a>
+ </nav>
+</header><main class="page">
+<section class="form-shell auth-box" id="authPanel">
+ <h1>บัญชีบ้านจิ๋วแจ๋ว</h1>
+ <p id="authIntro">เข้าสู่ระบบหรือสมัครสมาชิกเพื่อส่งผลงานและใช้บริการของบ้านจิ๋วแจ๋วค่ะ</p>
+ <form id="loginForm">
+  <div class="field"><label for="loginEmail">อีเมล</label><input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+  <div class="field"><label for="loginPassword">รหัสผ่าน</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="รหัสผ่าน"></div>
+  <button class="btn btn-submit" type="submit" style="width:100%">เข้าสู่ระบบ</button>
+ </form>
+ <div id="signupPrompt" style="margin:18px 0 8px;text-align:center;color:#8d7880">ยังไม่เคยมีบัญชีบ้านจิ๋วแจ๋วใช่ไหมคะ?</div>
+ <button class="btn btn-draft" id="showSignup" type="button" style="width:100%;min-height:48px">สมัครบัญชีใหม่</button>
+ <form id="signupForm" hidden style="margin-top:22px;text-align:left">
+  <h2 style="color:#995474;text-align:center">สมัครสมาชิกใหม่</h2>
+  <div class="field"><label for="signupName">ชื่อที่ใช้แสดง *</label><input id="signupName" type="text" autocomplete="name" required maxlength="100" placeholder="ชื่อ-นามสกุล หรือชื่อที่ต้องการให้แสดง"></div>
+  <div class="field"><label for="signupEmail">อีเมล *</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="อีเมลที่ใช้งาน"></div>
+  <div class="field"><label for="signupPhone">เบอร์โทรศัพท์ *</label><input id="signupPhone" type="tel" autocomplete="tel" required maxlength="20" placeholder="08XXXXXXXX"></div>
+  <div class="field"><label for="signupPassword">ตั้งรหัสผ่าน *</label><input id="signupPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="อย่างน้อย 8 ตัวอักษร"></div>
+  <div class="field"><label for="signupPasswordConfirm">ยืนยันรหัสผ่าน *</label><input id="signupPasswordConfirm" type="password" autocomplete="new-password" required minlength="8" placeholder="กรอกรหัสผ่านอีกครั้ง"></div>
+  <button class="btn btn-submit" id="signupSubmit" type="submit" style="width:100%">สมัครบัญชี</button>
+  <button class="btn btn-draft" id="hideSignup" type="button" style="width:100%;margin-top:10px">กลับไปเข้าสู่ระบบ</button>
+ </form>
+ <p id="authStatus" class="status" role="status" aria-live="polite"></p>
+ <p><a href="index.html" style="color:#bd4e7d">กลับไปหน้าแรก</a></p>
+</section>
+<section class="form-shell auth-box" id="signedInPanel" hidden>
+ <h1>ยินดีต้อนรับค่ะ</h1>
+ <p id="signedInEmail"></p>
+ <a class="btn btn-submit" href="novel-submit.html" style="display:block;text-decoration:none">ไปหน้าส่งผลงาน</a>
+ <button class="btn btn-draft" id="signOutButton" type="button" style="width:100%;margin-top:12px">ออกจากระบบ</button>
+ <p id="signedInStatus" class="status" role="status"></p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{'use strict';
+const url='https://yvkabslbsfxkdsearcxx.supabase.co';
+const key='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
+const $=id=>document.getElementById(id);
+const authPanel=$('authPanel'),signedInPanel=$('signedInPanel'),status=$('authStatus');
+if(!window.supabase||!window.supabase.createClient){status.textContent='โหลดระบบสมาชิกไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ';return;}
+const db=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true}});
+const menu=$('menuBtn'),nav=$('nav');
+if(menu&&nav)menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
+$('showSignup').addEventListener('click',()=>{$('loginForm').hidden=true;$('signupPrompt').hidden=true;$('showSignup').hidden=true;$('signupForm').hidden=false;status.textContent='';});
+$('hideSignup').addEventListener('click',()=>{$('signupForm').hidden=true;$('loginForm').hidden=false;$('signupPrompt').hidden=false;$('showSignup').hidden=false;status.textContent='';});
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();status.textContent='กำลังเข้าสู่ระบบ...';
+ const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
+ if(error){status.textContent='เข้าสู่ระบบไม่สำเร็จ: '+error.message;return;}
+ showSignedIn(data.user);
+});
+$('signupForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const name=$('signupName').value.trim(),email=$('signupEmail').value.trim(),phone=$('signupPhone').value.trim(),password=$('signupPassword').value,confirm=$('signupPasswordConfirm').value;
+ if(password.length<8){status.textContent='กรุณาตั้งรหัสผ่านอย่างน้อย 8 ตัวอักษร';return;}
+ if(password!==confirm){status.textContent='รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน';return;}
+ const button=$('signupSubmit');button.disabled=true;status.textContent='กำลังสร้างบัญชี...';
+ try{
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
+  if(error)throw error;
+  if(data.session&&data.user){showSignedIn(data.user);}
+  else{status.textContent='สมัครบัญชีเรียบร้อยแล้วค่ะ กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชี จากนั้นกลับมาเข้าสู่ระบบ';$('signupForm').reset();}
+ }catch(err){status.textContent='สมัครบัญชีไม่สำเร็จ: '+(err.message||'กรุณาลองใหม่');}
+ finally{button.disabled=false;}
+});
+function showSignedIn(user){authPanel.hidden=true;signedInPanel.hidden=false;$('signedInEmail').textContent='เข้าสู่ระบบด้วย '+(user.email||'บัญชีของคุณ');}
+$('signOutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){$('signedInStatus').textContent='ออกจากระบบไม่สำเร็จ: '+error.message;return;}signedInPanel.hidden=true;authPanel.hidden=false;$('loginForm').reset();$('signupForm').reset();});
+(async()=>{const {data,error}=await db.auth.getSession();if(error){status.textContent='ตรวจสอบสถานะบัญชีไม่สำเร็จ';return;}if(data.session?.user)showSignedIn(data.session.user);})();
+})();
+</script></body></html>
