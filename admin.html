@@ -80,6 +80,11 @@ h1,h2{color:#995474}
 #placeholderSection{display:none;min-height:320px}.placeholder-note{padding:28px;text-align:center;background:#fff8fb;border:1px dashed #e7bfd0;border-radius:16px;color:#927b87;line-height:1.8}
 #overviewSection{display:none}#overviewSection .overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .overview-link{background:#fff8fb;border:1px solid #f0dce6;border-radius:15px;padding:18px}.overview-link h3{margin:0 0 7px;color:#995474}
+.dashboard-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0 22px}
+.stat-card{background:#fff7fb;border:1px solid #f0dce6;border-radius:16px;padding:17px;min-height:116px;display:flex;flex-direction:column;gap:7px}
+.stat-card span{font-size:14px;color:#815b70}.stat-card strong{font-size:30px;line-height:1.1;color:#b34f7d}.stat-card small{color:#a18794}
+@media(max-width:850px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.dashboard-stats{grid-template-columns:1fr}}
 .tabs{display:none}
 @media(max-width:850px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{position:static;max-height:none}.nav-groups-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nav-group{margin:0}.admin-nav{font-size:13px;padding:9px}.top{align-items:flex-start}}
 @media(max-width:520px){.nav-groups-wrap{grid-template-columns:1fr}.admin-nav{display:inline-block;width:48%}#overviewSection .overview-grid{grid-template-columns:1fr}}
@@ -126,8 +131,27 @@ h1,h2{color:#995474}
  </div>
 </aside>
 <main class="admin-main">
-<div id="overviewSection" class="card"><h2>📊 ภาพรวมบ้านจิ๋วแจ๋ว</h2><p>ยินดีต้อนรับสู่ระบบจัดการเว็บไซต์ เลือกเมนูด้านซ้ายเพื่อเริ่มจัดการข้อมูลค่ะ</p>
-<div class="overview-grid"><div class="overview-link"><h3>📥 นิยายที่ส่งเข้ามา</h3><p>ตรวจสอบต้นฉบับตัวอย่างและข้อมูลนักเขียน</p><button type="button" class="btn-soft" data-go="submissions">เปิดรายการ</button></div><div class="overview-link"><h3>🗨️ จัดการแชต</h3><p>ดูห้องสนทนาและตอบข้อความจากผู้เข้าชม</p><button type="button" class="btn-soft" data-go="chat">เปิดแชต</button></div></div></div>
+<div id="overviewSection" class="card">
+<h2>📊 ภาพรวมบ้านจิ๋วแจ๋ว</h2>
+<p>สรุปข้อมูลสำคัญของเว็บไซต์จากฐานข้อมูล ณ เวลาที่กดรีเฟรช</p>
+<p id="overviewUpdated" class="review-meta">กำลังโหลดข้อมูล...</p>
+<div id="overviewNotice" class="review-meta" role="status"></div>
+<div class="dashboard-stats">
+ <div class="stat-card"><span>📚 นิยายทั้งหมด</span><strong id="statNovels">—</strong><small>เรื่อง</small></div>
+ <div class="stat-card"><span>🌸 เผยแพร่แล้ว</span><strong id="statPublished">—</strong><small>เรื่อง</small></div>
+ <div class="stat-card"><span>📥 นิยายรอพิจารณา</span><strong id="statPending">—</strong><small>เรื่อง</small></div>
+ <div class="stat-card"><span>📝 นิยายที่ส่งเข้ามา</span><strong id="statSubmissions">—</strong><small>รายการ</small></div>
+ <div class="stat-card"><span>📣 ฝากโปรโมต</span><strong id="statPromotions">—</strong><small>รายการ</small></div>
+ <div class="stat-card"><span>💬 ห้องแชต</span><strong id="statThreads">—</strong><small>ห้อง</small></div>
+ <div class="stat-card"><span>✉️ ข้อความแชต</span><strong id="statMessages">—</strong><small>ข้อความ</small></div>
+ <div class="stat-card"><span>📖 ชั้นหนังสือสมาชิก</span><strong id="statShelf">—</strong><small>รายการ</small></div>
+ <div class="stat-card"><span>✍️ การติดตามนักเขียน</span><strong id="statFollows">—</strong><small>ครั้ง</small></div>
+</div>
+<div class="overview-grid">
+ <div class="overview-link"><h3>📥 นิยายที่ส่งเข้ามา</h3><p>ตรวจสอบต้นฉบับตัวอย่างและข้อมูลนักเขียน</p><button type="button" class="btn-soft" data-go="submissions">เปิดรายการ</button></div>
+ <div class="overview-link"><h3>🗨️ จัดการแชต</h3><p>ดูห้องสนทนาและตอบข้อความจากผู้เข้าชม</p><button type="button" class="btn-soft" data-go="chat">เปิดแชต</button></div>
+</div>
+</div>
 <section id="placeholderSection" class="card"><h2 id="placeholderTitle">เมนู</h2><div class="placeholder-note">เมนูนี้จัดเตรียมไว้ในโครงสร้างหลังบ้านแล้ว<br>ขั้นตอนถัดไปจะเชื่อมข้อมูลและเพิ่มเครื่องมือจัดการให้ใช้งานได้จริงค่ะ</div></section><div class="tabs">
  <button type="button" id="showChatTab" class="active">💬 จัดการแชต</button>
  <button type="button" id="showSubmissionTab">📚 นิยายที่ส่งเข้ามา</button>
@@ -169,6 +193,36 @@ let currentThread = null;
 const $ = id => document.getElementById(id);
 const notice = text => $("notice").textContent = text;
 
+async function loadOverview(){
+ const metrics=[
+  ["statNovels","novels",null],
+  ["statPublished","novels",{is_published:true}],
+  ["statPending","author_submissions",{status:"pending"}],
+  ["statSubmissions","author_submissions",null],
+  ["statPromotions","promotions",null],
+  ["statThreads","chat_threads",null],
+  ["statMessages","chat_messages",null],
+  ["statShelf","member_novel_shelf",null],
+  ["statFollows","member_author_follows",null]
+ ];
+ $("overviewNotice").textContent="กำลังดึงตัวเลขจากฐานข้อมูล...";
+ const results=await Promise.all(metrics.map(async ([id,table,filter])=>{
+  let query=db.from(table).select("*",{count:"exact",head:true});
+  if(filter) for(const [key,value] of Object.entries(filter)) query=query.eq(key,value);
+  const {count,error}=await query;
+  return {id,count,error};
+ }));
+ let failed=0;
+ for(const result of results){
+  $(result.id).textContent=result.error?"—":(result.count??0).toLocaleString("th-TH");
+  if(result.error){failed++;console.warn("Overview count failed:",result.id,result.error);}
+ }
+ $("overviewUpdated").textContent="อัปเดตล่าสุด: "+new Date().toLocaleString("th-TH");
+ $("overviewNotice").textContent=failed
+  ? "บางตัวเลขยังอ่านไม่ได้ ("+failed+" รายการ) โปรดตรวจสอบสิทธิ์การอ่านข้อมูลของตารางนั้น"
+  : "โหลดข้อมูลภาพรวมเรียบร้อยแล้วค่ะ";
+}
+
 async function checkAdmin(){
   const {data:{session}} = await db.auth.getSession();
   if(!session) return false;
@@ -189,6 +243,7 @@ async function checkAdmin(){
   $("loginBox").style.display = "none";
   $("dashboard").style.display = "block";
   await loadThreads();
+  await loadOverview();
   return true;
 }
 
@@ -412,6 +467,7 @@ $("replyForm").addEventListener("submit",async e=>{
 
 $("refreshBtn").addEventListener("click",async()=>{
   await loadThreads();
+  await loadOverview();
   if(currentThread) await loadMessages();
 });
 
