@@ -118,7 +118,7 @@
   </nav>
 </header>
 
-<main class="submit-page">
+<main class="submit-page" id="protectedSubmission" hidden>
   <h1>เลือกประเภทการส่งผลงาน</h1>
   <p class="submit-intro">
     อยากให้นิยายของคุณขึ้นหน้าแรก อยากให้ลองอ่านนิยายให้อ่านตัวอย่างฟรี
@@ -158,5 +158,18 @@
   <strong>♡ บ้านจิ๋วแจ๋ว</strong>
   <p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async()=>{
+ const page=document.getElementById('protectedSubmission');
+ const url='https://yvkabslbsfxkdsearcxx.supabase.co';
+ const key='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
+ if(!window.supabase||!window.supabase.createClient){window.location.replace('account.html?next=submit.html');return;}
+ const db=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true}});
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session){window.location.replace('account.html?next=submit.html');return;}
+ page.hidden=false;
+})();
+</script>
 </body>
 </html>
