@@ -202,8 +202,9 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
   const {data,error}=await db.auth.getSession();
   if(error){authPanel.hidden=false;authStatus.textContent='ตรวจสอบสถานะบัญชีไม่สำเร็จ กรุณาลองใหม่';return;}
   currentUser=data.session?.user||null;
-  authPanel.hidden=!!currentUser; submissionPanel.hidden=!currentUser;
-  if(currentUser){form.elements.contact_email.value=currentUser.email||'';restoreDraft();}
+  if(!currentUser){window.location.replace('account.html?next=novel-submit.html');return;}
+  authPanel.hidden=true; submissionPanel.hidden=false;
+  form.elements.contact_email.value=currentUser.email||'';restoreDraft();
  }
  for(let i=0;i<5;i++)addEpisode();
  $('addEpisode').addEventListener('click',()=>{if(episodesBox.children.length<10)addEpisode();});
@@ -215,7 +216,7 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
   e.preventDefault();authStatus.textContent='กำลังเข้าสู่ระบบ...';
   const {data,error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});
   if(error){authStatus.textContent='เข้าสู่ระบบไม่สำเร็จ: '+error.message;return;}
-  currentUser=data.user;authPanel.hidden=true;submissionPanel.hidden=false;form.elements.contact_email.value=currentUser.email||'';restoreDraft();
+  currentUser=data.user;window.location.replace('novel-submit.html');
  });
  const signupForm=$('signupForm'), showSignup=$('showSignup');
  showSignup.addEventListener('click',()=>{
@@ -241,10 +242,7 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}.intro{color:var(
    });
    if(error)throw error;
    if(data.session&&data.user){
-    currentUser=data.user;authPanel.hidden=true;submissionPanel.hidden=false;
-    form.elements.contact_email.value=data.user.email||email;
-    authStatus.textContent='สมัครบัญชีสำเร็จค่ะ';
-    restoreDraft();
+    currentUser=data.user;window.location.replace('novel-submit.html');
    }else{
     authStatus.textContent='ส่งคำขอสมัครบัญชีเรียบร้อยแล้วค่ะ กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชี จากนั้นกลับมาเข้าสู่ระบบ';
     signupForm.reset();
