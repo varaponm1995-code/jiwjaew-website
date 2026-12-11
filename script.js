@@ -216,3 +216,30 @@ document.querySelectorAll('.hero-dot').forEach(dot => {
     list.textContent = 'ระบบยังดึงรายการนิยายไม่ได้ค่ะ กรุณาตรวจสอบการตั้งค่าฐานข้อมูล';
   }
 })();
+
+
+/* Site visit tracking: records one page load in Supabase */
+(async function trackSiteVisit(){
+  try {
+    const SUPABASE_URL = 'https://yvkabslbsfxkdsearcxx.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
+    if (!window.supabase?.createClient) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+    if (!window.supabase?.createClient) return;
+    const visitDb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const { error } = await visitDb.from('site_visits').insert({
+      page_path: window.location.pathname + window.location.search,
+      referrer: document.referrer || null
+    });
+    if (error) console.warn('บันทึกสถิติการเข้าชมไม่สำเร็จ:', error.message);
+  } catch (error) {
+    console.warn('ระบบบันทึกสถิติการเข้าชมขัดข้อง:', error);
+  }
+})();
