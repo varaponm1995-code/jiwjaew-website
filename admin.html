@@ -122,7 +122,7 @@ h1,h2{color:#995474}
   <div class="nav-group"><div class="nav-group-label">ร้านค้า</div><button class="admin-nav" data-page="payments">💳 หน้าชำระเงิน</button><button class="admin-nav" data-page="products">🛍️ สินค้า</button><button class="admin-nav" data-page="orders">🧾 คำสั่งซื้อ</button></div>
   <div class="nav-group"><div class="nav-group-label">คลังเนื้อหา</div><button class="admin-nav" data-page="novels">📚 นิยาย</button><button class="admin-nav" data-page="featured">⭐ นิยายแนะนำ</button><button class="admin-nav" data-page="submissions">📥 นิยายที่ส่งเข้ามา</button><button class="admin-nav" data-page="ebooks">📖 อีบุ๊ก</button></div>
   <div class="nav-group"><div class="nav-group-label">การตลาด</div><button class="admin-nav" data-page="promotion">📣 ฝากโปรโมต</button><button class="admin-nav" data-page="publicity">📢 ประชาสัมพันธ์</button><button class="admin-nav" data-page="banners">🖼️ แบนเนอร์โปรโมต</button></div>
-  <div class="nav-group"><div class="nav-group-label">ชุมชน</div><button class="admin-nav" data-page="community">💬 ชุมชนนักอ่าน</button><button class="admin-nav" data-page="writers">✍️ นักเขียน</button><button class="admin-nav" data-page="events">🎉 กิจกรรม</button><button class="admin-nav" data-page="chat">🗨️ จัดการแชต</button></div>
+  <div class="nav-group"><div class="nav-group-label">ชุมชนและการติดต่อ</div><button class="admin-nav" data-page="community">💬 ชุมชนนักอ่าน</button><button class="admin-nav" data-page="writers">✍️ นักเขียน</button><button class="admin-nav" data-page="events">🎉 กิจกรรม</button><button class="admin-nav" data-page="chat">🗨️ จัดการแชต</button><button class="admin-nav" data-page="contact">📩 ติดต่อ</button></div>
  </div>
 </aside>
 <main class="admin-main">
@@ -292,7 +292,7 @@ $("showSubmissionTab").addEventListener("click",()=>{
 });
 $("refreshSubmissionsBtn").addEventListener("click",loadSubmissions);
 
-const pageTitles={overview:"📊 ภาพรวม",stats:"📈 สถิติการเข้าใช้งาน",payments:"💳 หน้าชำระเงิน",products:"🛍️ สินค้า",orders:"🧾 คำสั่งซื้อ",novels:"📚 นิยาย",featured:"⭐ นิยายแนะนำ",submissions:"📥 นิยายที่ส่งเข้ามา",ebooks:"📖 อีบุ๊ก",promotion:"📣 ฝากโปรโมต",publicity:"📢 ประชาสัมพันธ์",banners:"🖼️ แบนเนอร์โปรโมต",community:"💬 ชุมชนนักอ่าน",writers:"✍️ นักเขียน",events:"🎉 กิจกรรม",chat:"🗨️ จัดการแชต"};
+const pageTitles={overview:"📊 ภาพรวม",stats:"📈 สถิติการเข้าใช้งาน",payments:"💳 หน้าชำระเงิน",products:"🛍️ สินค้า",orders:"🧾 คำสั่งซื้อ",novels:"📚 นิยาย",featured:"⭐ นิยายแนะนำ",submissions:"📥 นิยายที่ส่งเข้ามา",ebooks:"📖 อีบุ๊ก",promotion:"📣 ฝากโปรโมต",publicity:"📢 ประชาสัมพันธ์",banners:"🖼️ แบนเนอร์โปรโมต",community:"💬 ชุมชนนักอ่าน",writers:"✍️ นักเขียน",events:"🎉 กิจกรรม",chat:"🗨️ จัดการแชต",contact:"📩 ติดต่อ"};
 function showAdminPage(page){
  document.querySelectorAll(".admin-nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  $("overviewSection").style.display=page==="overview"?"block":"none";
