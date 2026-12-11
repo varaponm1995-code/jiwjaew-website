@@ -58,6 +58,23 @@
         return;
       }
 
+      const novelTitle = text(novel.title, 'นิยายไม่มีชื่อ');
+      const recordReadingEvent = async (eventType, episode = null) => {
+        const { error } = await client.from('site_visits').insert({
+          page_path: window.location.pathname + window.location.search,
+          referrer: document.referrer || null,
+          event_type: eventType,
+          item_id: String(novel.id),
+          item_title: novelTitle,
+          event_detail: episode
+            ? `ตอนที่ ${episode.episode_number} · ${text(episode.title, 'ไม่มีชื่อตอน')}`
+            : null
+        });
+        if (error) console.warn('บันทึกกิจกรรมการอ่านไม่สำเร็จ:', error.message);
+        else console.info('บันทึกกิจกรรมการอ่านสำเร็จ:', eventType, novelTitle);
+      };
+      await recordReadingEvent('novel_open');
+
       header.replaceChildren();
       const coverUrl = novel.cover_url || novel.cover_image_url || novel.cover_image || novel.image_url;
       if (coverUrl) {
@@ -163,6 +180,7 @@
       }
 
       const showEpisode = episode => {
+        recordReadingEvent('episode_read', episode);
         episodeTitle.textContent = `ตอนที่ ${episode.episode_number} · ${text(episode.title, 'ไม่มีชื่อตอน')}`;
         episodeBody.textContent = text(episode.content, 'ตอนนี้ยังไม่มีเนื้อหาค่ะ');
         episodeList.querySelectorAll('button').forEach(button => {
