@@ -431,7 +431,7 @@ function showAdminPage(page){
  document.querySelectorAll(".admin-nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  $("overviewSection").style.display=page==="overview"?"block":"none";
  $("statsSection").style.display=page==="stats"?"block":"none";
- $("placeholderSection").style.display=page!=="overview"&&page!=="chat"&&page!=="submissions"?"block":"none";
+ $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="chat"&&page!=="submissions"?"block":"none";
  $("chatSection").style.display=page==="chat"?"grid":"none";
  $("submissionSection").style.display=page==="submissions"?"block":"none";
  if(page==="submissions")loadSubmissions();
