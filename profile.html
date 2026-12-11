@@ -89,7 +89,7 @@ h2{font-size:22px;margin-bottom:8px}
   <div class="shelf-grid">
    <article class="shelf-card"><div class="symbol">📚</div><strong>หนังสือที่เก็บไว้ในชั้น</strong><p>เรื่องที่คุณบันทึกไว้อ่านภายหลัง</p><div id="savedShelfList" class="shelf-items"><span class="coming">กำลังโหลด...</span></div></article>
    <article class="shelf-card"><div class="symbol">💗</div><strong>หนังสือเล่มโปรด</strong><p>เรื่องที่คุณกดถูกใจและอยากเก็บไว้</p><div id="favoriteShelfList" class="shelf-items"><span class="coming">กำลังโหลด...</span></div></article>
-   <article class="shelf-card"><div class="symbol">✍️</div><strong>นักเขียนที่ติดตาม</strong><p>รายชื่อนักเขียนที่คุณชื่นชอบ</p><span class="coming">ส่วนนี้จะเชื่อมในขั้นถัดไป</span></article>
+   <article class="shelf-card"><div class="symbol">✍️</div><strong>นักเขียนที่ติดตาม</strong><p>รายชื่อนักเขียนที่คุณชื่นชอบ</p><div id="followedAuthorsList" class="shelf-items"><span class="coming">กำลังโหลด...</span></div></article>
   </div>
  </section>
  <section class="panel" id="passwordPanel" hidden>
@@ -131,6 +131,7 @@ h2{font-size:22px;margin-bottom:8px}
   $('memberEmail').value=member.email||'';
   $('welcomeText').textContent='ยินดีต้อนรับ '+(member.user_metadata?.full_name||member.email||'สมาชิกบ้านจิ๋วแจ๋ว');
   await loadShelf();
+  await loadFollowedAuthors();
  }
  $('profileForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -186,6 +187,22 @@ h2{font-size:22px;margin-bottom:8px}
   };
   render(savedBox,'saved','ยังไม่มีหนังสือที่เก็บไว้ค่ะ');
   render(favoriteBox,'favorite','ยังไม่มีหนังสือเล่มโปรดค่ะ');
+ }
+ async function loadFollowedAuthors(){
+  const box=$('followedAuthorsList');
+  const {data:follows,error}=await db.from('member_author_follows')
+   .select('author_name,created_at').eq('user_id',member.id)
+   .order('created_at',{ascending:false});
+  if(error){box.textContent='โหลดรายชื่อนักเขียนไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ';console.error('โหลดนักเขียนที่ติดตาม:',error);return;}
+  box.replaceChildren();
+  if(!follows?.length){const p=document.createElement('p');p.className='shelf-empty';p.textContent='ยังไม่ได้ติดตามนักเขียนค่ะ';box.appendChild(p);return;}
+  follows.forEach(follow=>{
+   const item=document.createElement('div');item.className='shelf-book';
+   const info=document.createElement('div');
+   const name=document.createElement('strong');name.textContent=follow.author_name;name.style.cssText='display:block;color:#995474;font-size:12px;line-height:1.5';
+   const link=document.createElement('a');link.href='authors.html';link.textContent='ดูผลงานนักเขียน';link.style.cssText='font-size:11px;color:#a34e76';
+   info.append(name,link);item.append(info);box.append(item);
+  });
  }
  $('logoutButton').addEventListener('click',async()=>{
   $('logoutButton').disabled=true;
