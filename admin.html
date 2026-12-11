@@ -162,10 +162,18 @@ h1,h2{color:#995474}
  <div class="stat-card"><span>🌷 เข้าชมสะสม</span><strong id="visitTotal">—</strong><small>ครั้ง</small></div>
  <div class="stat-card"><span>🗓️ เข้าชม 7 วันที่ผ่านมา</span><strong id="visitWeek">—</strong><small>ครั้ง</small></div>
 </div>
-<h3 style="color:#995474">หน้าที่มีการเข้าชมล่าสุด</h3>
+<h3 style="color:#995474">📖 นิยายที่ผู้อ่านเปิดอ่าน</h3>
+<div id="visitNovels" class="submission-grid"><p class="review-meta">กำลังโหลด...</p></div>
+<h3 style="color:#995474">📄 ตอนนิยายที่ผู้อ่านเลือกอ่าน</h3>
+<div id="visitEpisodes" class="submission-grid"><p class="review-meta">กำลังโหลด...</p></div>
+<h3 style="color:#995474">🛍️ สินค้าที่เปิดดู</h3>
+<div id="visitProducts" class="submission-grid"><p class="review-meta">ยังไม่มีข้อมูลการเปิดดูสินค้า</p></div>
+<h3 style="color:#995474">🎀 กิจกรรมที่เปิดดูหรือเข้าร่วม</h3>
+<div id="visitActivities" class="submission-grid"><p class="review-meta">ยังไม่มีข้อมูลกิจกรรม</p></div>
+<h3 style="color:#995474">🌐 หน้าที่มีการเข้าชมล่าสุด</h3>
 <div id="visitPages" class="submission-grid"><p class="review-meta">กำลังโหลด...</p></div>
 <button type="button" id="refreshStatsBtn" class="btn-soft">รีเฟรชสถิติ</button>
-<p class="review-meta">หมายเหตุ: ตัวเลขนี้นับจำนวนครั้งที่เปิดหน้าเว็บ ไม่ใช่จำนวนบุคคลที่ไม่ซ้ำกัน</p>
+<p class="review-meta">หมายเหตุ: ตัวเลขนี้นับจำนวนครั้งที่เกิดกิจกรรม ไม่ใช่จำนวนบุคคลที่ไม่ซ้ำกัน</p>
 </section><section id="placeholderSection" class="card"><h2 id="placeholderTitle">เมนู</h2><div class="placeholder-note">เมนูนี้จัดเตรียมไว้ในโครงสร้างหลังบ้านแล้ว<br>ขั้นตอนถัดไปจะเชื่อมข้อมูลและเพิ่มเครื่องมือจัดการให้ใช้งานได้จริงค่ะ</div></section><div class="tabs">
  <button type="button" id="showChatTab" class="active">💬 จัดการแชต</button>
  <button type="button" id="showSubmissionTab">📚 นิยายที่ส่งเข้ามา</button>
@@ -239,32 +247,55 @@ async function loadOverview(){
 
 async function loadVisitStats(){
  $("statsNotice").textContent="กำลังดึงสถิติจากฐานข้อมูล...";
- $("visitPages").innerHTML="";
+ ["visitPages","visitNovels","visitEpisodes","visitProducts","visitActivities"].forEach(id=>$(id).replaceChildren());
  const now=new Date();
  const startToday=new Date(now);startToday.setHours(0,0,0,0);
  const startWeek=new Date(now);startWeek.setDate(startWeek.getDate()-6);startWeek.setHours(0,0,0,0);
- const [totalRes,todayRes,weekRes,recentRes]=await Promise.all([
+ const [totalRes,todayRes,weekRes,recentRes,eventsRes]=await Promise.all([
   db.from("site_visits").select("*",{count:"exact",head:true}),
   db.from("site_visits").select("*",{count:"exact",head:true}).gte("visited_at",startToday.toISOString()),
   db.from("site_visits").select("*",{count:"exact",head:true}).gte("visited_at",startWeek.toISOString()),
-  db.from("site_visits").select("page_path,visited_at").order("visited_at",{ascending:false}).limit(100)
+  db.from("site_visits").select("page_path,visited_at").order("visited_at",{ascending:false}).limit(100),
+  db.from("site_visits").select("event_type,item_id,item_title,event_detail,visited_at,page_path").order("visited_at",{ascending:false}).limit(1000)
  ]);
- const errors=[totalRes.error,todayRes.error,weekRes.error,recentRes.error].filter(Boolean);
+ const errors=[totalRes.error,todayRes.error,weekRes.error,recentRes.error,eventsRes.error].filter(Boolean);
  $("visitTotal").textContent=totalRes.error?"—":(totalRes.count??0).toLocaleString("th-TH");
  $("visitToday").textContent=todayRes.error?"—":(todayRes.count??0).toLocaleString("th-TH");
  $("visitWeek").textContent=weekRes.error?"—":(weekRes.count??0).toLocaleString("th-TH");
+ const renderGroups=(targetId,rows,keyFn,emptyText)=>{
+  const target=$(targetId);target.replaceChildren();
+  const counts=new Map();
+  rows.forEach(row=>{const label=keyFn(row);if(label)counts.set(label,(counts.get(label)||0)+1);});
+  if(!counts.size){const p=document.createElement("p");p.className="review-meta";p.textContent=emptyText;target.append(p);return;}
+  [...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10).forEach(([label,count])=>{
+   const item=document.createElement("div");item.className="overview-link";
+   const name=document.createElement("strong");name.textContent=label;
+   const total=document.createElement("span");total.textContent=" · "+count.toLocaleString("th-TH")+" ครั้ง";
+   item.append(name,total);target.append(item);
+  });
+ };
+ if(eventsRes.error){
+  ["visitNovels","visitEpisodes","visitProducts","visitActivities"].forEach(id=>$(id).textContent="โหลดข้อมูลไม่สำเร็จ: "+eventsRes.error.message);
+ }else{
+  const events=eventsRes.data||[];
+  renderGroups("visitNovels",events.filter(r=>r.event_type==="novel_open"),r=>r.item_title,"ยังไม่มีข้อมูลการเปิดนิยาย");
+  renderGroups("visitEpisodes",events.filter(r=>r.event_type==="episode_read"),r=>(r.item_title||"ไม่ทราบชื่อนิยาย")+" — "+(r.event_detail||"ไม่ระบุตอน"),"ยังไม่มีข้อมูลการเลือกอ่านตอน");
+  renderGroups("visitProducts",events.filter(r=>["product_open","product_view"].includes(r.event_type)),r=>r.item_title,"ยังไม่มีข้อมูลการเปิดดูสินค้า");
+  renderGroups("visitActivities",events.filter(r=>["activity_open","activity_join"].includes(r.event_type)),r=>(r.event_type==="activity_join"?"เข้าร่วม: ":"เปิดดู: ")+(r.item_title||"ไม่ระบุชื่อกิจกรรม"),"ยังไม่มีข้อมูลกิจกรรม");
+ }
  if(recentRes.error){
   $("visitPages").textContent="โหลดรายการไม่สำเร็จ: "+recentRes.error.message;
- }else if(!recentRes.data?.length){
-  $("visitPages").textContent="ยังไม่มีข้อมูลการเข้าชม";
  }else{
   const counts={};
-  recentRes.data.forEach(row=>{const path=row.page_path||"/";counts[path]=(counts[path]||0)+1;});
+  (recentRes.data||[]).forEach(row=>{const path=row.page_path||"/";counts[path]=(counts[path]||0)+1;});
+  renderGroups("visitPages",(recentRes.data||[]),r=>r.page_path||"/","ยังไม่มีข้อมูลการเข้าชมหน้าเว็บ");
+  // Show the most visited paths within the latest 100 records.
+  const target=$("visitPages");target.replaceChildren();
   Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8).forEach(([path,count])=>{
    const item=document.createElement("div");item.className="overview-link";
    const name=document.createElement("strong");name.textContent=path;
    const total=document.createElement("span");total.textContent=" · "+count+" ครั้งใน 100 รายการล่าสุด";
-   item.append(name,total);$("visitPages").append(item);
+   item.append(name,total);target.append(item);
   });
  }
  $("statsUpdated").textContent="อัปเดตล่าสุด: "+now.toLocaleString("th-TH");
