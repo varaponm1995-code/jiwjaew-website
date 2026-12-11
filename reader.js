@@ -138,6 +138,8 @@
         });
         shelfActions.appendChild(button);
       });
+      // แสดงรายละเอียดนิยายและปุ่มชั้นหนังสือในส่วนหัวหน้าอ่าน
+      header.appendChild(details);
 
       const { data: episodes, error: episodeError } = await client
         .from('episodes')
