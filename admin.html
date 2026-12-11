@@ -70,6 +70,19 @@ h1,h2{color:#995474}
 .review-status.approved{background:#e6f6ec;color:#287747}.review-status.rejected{background:#fff0f0;color:#b74646}
 @media(max-width:700px){.review-images img{width:100px;height:135px}}
 
+/* Admin navigation */
+.admin-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.admin-sidebar{background:#fff;border-radius:20px;padding:16px;box-shadow:0 5px 22px #6b425018;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+.sidebar-title{font-weight:bold;color:#995474;padding:8px 10px 14px}
+.nav-group{margin:8px 0 14px}.nav-group-label{font-size:12px;color:#ad8799;padding:8px 10px 5px;font-weight:bold}
+.admin-nav{display:block;width:100%;text-align:left;margin:3px 0;padding:10px 12px;border-radius:12px;background:transparent;color:#765568;font-weight:normal}
+.admin-nav:hover,.admin-nav.active{background:#f8e6ef;color:#a04470}.admin-main{min-width:0}
+#placeholderSection{display:none;min-height:320px}.placeholder-note{padding:28px;text-align:center;background:#fff8fb;border:1px dashed #e7bfd0;border-radius:16px;color:#927b87;line-height:1.8}
+#overviewSection{display:none}#overviewSection .overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.overview-link{background:#fff8fb;border:1px solid #f0dce6;border-radius:15px;padding:18px}.overview-link h3{margin:0 0 7px;color:#995474}
+.tabs{display:none}
+@media(max-width:850px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{position:static;max-height:none}.nav-groups-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nav-group{margin:0}.admin-nav{font-size:13px;padding:9px}.top{align-items:flex-start}}
+@media(max-width:520px){.nav-groups-wrap{grid-template-columns:1fr}.admin-nav{display:inline-block;width:48%}#overviewSection .overview-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -101,7 +114,21 @@ h1,h2{color:#995474}
 </div>
 
 
-<div class="tabs">
+<div class="admin-layout">
+<aside class="admin-sidebar">
+ <div class="sidebar-title">🌷 เมนูจัดการเว็บไซต์</div>
+ <div class="nav-groups-wrap">
+  <div class="nav-group"><div class="nav-group-label">แดชบอร์ด</div><button class="admin-nav active" data-page="overview">📊 ภาพรวม</button><button class="admin-nav" data-page="stats">📈 สถิติการเข้าใช้งาน</button></div>
+  <div class="nav-group"><div class="nav-group-label">ร้านค้า</div><button class="admin-nav" data-page="payments">💳 หน้าชำระเงิน</button><button class="admin-nav" data-page="products">🛍️ สินค้า</button><button class="admin-nav" data-page="orders">🧾 คำสั่งซื้อ</button></div>
+  <div class="nav-group"><div class="nav-group-label">คลังเนื้อหา</div><button class="admin-nav" data-page="novels">📚 นิยาย</button><button class="admin-nav" data-page="featured">⭐ นิยายแนะนำ</button><button class="admin-nav" data-page="submissions">📥 นิยายที่ส่งเข้ามา</button><button class="admin-nav" data-page="ebooks">📖 อีบุ๊ก</button></div>
+  <div class="nav-group"><div class="nav-group-label">การตลาด</div><button class="admin-nav" data-page="promotion">📣 ฝากโปรโมต</button><button class="admin-nav" data-page="publicity">📢 ประชาสัมพันธ์</button><button class="admin-nav" data-page="banners">🖼️ แบนเนอร์โปรโมต</button></div>
+  <div class="nav-group"><div class="nav-group-label">ชุมชน</div><button class="admin-nav" data-page="community">💬 ชุมชนนักอ่าน</button><button class="admin-nav" data-page="writers">✍️ นักเขียน</button><button class="admin-nav" data-page="events">🎉 กิจกรรม</button><button class="admin-nav" data-page="chat">🗨️ จัดการแชต</button></div>
+ </div>
+</aside>
+<main class="admin-main">
+<div id="overviewSection" class="card"><h2>📊 ภาพรวมบ้านจิ๋วแจ๋ว</h2><p>ยินดีต้อนรับสู่ระบบจัดการเว็บไซต์ เลือกเมนูด้านซ้ายเพื่อเริ่มจัดการข้อมูลค่ะ</p>
+<div class="overview-grid"><div class="overview-link"><h3>📥 นิยายที่ส่งเข้ามา</h3><p>ตรวจสอบต้นฉบับตัวอย่างและข้อมูลนักเขียน</p><button type="button" class="btn-soft" data-go="submissions">เปิดรายการ</button></div><div class="overview-link"><h3>🗨️ จัดการแชต</h3><p>ดูห้องสนทนาและตอบข้อความจากผู้เข้าชม</p><button type="button" class="btn-soft" data-go="chat">เปิดแชต</button></div></div></div>
+<section id="placeholderSection" class="card"><h2 id="placeholderTitle">เมนู</h2><div class="placeholder-note">เมนูนี้จัดเตรียมไว้ในโครงสร้างหลังบ้านแล้ว<br>ขั้นตอนถัดไปจะเชื่อมข้อมูลและเพิ่มเครื่องมือจัดการให้ใช้งานได้จริงค่ะ</div></section><div class="tabs">
  <button type="button" id="showChatTab" class="active">💬 จัดการแชต</button>
  <button type="button" id="showSubmissionTab">📚 นิยายที่ส่งเข้ามา</button>
 </div>
@@ -126,6 +153,8 @@ h1,h2{color:#995474}
 </form>
 <p id="notice"></p>
 </div>
+</div>
+</main>
 </div>
 </section>
 </div>
@@ -262,6 +291,22 @@ $("showSubmissionTab").addEventListener("click",()=>{
  loadSubmissions();
 });
 $("refreshSubmissionsBtn").addEventListener("click",loadSubmissions);
+
+const pageTitles={overview:"📊 ภาพรวม",stats:"📈 สถิติการเข้าใช้งาน",payments:"💳 หน้าชำระเงิน",products:"🛍️ สินค้า",orders:"🧾 คำสั่งซื้อ",novels:"📚 นิยาย",featured:"⭐ นิยายแนะนำ",submissions:"📥 นิยายที่ส่งเข้ามา",ebooks:"📖 อีบุ๊ก",promotion:"📣 ฝากโปรโมต",publicity:"📢 ประชาสัมพันธ์",banners:"🖼️ แบนเนอร์โปรโมต",community:"💬 ชุมชนนักอ่าน",writers:"✍️ นักเขียน",events:"🎉 กิจกรรม",chat:"🗨️ จัดการแชต"};
+function showAdminPage(page){
+ document.querySelectorAll(".admin-nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ $("overviewSection").style.display=page==="overview"?"block":"none";
+ $("placeholderSection").style.display=page!=="overview"&&page!=="chat"&&page!=="submissions"?"block":"none";
+ $("chatSection").style.display=page==="chat"?"grid":"none";
+ $("submissionSection").style.display=page==="submissions"?"block":"none";
+ if(page==="submissions")loadSubmissions();
+ if(page==="chat")loadThreads();
+ if(page!=="overview"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
+}
+document.querySelectorAll(".admin-nav").forEach(b=>b.addEventListener("click",()=>showAdminPage(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showAdminPage(b.dataset.go)));
+showAdminPage("overview");
+
 
 async function loadThreads(){
   $("threadList").textContent = "กำลังโหลดรายการ...";
