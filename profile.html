@@ -45,6 +45,11 @@ h2{font-size:22px;margin-bottom:8px}
 .shelf-card strong{display:block;color:#995474}
 .shelf-card p{font-size:12px;color:var(--muted);line-height:1.6;margin:6px 0 0}
 .coming{display:inline-block;margin-top:9px;padding:4px 10px;border-radius:20px;background:#fbeaf1;color:#a34e76;font-size:11px}
+.shelf-items{display:grid;gap:8px;margin-top:12px;text-align:left}
+.shelf-book{display:flex;gap:9px;align-items:center;padding:8px;border:1px solid #f0dce5;border-radius:12px;background:#fff}
+.shelf-book img{width:42px;height:58px;object-fit:cover;border-radius:6px;background:#faeaf1}
+.shelf-book a{color:#995474;text-decoration:none;font-weight:700;font-size:12px;line-height:1.5}
+.shelf-empty,.shelf-error{font-size:12px;color:var(--muted);line-height:1.6}
 [hidden]{display:none!important}
 @media(max-width:650px){body{background-attachment:scroll}.header-top{padding:10px 4vw}.bottom-nav{gap:14px}.page{margin-top:18px}.panel{padding:21px 16px}.grid,.shelf-grid{grid-template-columns:1fr}.profile-head{align-items:flex-start}}
 </style>
@@ -82,9 +87,9 @@ h2{font-size:22px;margin-bottom:8px}
   <h2>ชั้นหนังสือของฉัน</h2>
   <p class="intro">รวมหนังสือที่คุณบันทึกไว้ เพื่อกลับมาอ่านต่อได้สะดวก</p>
   <div class="shelf-grid">
-   <article class="shelf-card"><div class="symbol">📚</div><strong>หนังสือที่เก็บไว้ในชั้น</strong><p>เรื่องที่คุณบันทึกไว้อ่านภายหลัง</p><span class="coming">เตรียมเชื่อมระบบ</span></article>
-   <article class="shelf-card"><div class="symbol">💗</div><strong>หนังสือเล่มโปรด</strong><p>เรื่องที่คุณกดถูกใจและอยากเก็บไว้</p><span class="coming">เตรียมเชื่อมระบบ</span></article>
-   <article class="shelf-card"><div class="symbol">✍️</div><strong>นักเขียนที่ติดตาม</strong><p>รายชื่อนักเขียนที่คุณชื่นชอบ</p><span class="coming">เตรียมเชื่อมระบบ</span></article>
+   <article class="shelf-card"><div class="symbol">📚</div><strong>หนังสือที่เก็บไว้ในชั้น</strong><p>เรื่องที่คุณบันทึกไว้อ่านภายหลัง</p><div id="savedShelfList" class="shelf-items"><span class="coming">กำลังโหลด...</span></div></article>
+   <article class="shelf-card"><div class="symbol">💗</div><strong>หนังสือเล่มโปรด</strong><p>เรื่องที่คุณกดถูกใจและอยากเก็บไว้</p><div id="favoriteShelfList" class="shelf-items"><span class="coming">กำลังโหลด...</span></div></article>
+   <article class="shelf-card"><div class="symbol">✍️</div><strong>นักเขียนที่ติดตาม</strong><p>รายชื่อนักเขียนที่คุณชื่นชอบ</p><span class="coming">ส่วนนี้จะเชื่อมในขั้นถัดไป</span></article>
   </div>
  </section>
  <section class="panel" id="passwordPanel" hidden>
@@ -125,6 +130,7 @@ h2{font-size:22px;margin-bottom:8px}
   $('memberPhone').value=member.user_metadata?.phone||'';
   $('memberEmail').value=member.email||'';
   $('welcomeText').textContent='ยินดีต้อนรับ '+(member.user_metadata?.full_name||member.email||'สมาชิกบ้านจิ๋วแจ๋ว');
+  await loadShelf();
  }
  $('profileForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -152,6 +158,35 @@ h2{font-size:22px;margin-bottom:8px}
   if(error){$('passwordStatus').textContent='เปลี่ยนรหัสผ่านไม่สำเร็จ: '+error.message;return;}
   $('passwordForm').reset();$('passwordStatus').textContent='เปลี่ยนรหัสผ่านเรียบร้อยแล้วค่ะ';
  });
+ async function loadShelf(){
+  const savedBox=$('savedShelfList'),favoriteBox=$('favoriteShelfList');
+  const {data,error}=await db.from('member_novel_shelf')
+   .select('shelf_type, novel_id, novels(id,title,author_name,cover_url)')
+   .eq('user_id',member.id)
+   .order('created_at',{ascending:false});
+  if(error){
+   savedBox.textContent='โหลดข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ';
+   favoriteBox.textContent='โหลดข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ';
+   console.error('โหลดชั้นหนังสือไม่สำเร็จ:',error);
+   return;
+  }
+  const rows=data||[];
+  const render=(box,type,emptyText)=>{
+   box.replaceChildren();
+   const items=rows.filter(row=>row.shelf_type===type);
+   if(!items.length){const p=document.createElement('p');p.className='shelf-empty';p.textContent=emptyText;box.appendChild(p);return;}
+   items.forEach(row=>{
+    const novel=Array.isArray(row.novels)?row.novels[0]:row.novels;
+    if(!novel)return;
+    const item=document.createElement('div');item.className='shelf-book';
+    if(novel.cover_url){const img=document.createElement('img');img.src=novel.cover_url;img.alt='ปก '+(novel.title||'นิยาย');item.appendChild(img);}
+    const link=document.createElement('a');link.href='reading.html?id='+encodeURIComponent(novel.id);link.textContent=(novel.title||'นิยายไม่มีชื่อ')+' · '+(novel.author_name||'ไม่ระบุนามปากกา');item.appendChild(link);
+    box.appendChild(item);
+   });
+  };
+  render(savedBox,'saved','ยังไม่มีหนังสือที่เก็บไว้ค่ะ');
+  render(favoriteBox,'favorite','ยังไม่มีหนังสือเล่มโปรดค่ะ');
+ }
  $('logoutButton').addEventListener('click',async()=>{
   $('logoutButton').disabled=true;
   const {error}=await db.auth.signOut();
