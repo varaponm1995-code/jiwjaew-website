@@ -233,12 +233,14 @@ document.querySelectorAll('.hero-dot').forEach(dot => {
       });
     }
     if (!window.supabase?.createClient) return;
+    console.info('เริ่มบันทึกสถิติการเข้าชม:', window.location.pathname);
     const visitDb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const { error } = await visitDb.from('site_visits').insert({
       page_path: window.location.pathname + window.location.search,
       referrer: document.referrer || null
     });
-    if (error) console.warn('บันทึกสถิติการเข้าชมไม่สำเร็จ:', error.message);
+    if (error) console.error('บันทึกสถิติการเข้าชมไม่สำเร็จ:', error);
+    else console.info('บันทึกสถิติการเข้าชมสำเร็จ');
   } catch (error) {
     console.warn('ระบบบันทึกสถิติการเข้าชมขัดข้อง:', error);
   }
