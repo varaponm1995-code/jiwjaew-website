@@ -62,10 +62,22 @@
       line-height: 1.8;
       box-shadow: 0 8px 24px rgba(107,66,83,.06);
     }
-    .authors-empty .icon {
-      font-size: 42px;
-      margin-bottom: 10px;
-    }
+    .authors-empty .icon { font-size: 42px; margin-bottom: 10px; }
+    .authors-status{color:#927d89;text-align:center;margin:16px 0 22px;line-height:1.7}
+    .authors-list{display:grid;gap:18px}
+    .author-profile-card{background:#fff;border:1px solid #f0dce6;border-radius:22px;padding:22px;box-shadow:0 8px 24px rgba(107,66,83,.05)}
+    .author-profile-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+    .author-profile-name{color:#995474;font-size:22px;font-weight:700}
+    .author-profile-count{color:#927d89;font-size:12px;margin-top:4px}
+    .author-follow-btn{border:1px solid #d9a1b8;background:#fff7fa;color:#a34e76;border-radius:24px;padding:9px 17px;font:inherit;font-weight:700;cursor:pointer}
+    .author-follow-btn.following{background:#bd4e7d;color:#fff;border-color:#bd4e7d}
+    .author-follow-btn:disabled{opacity:.55;cursor:wait}
+    .author-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+    .author-book{display:flex;gap:11px;align-items:center;padding:10px;border:1px solid #f3e5eb;border-radius:15px;text-decoration:none;color:#765366;min-width:0}
+    .author-book img{width:54px;height:74px;object-fit:cover;border-radius:8px;background:#fff0f5;flex:0 0 auto}
+    .author-book strong{display:block;color:#995474;font-size:13px;line-height:1.5}
+    .author-book small{display:block;color:#927d89;font-size:11px;margin-top:4px}
+    @media(max-width:650px){.author-profile-card{padding:17px}.author-books{grid-template-columns:1fr}}
     @media(max-width:650px) {
       .authors-page { padding: 32px 16px 55px; }
       .authors-welcome { padding: 24px; }
@@ -131,14 +143,8 @@
 
   <h2 class="authors-heading">🌷 นักเขียนแนะนำ</h2>
 
-  <section class="authors-empty">
-    <div class="icon">📚</div>
-    <h2>กำลังเตรียมพื้นที่แนะนำนักเขียน</h2>
-    <p>
-      เร็ว ๆ นี้ คุณจะได้พบกับโปรไฟล์นักเขียน
-      ประวัติ นามปากกา และผลงานนิยายที่เผยแพร่ในบ้านจิ๋วแจ๋ว
-    </p>
-  </section>
+  <p id="authorsStatus" class="authors-status">กำลังโหลดรายชื่อนักเขียน...</p>
+  <section id="authorsList" class="authors-list" aria-live="polite"></section>
 </main>
 
 <footer id="siteFooter">
@@ -147,6 +153,124 @@
   <small>© 2026 บ้านจิ๋วแจ๋ว</small>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const PROJECT_URL = 'https://yvkabslbsfxkdsearcxx.supabase.co';
+  const PUBLISHABLE_KEY = 'sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
+  const status = document.getElementById('authorsStatus');
+  const list = document.getElementById('authorsList');
+  const db = window.supabase.createClient(PROJECT_URL, PUBLISHABLE_KEY);
+  let member = null;
+  let followed = new Set();
+
+  const make = (tag, className, value) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (value != null) el.textContent = value;
+    return el;
+  };
+
+  async function loadAuthors() {
+    try {
+      const [{ data: sessionData }, { data: novels, error }] = await Promise.all([
+        db.auth.getSession(),
+        db.from('novels').select('id,title,author_name,cover_url,category').eq('is_published', true).order('created_at', { ascending: false })
+      ]);
+      if (error) throw error;
+      member = sessionData.session?.user || null;
+      if (member) {
+        const { data: follows, error: followError } = await db.from('member_author_follows')
+          .select('author_name').eq('user_id', member.id);
+        if (followError) throw followError;
+        followed = new Set((follows || []).map(row => row.author_name));
+      }
+
+      const groups = new Map();
+      (novels || []).forEach(novel => {
+        const name = String(novel.author_name || '').trim();
+        if (!name) return;
+        if (!groups.has(name)) groups.set(name, []);
+        groups.get(name).push(novel);
+      });
+      const authors = [...groups.entries()].sort((a,b) => a[0].localeCompare(b[0], 'th'));
+      list.replaceChildren();
+      if (!authors.length) {
+        status.textContent = 'ขณะนี้ยังไม่มีผลงานที่เผยแพร่พร้อมแสดงรายชื่อนักเขียนค่ะ';
+        const empty = make('section','authors-empty');
+        empty.append(make('div','icon','📚'));
+        empty.append(make('h2','','ยังไม่มีนักเขียนแนะนำ'));
+        empty.append(make('p','','เมื่อนิยายได้รับการเผยแพร่ รายชื่อนามปากกาจะปรากฏที่หน้านี้โดยอัตโนมัติค่ะ'));
+        list.append(empty);
+        return;
+      }
+
+      status.textContent = 'พบนักเขียน ' + authors.length + ' นามปากกา จากผลงานที่เผยแพร่แล้ว';
+      authors.forEach(([name, books]) => {
+        const card = make('article','author-profile-card');
+        const head = make('div','author-profile-head');
+        const identity = make('div','');
+        identity.append(make('div','author-profile-name','✍️ ' + name));
+        identity.append(make('div','author-profile-count',books.length + ' ผลงานที่เผยแพร่'));
+        const followButton = make('button','author-follow-btn' + (followed.has(name) ? ' following' : ''),followed.has(name) ? '✓ กำลังติดตาม' : '+ ติดตามนักเขียน');
+        followButton.type = 'button';
+        followButton.addEventListener('click', async () => {
+          if (!member) {
+            location.href = 'account.html?next=' + encodeURIComponent('authors.html');
+            return;
+          }
+          followButton.disabled = true;
+          try {
+            if (followed.has(name)) {
+              const { error: deleteError } = await db.from('member_author_follows').delete()
+                .eq('user_id', member.id).eq('author_name', name);
+              if (deleteError) throw deleteError;
+              followed.delete(name);
+            } else {
+              const { error: insertError } = await db.from('member_author_follows')
+                .insert({ user_id: member.id, author_name: name });
+              if (insertError) throw insertError;
+              followed.add(name);
+            }
+            followButton.classList.toggle('following', followed.has(name));
+            followButton.textContent = followed.has(name) ? '✓ กำลังติดตาม' : '+ ติดตามนักเขียน';
+          } catch (err) {
+            console.error('ติดตามนักเขียน:', err);
+            alert('บันทึกการติดตามไม่สำเร็จ กรุณาลองใหม่ค่ะ');
+          } finally {
+            followButton.disabled = false;
+          }
+        });
+        head.append(identity, followButton);
+        card.append(head);
+        const bookGrid = make('div','author-books');
+        books.forEach(book => {
+          const link = make('a','author-book');
+          link.href = 'reading.html?id=' + encodeURIComponent(book.id);
+          if (book.cover_url) {
+            const img = make('img');
+            img.src = book.cover_url;
+            img.alt = 'ปก ' + (book.title || 'นิยาย');
+            img.loading = 'lazy';
+            link.append(img);
+          }
+          const info = make('span','');
+          info.append(make('strong','',book.title || 'นิยายไม่มีชื่อ'));
+          info.append(make('small','',book.category || 'นิยาย'));
+          link.append(info);
+          bookGrid.append(link);
+        });
+        card.append(bookGrid);
+        list.append(card);
+      });
+    } catch (err) {
+      console.error('โหลดหน้านักเขียน:', err);
+      status.textContent = 'โหลดรายชื่อนักเขียนไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อและ Policy ของ Supabase';
+    }
+  }
+  loadAuthors();
+})();
+</script>
 <script src="script.js"></script>
 </body>
 </html>
