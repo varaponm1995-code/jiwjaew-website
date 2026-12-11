@@ -56,7 +56,7 @@ footer{text-align:center;padding:28px 16px;background:#fff0f5;color:#987d8b}
 <header class="site-header"><div class="header-top"><div class="header-left">
 <a class="brand" href="index.html"><span class="brand-mark"><img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว"></span><span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span></a>
 </div></div><nav class="bottom-nav" aria-label="เมนูหลัก"><a href="index.html">หน้าแรก</a><a href="catalog.html">นิยายและอีบุ๊ก</a><a href="community.html">ชุมชนนักอ่าน</a><a href="authors.html">นักเขียน</a><a href="contact.html">ติดต่อ</a></nav></header>
-<main class="promo-page">
+<main class="promo-page" id="protectedSubmission" hidden>
 <a class="back" href="submit.html">← กลับไปเลือกประเภทการส่งผลงาน</a>
 <img class="promo-banner" src="promotion-banner.webp" alt="รับโปรโมตนิยาย บ้านจิ๋วแจ๋ว เริ่มต้น 100 บาท 30 วัน"><section class="heading"><small>JIW JAEW · NOVEL PROMOTION</small><h1>ฝากโปรโมตนิยาย</h1><p>กรอกข้อมูลนิยาย เลือกแพ็กเกจที่ต้องการ และแนบหลักฐานการชำระเงิน<br>ทีมงานจะตรวจสอบข้อมูลก่อนดำเนินการโปรโมต</p></section>
 <form id="promotionForm" class="layout">
@@ -108,5 +108,18 @@ promotionForm.addEventListener("submit",function(e){
   e.preventDefault();
   document.getElementById("formMessage").textContent="หน้าแบบฟอร์มพร้อมแล้ว ขั้นตอนถัดไปจะเชื่อมระบบบันทึกข้อมูลและอัปโหลดไฟล์อย่างปลอดภัย";
 });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async()=>{
+ const page=document.getElementById('protectedSubmission');
+ const url='https://yvkabslbsfxkdsearcxx.supabase.co';
+ const key='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
+ if(!window.supabase||!window.supabase.createClient){window.location.replace('account.html?next=promotion-submit.html');return;}
+ const db=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true}});
+ const {data,error}=await db.auth.getSession();
+ if(error||!data.session){window.location.replace('account.html?next=promotion-submit.html');return;}
+ page.hidden=false;
+})();
 </script>
 </body></html>
