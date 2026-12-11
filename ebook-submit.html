@@ -94,9 +94,6 @@ footer{text-align:center;color:#987d89;padding:24px}
     <div class="field"><label for="purchaseLink">ลิงก์ซื้ออีบุ๊ก <span class="req">*</span></label><input id="purchaseLink" name="purchase_link" type="url" required placeholder="https://..."></div>
     <span class="hint">เช่น Meb, Mebook หรือแพลตฟอร์มจำหน่ายอีบุ๊กอื่น ๆ</span>
    </section>
-   <div class="field"><label for="contactName">ชื่อผู้ติดต่อ <span class="req">*</span></label><input id="contactName" name="contact_name" required maxlength="150" placeholder="ชื่อที่ทีมงานใช้ติดต่อกลับ"></div>
-   <div class="field"><label for="contactEmail">อีเมล <span class="req">*</span></label><input id="contactEmail" name="contact_email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
-   <div class="field"><label for="contactPhone">เบอร์โทรศัพท์ (ไม่บังคับ)</label><input id="contactPhone" name="contact_phone" type="tel" maxlength="30" placeholder="เบอร์โทรศัพท์สำหรับติดต่อ"></div>
    <div class="field"><label for="authorNote">หมายเหตุเพิ่มเติม (ไม่บังคับ)</label><textarea id="authorNote" name="author_note" placeholder="ข้อมูลเพิ่มเติมที่ต้องการแจ้งทีมงาน"></textarea></div>
    <div class="actions">
     <button class="btn btn-draft" id="saveDraft" type="button">บันทึกร่างเก็บไว้ก่อน</button>
@@ -123,10 +120,6 @@ footer{text-align:center;color:#987d89;padding:24px}
   const user=data.session?.user;
   if(!user){window.location.replace('account.html?next=ebook-submit.html');return;}
   panel.hidden=false;
-  const email=form.elements.contact_email;
-  const contact=form.elements.contact_name;
-  if(email&&!email.value)email.value=user.email||'';
-  if(contact&&!contact.value)contact.value=user.user_metadata?.full_name||'';
  })();
  const key='jiwjaew_ebook_submission_draft_v1';
  document.getElementById('saveDraft').addEventListener('click',()=>{
