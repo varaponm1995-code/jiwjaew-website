@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff2f7">
+<title>โปรไฟล์สมาชิก | บ้านจิ๋วแจ๋ว</title>
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--ink:#684052;--muted:#927d89;--pink:#bd4e7d;--line:#efdae3}
+*{box-sizing:border-box}
+body{margin:0;background:#fff3f8 url("admin-background-v2.png") center top/cover fixed no-repeat;color:var(--ink);font-family:inherit}
+.site-header{position:relative;background:#fffdfd;border-bottom:1px solid #f3e5eb}
+.header-top{min-height:76px;padding:10px 3vw;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;gap:11px;align-items:center;text-decoration:none;color:inherit}
+.brand-mark{width:52px;height:52px;overflow:hidden;border-radius:15px;background:#fff2f7}
+.brand-mark img{width:100%;height:100%;object-fit:contain}
+.brand-copy strong{display:block;color:#a94f75;font-size:21px}.brand-copy small{color:#927d86}
+.header-actions{display:flex;align-items:center;gap:12px}
+.icon-action{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;text-decoration:none;background:white;font-size:19px}
+.bottom-nav{display:flex;justify-content:center;gap:30px;padding:10px;border-top:1px solid #fbf2f5;flex-wrap:wrap}
+.bottom-nav a{color:#765d68;text-decoration:none;font-size:13px}
+.page{max-width:1000px;margin:30px auto 60px;padding:0 16px}
+.panel{background:rgba(255,253,251,.97);border:1px solid #f0d8e2;border-radius:28px;padding:26px;box-shadow:0 12px 38px #b4698b12;margin-bottom:22px}
+h1,h2,h3{color:#995474;margin-top:0}
+h1{font-size:clamp(28px,4vw,38px);margin-bottom:8px}
+h2{font-size:22px;margin-bottom:8px}
+.intro,.muted{color:var(--muted);line-height:1.8}
+.profile-head{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.avatar{width:76px;height:76px;flex:0 0 76px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffe5ef,#f6d9f0);font-size:34px;border:3px solid white;box-shadow:0 3px 15px #bd4e7d20}
+.profile-head p{margin:4px 0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{margin:0 0 15px}.field label{display:block;font-size:13px;font-weight:700;color:#765366;margin:0 0 8px}
+.field input{width:100%;height:48px;border:1px solid #ead6df;border-radius:16px;background:white;padding:11px 15px;color:var(--ink);font:inherit;outline:none}
+.field input:focus{border-color:#cc7b9c;box-shadow:0 0 0 3px #fbe8f0}
+.field input[readonly]{background:#f8f1f4;color:#8d7882}
+.btn{border:0;border-radius:28px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer}
+.btn-primary{background:#bd4e7d;color:white;box-shadow:0 8px 18px #bd4e7d25}
+.btn-light{background:#fffaf8;border:1px solid #ead5df;color:#795b6b}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.status{font-size:13px;color:#a34e76;margin-top:12px;line-height:1.7;overflow-wrap:anywhere}
+.shelf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.shelf-card{min-height:145px;border:1px solid var(--line);border-radius:20px;background:#fffafd;padding:18px;text-align:center}
+.shelf-card .symbol{font-size:30px;margin-bottom:8px}
+.shelf-card strong{display:block;color:#995474}
+.shelf-card p{font-size:12px;color:var(--muted);line-height:1.6;margin:6px 0 0}
+.coming{display:inline-block;margin-top:9px;padding:4px 10px;border-radius:20px;background:#fbeaf1;color:#a34e76;font-size:11px}
+[hidden]{display:none!important}
+@media(max-width:650px){body{background-attachment:scroll}.header-top{padding:10px 4vw}.bottom-nav{gap:14px}.page{margin-top:18px}.panel{padding:21px 16px}.grid,.shelf-grid{grid-template-columns:1fr}.profile-head{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header class="site-header">
+ <div class="header-top">
+  <a class="brand" href="index.html" aria-label="บ้านจิ๋วแจ๋ว หน้าแรก"><span class="brand-mark"><img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว"></span><span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span></a>
+  <div class="header-actions">
+   <a class="icon-action" href="index.html#notifications" aria-label="การแจ้งเตือน">🔔</a>
+   <a class="icon-action" href="index.html#cart" aria-label="ตะกร้าสินค้า">🛒</a>
+   <a class="icon-action" href="profile.html" aria-label="โปรไฟล์สมาชิก">👤</a>
+  </div>
+ </div>
+ <nav class="bottom-nav" aria-label="เมนูหลัก">
+  <a href="index.html">หน้าแรก</a><a href="catalog.html">นิยายและอีบุ๊ก</a><a href="community.html">ชุมชนนักอ่าน</a><a href="authors.html">นักเขียน</a><a href="activities.html">กิจกรรม</a><a href="shop.html">ร้านค้า</a><a href="contact.html">ติดต่อ</a>
+ </nav>
+</header>
+<main class="page">
+ <section class="panel" id="profilePanel" hidden>
+  <div class="profile-head"><div class="avatar" aria-hidden="true">🌷</div><div><h1>โปรไฟล์ของฉัน</h1><p id="welcomeText">ยินดีต้อนรับสมาชิกบ้านจิ๋วแจ๋ว</p></div></div>
+  <h2>ข้อมูลสมาชิก</h2>
+  <p class="intro">จัดการชื่อที่ใช้แสดงและเบอร์โทรศัพท์ของบัญชีบ้านจิ๋วแจ๋วได้ที่นี่ค่ะ</p>
+  <form id="profileForm">
+   <div class="grid">
+    <div class="field"><label for="memberName">ชื่อสมาชิก</label><input id="memberName" maxlength="100" required placeholder="ชื่อที่ต้องการให้แสดง"></div>
+    <div class="field"><label for="memberEmail">อีเมล</label><input id="memberEmail" type="email" readonly></div>
+   </div>
+   <div class="field"><label for="memberPhone">เบอร์โทรศัพท์</label><input id="memberPhone" type="tel" maxlength="20" placeholder="เพิ่มเบอร์โทรศัพท์"></div>
+   <button class="btn btn-primary" id="saveProfile" type="submit">บันทึกข้อมูลสมาชิก</button>
+   <p class="status" id="profileStatus" role="status"></p>
+  </form>
+ </section>
+ <section class="panel" id="libraryPanel" hidden>
+  <h2>ชั้นหนังสือของฉัน</h2>
+  <p class="intro">รวมหนังสือที่คุณบันทึกไว้ เพื่อกลับมาอ่านต่อได้สะดวก</p>
+  <div class="shelf-grid">
+   <article class="shelf-card"><div class="symbol">📚</div><strong>หนังสือที่เก็บไว้ในชั้น</strong><p>เรื่องที่คุณบันทึกไว้อ่านภายหลัง</p><span class="coming">เตรียมเชื่อมระบบ</span></article>
+   <article class="shelf-card"><div class="symbol">💗</div><strong>หนังสือเล่มโปรด</strong><p>เรื่องที่คุณกดถูกใจและอยากเก็บไว้</p><span class="coming">เตรียมเชื่อมระบบ</span></article>
+   <article class="shelf-card"><div class="symbol">✍️</div><strong>นักเขียนที่ติดตาม</strong><p>รายชื่อนักเขียนที่คุณชื่นชอบ</p><span class="coming">เตรียมเชื่อมระบบ</span></article>
+  </div>
+ </section>
+ <section class="panel" id="passwordPanel" hidden>
+  <h2>เปลี่ยนรหัสผ่าน</h2>
+  <p class="intro">เพื่อความปลอดภัย กรุณายืนยันรหัสผ่านเดิมก่อนตั้งรหัสผ่านใหม่ค่ะ</p>
+  <form id="passwordForm">
+   <div class="field"><label for="oldPassword">รหัสผ่านเดิม</label><input id="oldPassword" type="password" autocomplete="current-password" required></div>
+   <div class="grid">
+    <div class="field"><label for="newPassword">รหัสผ่านใหม่</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="อย่างน้อย 8 ตัวอักษร"></div>
+    <div class="field"><label for="confirmPassword">ยืนยันรหัสผ่านใหม่</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"></div>
+   </div>
+   <button class="btn btn-primary" id="changePassword" type="submit">บันทึกรหัสผ่านใหม่</button>
+   <p class="status" id="passwordStatus" role="status"></p>
+  </form>
+ </section>
+ <section class="panel" id="loadingPanel"><h2>กำลังตรวจสอบบัญชีสมาชิก...</h2><p class="muted">รอสักครู่นะคะ</p></section>
+ <section class="panel" id="errorPanel" hidden><h2>ไม่สามารถเปิดโปรไฟล์ได้</h2><p id="errorText" class="muted"></p><a class="btn btn-light" href="account.html?next=profile.html">เข้าสู่ระบบ</a></section>
+ <div style="text-align:center;margin:18px"><button class="btn btn-light" id="logoutButton" type="button" hidden>ออกจากระบบ</button></div>
+</main>
+<footer style="text-align:center;padding:25px;color:#927d89"><strong>♡ บ้านจิ๋วแจ๋ว</strong><p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+ const SUPABASE_URL='https://yvkabslbsfxkdsearcxx.supabase.co';
+ const SUPABASE_KEY='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
+ const $=id=>document.getElementById(id);
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ let member=null;
+ function showError(message){$('loadingPanel').hidden=true;$('errorPanel').hidden=false;$('errorText').textContent=message;}
+ async function loadProfile(){
+  const {data,error}=await db.auth.getSession();
+  if(error){showError('ตรวจสอบสถานะบัญชีไม่สำเร็จ กรุณาลองใหม่');return;}
+  member=data.session?.user;
+  if(!member){window.location.replace('account.html?next=profile.html');return;}
+  $('loadingPanel').hidden=true;
+  $('profilePanel').hidden=false;$('libraryPanel').hidden=false;$('passwordPanel').hidden=false;$('logoutButton').hidden=false;
+  $('memberName').value=member.user_metadata?.full_name||'';
+  $('memberPhone').value=member.user_metadata?.phone||'';
+  $('memberEmail').value=member.email||'';
+  $('welcomeText').textContent='ยินดีต้อนรับ '+(member.user_metadata?.full_name||member.email||'สมาชิกบ้านจิ๋วแจ๋ว');
+ }
+ $('profileForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('memberName').value.trim(),phone=$('memberPhone').value.trim();
+  if(!name){$('profileStatus').textContent='กรุณากรอกชื่อสมาชิก';return;}
+  $('saveProfile').disabled=true;$('profileStatus').textContent='กำลังบันทึกข้อมูล...';
+  const {data,error}=await db.auth.updateUser({data:{...member.user_metadata,full_name:name,phone}});
+  $('saveProfile').disabled=false;
+  if(error){$('profileStatus').textContent='บันทึกไม่สำเร็จ: '+error.message;return;}
+  member=data.user;$('welcomeText').textContent='ยินดีต้อนรับ '+name;
+  $('profileStatus').textContent='บันทึกข้อมูลสมาชิกเรียบร้อยแล้วค่ะ';
+ });
+ $('passwordForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const oldPassword=$('oldPassword').value,newPassword=$('newPassword').value,confirm=$('confirmPassword').value;
+  if(newPassword.length<8){$('passwordStatus').textContent='รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร';return;}
+  if(newPassword!==confirm){$('passwordStatus').textContent='รหัสผ่านใหม่และการยืนยันไม่ตรงกัน';return;}
+  if(newPassword===oldPassword){$('passwordStatus').textContent='กรุณาตั้งรหัสผ่านใหม่ที่แตกต่างจากรหัสผ่านเดิม';return;}
+  $('changePassword').disabled=true;$('passwordStatus').textContent='กำลังตรวจสอบรหัสผ่านเดิม...';
+  const {error:verifyError}=await db.auth.signInWithPassword({email:member.email,password:oldPassword});
+  if(verifyError){$('changePassword').disabled=false;$('passwordStatus').textContent='รหัสผ่านเดิมไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';return;}
+  $('passwordStatus').textContent='กำลังบันทึกรหัสผ่านใหม่...';
+  const {error}=await db.auth.updateUser({password:newPassword});
+  $('changePassword').disabled=false;
+  if(error){$('passwordStatus').textContent='เปลี่ยนรหัสผ่านไม่สำเร็จ: '+error.message;return;}
+  $('passwordForm').reset();$('passwordStatus').textContent='เปลี่ยนรหัสผ่านเรียบร้อยแล้วค่ะ';
+ });
+ $('logoutButton').addEventListener('click',async()=>{
+  $('logoutButton').disabled=true;
+  const {error}=await db.auth.signOut();
+  if(error){$('logoutButton').disabled=false;$('passwordStatus').textContent='ออกจากระบบไม่สำเร็จ: '+error.message;return;}
+  window.location.replace('account.html');
+ });
+ loadProfile();
+})();
+</script>
+</body>
+</html>
