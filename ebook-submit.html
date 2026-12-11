@@ -76,10 +76,10 @@ footer{text-align:center;color:#987d89;padding:24px}
  </nav>
 </header>
 <main class="page">
- <section class="form-shell">
+ <section class="form-shell" id="ebookPanel" hidden>
   <h1>ส่งอีบุ๊กเข้าบ้านจิ๋วแจ๋ว</h1>
   <p class="intro">กรอกข้อมูลอีบุ๊กของคุณให้ครบถ้วน เพื่อให้ทีมงานพิจารณานำไปแสดงในหน้ารวมอีบุ๊กของบ้านจิ๋วแจ๋ว</p>
-  <div class="tip">ส่งอีบุ๊กได้โดยไม่ต้องเข้าสู่ระบบ กรุณาระบุชื่อและอีเมลที่ทีมงานสามารถติดต่อกลับได้ และแนบลิงก์สำหรับสั่งซื้ออย่างน้อย 1 ช่องทาง</div>
+  <div class="tip">คุณเข้าสู่ระบบแล้วค่ะ กรุณากรอกข้อมูลอีบุ๊กให้ครบถ้วน และแนบลิงก์สำหรับสั่งซื้อ 1 ลิงก์</div>
   <form id="ebookForm">
    <div class="field"><label for="ebookTitle">ชื่ออีบุ๊ก <span class="req">*</span></label><input id="ebookTitle" name="ebook_title" required maxlength="200" placeholder="ชื่ออีบุ๊กของคุณ"></div>
    <div class="field"><label for="authorName">นามปากกา / ชื่อนักเขียน <span class="req">*</span></label><input id="authorName" name="author_name" required maxlength="150" placeholder="นามปากกาที่ใช้เผยแพร่ผลงาน"></div>
@@ -107,10 +107,27 @@ footer{text-align:center;color:#987d89;padding:24px}
  </section>
 </main>
 <footer><strong>♡ บ้านจิ๋วแจ๋ว</strong><p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
+ const SUPABASE_URL='https://yvkabslbsfxkdsearcxx.supabase.co';
+ const SUPABASE_KEY='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
  const form=document.getElementById('ebookForm');
+ const panel=document.getElementById('ebookPanel');
  const status=document.getElementById('formStatus');
+ if(!window.supabase||!window.supabase.createClient){status.textContent='โหลดระบบสมาชิกไม่สำเร็จ กรุณารีเฟรชหน้าเว็บอีกครั้ง';return;}
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ (async()=>{
+  const {data,error}=await db.auth.getSession();
+  if(error){status.textContent='ตรวจสอบสถานะบัญชีไม่สำเร็จ กรุณาลองใหม่';return;}
+  const user=data.session?.user;
+  if(!user){window.location.replace('account.html?next=ebook-submit.html');return;}
+  panel.hidden=false;
+  const email=form.elements.contact_email;
+  const contact=form.elements.contact_name;
+  if(email&&!email.value)email.value=user.email||'';
+  if(contact&&!contact.value)contact.value=user.user_metadata?.full_name||'';
+ })();
  const key='jiwjaew_ebook_submission_draft_v1';
  document.getElementById('saveDraft').addEventListener('click',()=>{
   const data=Object.fromEntries(new FormData(form).entries());
