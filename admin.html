@@ -152,7 +152,21 @@ h1,h2{color:#995474}
  <div class="overview-link"><h3>🗨️ จัดการแชต</h3><p>ดูห้องสนทนาและตอบข้อความจากผู้เข้าชม</p><button type="button" class="btn-soft" data-go="chat">เปิดแชต</button></div>
 </div>
 </div>
-<section id="placeholderSection" class="card"><h2 id="placeholderTitle">เมนู</h2><div class="placeholder-note">เมนูนี้จัดเตรียมไว้ในโครงสร้างหลังบ้านแล้ว<br>ขั้นตอนถัดไปจะเชื่อมข้อมูลและเพิ่มเครื่องมือจัดการให้ใช้งานได้จริงค่ะ</div></section><div class="tabs">
+<section id="statsSection" class="card" style="display:none">
+<h2>📈 สถิติการเข้าใช้งาน</h2>
+<p>ข้อมูลจำนวนครั้งที่มีการเปิดหน้าเว็บไซต์ จากระบบบันทึกการเข้าชม</p>
+<p id="statsUpdated" class="review-meta">กำลังโหลดข้อมูล...</p>
+<p id="statsNotice" class="review-meta" role="status"></p>
+<div class="dashboard-stats">
+ <div class="stat-card"><span>👀 เข้าชมวันนี้</span><strong id="visitToday">—</strong><small>ครั้ง</small></div>
+ <div class="stat-card"><span>🌷 เข้าชมสะสม</span><strong id="visitTotal">—</strong><small>ครั้ง</small></div>
+ <div class="stat-card"><span>🗓️ เข้าชม 7 วันที่ผ่านมา</span><strong id="visitWeek">—</strong><small>ครั้ง</small></div>
+</div>
+<h3 style="color:#995474">หน้าที่มีการเข้าชมล่าสุด</h3>
+<div id="visitPages" class="submission-grid"><p class="review-meta">กำลังโหลด...</p></div>
+<button type="button" id="refreshStatsBtn" class="btn-soft">รีเฟรชสถิติ</button>
+<p class="review-meta">หมายเหตุ: ตัวเลขนี้นับจำนวนครั้งที่เปิดหน้าเว็บ ไม่ใช่จำนวนบุคคลที่ไม่ซ้ำกัน</p>
+</section><section id="placeholderSection" class="card"><h2 id="placeholderTitle">เมนู</h2><div class="placeholder-note">เมนูนี้จัดเตรียมไว้ในโครงสร้างหลังบ้านแล้ว<br>ขั้นตอนถัดไปจะเชื่อมข้อมูลและเพิ่มเครื่องมือจัดการให้ใช้งานได้จริงค่ะ</div></section><div class="tabs">
  <button type="button" id="showChatTab" class="active">💬 จัดการแชต</button>
  <button type="button" id="showSubmissionTab">📚 นิยายที่ส่งเข้ามา</button>
 </div>
@@ -221,6 +235,40 @@ async function loadOverview(){
  $("overviewNotice").textContent=failed
   ? "บางตัวเลขยังอ่านไม่ได้ ("+failed+" รายการ) โปรดตรวจสอบสิทธิ์การอ่านข้อมูลของตารางนั้น"
   : "โหลดข้อมูลภาพรวมเรียบร้อยแล้วค่ะ";
+}
+
+async function loadVisitStats(){
+ $("statsNotice").textContent="กำลังดึงสถิติจากฐานข้อมูล...";
+ $("visitPages").innerHTML="";
+ const now=new Date();
+ const startToday=new Date(now);startToday.setHours(0,0,0,0);
+ const startWeek=new Date(now);startWeek.setDate(startWeek.getDate()-6);startWeek.setHours(0,0,0,0);
+ const [totalRes,todayRes,weekRes,recentRes]=await Promise.all([
+  db.from("site_visits").select("*",{count:"exact",head:true}),
+  db.from("site_visits").select("*",{count:"exact",head:true}).gte("visited_at",startToday.toISOString()),
+  db.from("site_visits").select("*",{count:"exact",head:true}).gte("visited_at",startWeek.toISOString()),
+  db.from("site_visits").select("page_path,visited_at").order("visited_at",{ascending:false}).limit(100)
+ ]);
+ const errors=[totalRes.error,todayRes.error,weekRes.error,recentRes.error].filter(Boolean);
+ $("visitTotal").textContent=totalRes.error?"—":(totalRes.count??0).toLocaleString("th-TH");
+ $("visitToday").textContent=todayRes.error?"—":(todayRes.count??0).toLocaleString("th-TH");
+ $("visitWeek").textContent=weekRes.error?"—":(weekRes.count??0).toLocaleString("th-TH");
+ if(recentRes.error){
+  $("visitPages").textContent="โหลดรายการไม่สำเร็จ: "+recentRes.error.message;
+ }else if(!recentRes.data?.length){
+  $("visitPages").textContent="ยังไม่มีข้อมูลการเข้าชม";
+ }else{
+  const counts={};
+  recentRes.data.forEach(row=>{const path=row.page_path||"/";counts[path]=(counts[path]||0)+1;});
+  Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,8).forEach(([path,count])=>{
+   const item=document.createElement("div");item.className="overview-link";
+   const name=document.createElement("strong");name.textContent=path;
+   const total=document.createElement("span");total.textContent=" · "+count+" ครั้งใน 100 รายการล่าสุด";
+   item.append(name,total);$("visitPages").append(item);
+  });
+ }
+ $("statsUpdated").textContent="อัปเดตล่าสุด: "+now.toLocaleString("th-TH");
+ $("statsNotice").textContent=errors.length?"บางข้อมูลโหลดไม่สำเร็จ โปรดตรวจสอบสิทธิ์อ่านตาราง site_visits":"โหลดสถิติเรียบร้อยแล้วค่ะ";
 }
 
 async function checkAdmin(){
@@ -351,14 +399,17 @@ const pageTitles={overview:"📊 ภาพรวม",stats:"📈 สถิติ
 function showAdminPage(page){
  document.querySelectorAll(".admin-nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  $("overviewSection").style.display=page==="overview"?"block":"none";
+ $("statsSection").style.display=page==="stats"?"block":"none";
  $("placeholderSection").style.display=page!=="overview"&&page!=="chat"&&page!=="submissions"?"block":"none";
  $("chatSection").style.display=page==="chat"?"grid":"none";
  $("submissionSection").style.display=page==="submissions"?"block":"none";
  if(page==="submissions")loadSubmissions();
+ if(page==="stats")loadVisitStats();
  if(page==="chat")loadThreads();
  if(page!=="overview"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
 }
 document.querySelectorAll(".admin-nav").forEach(b=>b.addEventListener("click",()=>showAdminPage(b.dataset.page)));
+$("refreshStatsBtn").addEventListener("click",loadVisitStats);
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showAdminPage(b.dataset.go)));
 showAdminPage("overview");
 
