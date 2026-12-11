@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff2f7">
+<title>ส่งอีบุ๊ก | บ้านจิ๋วแจ๋ว</title>
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--ink:#684052;--muted:#927d89;--pink:#bd4e7d;--line:#efd4df}
+*{box-sizing:border-box}
+body{margin:0;background-color:#fff3f8;background-image:linear-gradient(rgba(255,247,251,.28),rgba(255,247,251,.28)),url("admin-background-v2.png");background-size:cover;background-position:center top;background-repeat:no-repeat;background-attachment:fixed;color:var(--ink);font-family:inherit}
+.site-header{position:relative;background:#fffdfd;border-bottom:1px solid #f3e5eb}
+.header-top{min-height:76px;padding:10px 3vw;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.header-left{display:flex;align-items:center;gap:24px;min-width:0}
+.brand{display:flex;gap:11px;align-items:center;text-decoration:none;color:inherit;flex-shrink:0}
+.brand-mark{width:52px;height:52px;overflow:hidden;border-radius:15px;background:#fff2f7}
+.brand-mark img{width:100%;height:100%;object-fit:contain}
+.brand-copy strong{display:block;color:#a94f75;font-size:21px}.brand-copy small{color:#927d86}
+.site-search{display:flex;width:min(340px,34vw);height:42px;border:1px solid #ead6df;border-radius:24px;overflow:hidden;background:white}
+.site-search input{border:0;outline:0;padding:0 16px;min-width:0;flex:1;font:inherit;color:var(--ink)}
+.site-search button{width:48px;border:0;background:#bd4e7d;color:white;font-size:22px;cursor:pointer}
+.header-actions{display:flex;align-items:center;gap:10px}
+.submit-work{background:#d96f9b;color:#fff;text-decoration:none;border-radius:25px;padding:12px 20px;font-size:13px;font-weight:700}
+.icon-action{display:grid;place-items:center;width:42px;height:42px;border:1px solid #eadfe4;border-radius:50%;text-decoration:none;background:white;font-size:18px}
+.bottom-nav{display:flex;justify-content:center;gap:30px;padding:10px;border-top:1px solid #fbf2f5;flex-wrap:wrap}
+.bottom-nav a{color:#765d68;text-decoration:none;font-size:13px}
+.page{max-width:900px;margin:30px auto 60px;padding:0 16px}
+.form-shell{background:rgba(255,253,251,.96);border:1px solid #f0d8e2;border-radius:30px;padding:30px;box-shadow:0 12px 38px #b4698b12}
+h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}
+.intro{color:var(--muted);font-size:13px;line-height:1.9;margin:0 0 26px}
+.field{margin:0 0 18px}
+.field label{display:block;font-size:13px;font-weight:700;color:#765366;margin:0 0 8px}
+.req{color:#bd4e7d}
+.field input:not([type=file]),.field select,.field textarea{width:100%;border:1px solid #ead6df;border-radius:18px;background:#fff;padding:11px 17px;color:var(--ink);font:inherit;outline:none}
+.field input:not([type=file]),.field select{height:46px}
+.field textarea{min-height:125px;resize:vertical;line-height:1.8}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#cc7b9c;box-shadow:0 0 0 3px #fbe8f0}
+.hint{display:block;color:#a18b95;font-size:11px;margin-top:7px;line-height:1.7}
+.section-card{background:#fff;border:1px solid #ead8e0;border-radius:22px;padding:22px;margin:20px 0}
+.section-title{font-weight:700;color:#bd5c83;font-size:14px;margin-bottom:16px}
+.tip{background:#fbeaf0;border:1px solid #f0d4df;border-radius:22px;padding:16px 18px;color:#94677d;font-size:12px;line-height:1.8;margin:16px 0 22px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:25px}
+.btn{border-radius:28px;padding:13px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn-draft{background:#fffaf8;border:1px solid #ead5df;color:#795b6b}
+.btn-submit{background:#bd4e7d;border:1px solid #bd4e7d;color:white;box-shadow:0 8px 18px #bd4e7d25}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.status{font-size:13px;color:#a34e76;margin-top:15px;line-height:1.7;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+footer{text-align:center;color:#987d89;padding:24px}
+@media(max-width:760px){.header-top{align-items:flex-start;flex-wrap:wrap}.header-left{width:100%;justify-content:space-between}.site-search{width:min(52vw,340px)}.header-actions{width:100%;justify-content:flex-end}.bottom-nav{gap:14px}.page{margin-top:18px}.form-shell{padding:22px 16px;border-radius:22px}.section-card{padding:18px 14px}.actions{grid-template-columns:1fr}body{background-attachment:scroll;background-position:center top}}
+</style>
+</head>
+<body>
+<header class="site-header">
+ <div class="header-top">
+  <div class="header-left">
+   <a class="brand" href="index.html" aria-label="บ้านจิ๋วแจ๋ว หน้าแรก">
+    <span class="brand-mark"><img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว"></span>
+    <span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span>
+   </a>
+   <form class="site-search" role="search" action="catalog.html" method="get">
+    <input name="q" type="search" placeholder="ค้นหานิยาย / นามปากกา" aria-label="ค้นหานิยายหรือนามปากกา">
+    <button type="submit" aria-label="ค้นหา">⌕</button>
+   </form>
+  </div>
+  <div class="header-actions">
+   <a class="submit-work" href="submit.html">⚑ ส่งผลงาน</a>
+   <a class="icon-action" href="index.html#notifications" aria-label="การแจ้งเตือน">🔔</a>
+   <a class="icon-action" href="index.html#cart" aria-label="ตะกร้าสินค้า">🛒</a>
+   <a class="icon-action" href="account.html" aria-label="บัญชีสมาชิก">👤</a>
+  </div>
+ </div>
+ <nav class="bottom-nav" aria-label="เมนูหลัก">
+  <a href="index.html">หน้าแรก</a><a href="catalog.html">นิยายและอีบุ๊ก</a><a href="community.html">ชุมชนนักอ่าน</a><a href="authors.html">นักเขียน</a><a href="activities.html">กิจกรรม</a><a href="shop.html">ร้านค้า</a><a href="contact.html">ติดต่อ</a>
+ </nav>
+</header>
+<main class="page">
+ <section class="form-shell">
+  <h1>ส่งอีบุ๊กเข้าบ้านจิ๋วแจ๋ว</h1>
+  <p class="intro">กรอกข้อมูลอีบุ๊กของคุณให้ครบถ้วน เพื่อให้ทีมงานพิจารณานำไปแสดงในหน้ารวมอีบุ๊กของบ้านจิ๋วแจ๋ว</p>
+  <div class="tip">ส่งอีบุ๊กได้โดยไม่ต้องเข้าสู่ระบบ กรุณาระบุชื่อและอีเมลที่ทีมงานสามารถติดต่อกลับได้ และแนบลิงก์สำหรับสั่งซื้ออย่างน้อย 1 ช่องทาง</div>
+  <form id="ebookForm">
+   <div class="field"><label for="ebookTitle">ชื่ออีบุ๊ก <span class="req">*</span></label><input id="ebookTitle" name="ebook_title" required maxlength="200" placeholder="ชื่ออีบุ๊กของคุณ"></div>
+   <div class="field"><label for="authorName">นามปากกา / ชื่อนักเขียน <span class="req">*</span></label><input id="authorName" name="author_name" required maxlength="150" placeholder="นามปากกาที่ใช้เผยแพร่ผลงาน"></div>
+   <div class="field"><label for="category">หมวดหมู่</label><select id="category" name="category"><option value="">เลือกหมวดหมู่</option><option>โรแมนติก</option><option>ดราม่า</option><option>โรแมนติกคอมเมดี้</option><option>แฟนตาซี</option><option>สืบสวน</option><option>วาย</option><option>พีเรียดไทย</option><option>จีนโบราณ</option><option>อื่น ๆ</option></select></div>
+   <div class="field"><label for="synopsis">เรื่องย่อ / คำโปรย <span class="req">*</span></label><textarea id="synopsis" name="synopsis" required maxlength="10000" placeholder="แนะนำเนื้อหาและจุดเด่นของอีบุ๊ก"></textarea></div>
+   <section class="section-card">
+    <div class="section-title">ภาพปกอีบุ๊ก</div>
+    <div class="field"><label for="coverFile">อัปโหลดภาพปก <span class="req">*</span></label><input id="coverFile" name="cover_file" type="file" accept="image/jpeg,image/png,image/webp" required><span class="hint">รองรับ JPG, PNG, WEBP ขนาดไม่เกิน 5 MB แนะนำภาพแนวตั้ง</span></div>
+   </section>
+   <section class="section-card">
+    <div class="section-title">ลิงก์สำหรับสั่งซื้อ</div>
+    <div class="field"><label for="purchaseLink1">ลิงก์ซื้ออีบุ๊ก 1 <span class="req">*</span></label><input id="purchaseLink1" name="purchase_link_1" type="url" required placeholder="https://..."></div>
+    <div class="field"><label for="purchaseLink2">ลิงก์ซื้ออีบุ๊ก 2 (ไม่บังคับ)</label><input id="purchaseLink2" name="purchase_link_2" type="url" placeholder="https://..."></div>
+    <div class="field"><label for="purchaseLink3">ลิงก์ซื้ออีบุ๊ก 3 (ไม่บังคับ)</label><input id="purchaseLink3" name="purchase_link_3" type="url" placeholder="https://..."></div>
+    <span class="hint">เช่น Meb, Mebook หรือแพลตฟอร์มจำหน่ายอีบุ๊กอื่น ๆ</span>
+   </section>
+   <div class="field"><label for="contactName">ชื่อผู้ติดต่อ <span class="req">*</span></label><input id="contactName" name="contact_name" required maxlength="150" placeholder="ชื่อที่ทีมงานใช้ติดต่อกลับ"></div>
+   <div class="field"><label for="contactEmail">อีเมล <span class="req">*</span></label><input id="contactEmail" name="contact_email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+   <div class="field"><label for="contactPhone">เบอร์โทรศัพท์ (ไม่บังคับ)</label><input id="contactPhone" name="contact_phone" type="tel" maxlength="30" placeholder="เบอร์โทรศัพท์สำหรับติดต่อ"></div>
+   <div class="field"><label for="authorNote">หมายเหตุเพิ่มเติม (ไม่บังคับ)</label><textarea id="authorNote" name="author_note" placeholder="ข้อมูลเพิ่มเติมที่ต้องการแจ้งทีมงาน"></textarea></div>
+   <div class="actions">
+    <button class="btn btn-draft" id="saveDraft" type="button">บันทึกร่างเก็บไว้ก่อน</button>
+    <button class="btn btn-submit" type="button" disabled title="รอเชื่อมระบบบันทึกข้อมูล">ส่งอีบุ๊กให้ทีมงานพิจารณา</button>
+   </div>
+   <p class="status" id="formStatus" role="status">แบบฟอร์มกำลังเตรียมเชื่อมต่อระบบรับข้อมูลอีบุ๊กค่ะ ขณะนี้บันทึกร่างไว้ได้ แต่ยังไม่เปิดรับการส่งจริง</p>
+  </form>
+ </section>
+</main>
+<footer><strong>♡ บ้านจิ๋วแจ๋ว</strong><p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p></footer>
+<script>
+(()=>{
+ const form=document.getElementById('ebookForm');
+ const status=document.getElementById('formStatus');
+ const key='jiwjaew_ebook_submission_draft_v1';
+ document.getElementById('saveDraft').addEventListener('click',()=>{
+  const data=Object.fromEntries(new FormData(form).entries());
+  delete data.cover_file;
+  try{localStorage.setItem(key,JSON.stringify(data));status.textContent='บันทึกร่างข้อมูลไว้ในอุปกรณ์นี้แล้วค่ะ (ไฟล์ภาพปกยังไม่ได้บันทึก)';}
+  catch(e){status.textContent='บันทึกร่างไม่สำเร็จ กรุณาลองใหม่อีกครั้งค่ะ';}
+ });
+ try{
+  const saved=JSON.parse(localStorage.getItem(key)||'null');
+  if(saved)for(const [name,value] of Object.entries(saved)){const field=form.elements.namedItem(name);if(field&&typeof value==='string')field.value=value;}
+ }catch(e){}
+})();
+</script>
+</body>
+</html>
