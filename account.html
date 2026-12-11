@@ -86,7 +86,7 @@ const url='https://yvkabslbsfxkdsearcxx.supabase.co';
 const key='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
 const $=id=>document.getElementById(id);
 const authPanel=$('authPanel'),signedInPanel=$('signedInPanel'),status=$('authStatus');
-const allowedNextPages=new Set(['submit.html','novel-submit.html','promotion-submit.html','ebook-submit.html']);
+const allowedNextPages=new Set(['submit.html','novel-submit.html','promotion-submit.html']);
 const requestedNext=new URLSearchParams(window.location.search).get('next');
 const nextPage=allowedNextPages.has(requestedNext)?requestedNext:null;
 if(!window.supabase||!window.supabase.createClient){status.textContent='โหลดระบบสมาชิกไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ';return;}
