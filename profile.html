@@ -96,7 +96,7 @@ h2{font-size:22px;margin-bottom:8px}
  <section class="panel" id="couponPanel" hidden>
   <h2>🎟️ คูปองของฉัน</h2>
   <p class="intro">คูปองส่วนลดที่บ้านจิ๋วแจ๋วมอบให้คุณ สามารถตรวจสอบสิทธิ์และวันหมดอายุได้ที่นี่ค่ะ</p>
-  <div id="couponList" class="coupon-list"><p class="shelf-empty">กำลังโหลดคูปอง...</p></div>
+  <h3 style="color:#995474;margin:18px 0 8px">🎁 คูปองแจกฟรีสำหรับสมาชิก</h3><p class="intro">เลือกเก็บคูปองที่ต้องการได้เลยค่ะ จำนวนมีจำกัดและให้สิทธิ์ตามลำดับการกดรับ</p><div id="freeCampaignList" class="coupon-list"><p class="shelf-empty">กำลังโหลดแคมเปญ...</p></div><h3 style="color:#995474;margin:24px 0 8px">🎟️ คูปองที่ฉันเก็บไว้</h3><div id="couponList" class="coupon-list"><p class="shelf-empty">กำลังโหลดคูปอง...</p></div>
  </section>
  <section class="panel" id="passwordPanel" hidden>
   <h2>เปลี่ยนรหัสผ่าน</h2>
@@ -142,6 +142,7 @@ h2{font-size:22px;margin-bottom:8px}
   await loadShelf();
   await loadFollowedAuthors();
   await loadCoupons();
+  await loadFreeCampaigns();
  }
  $('profileForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -171,6 +172,41 @@ h2{font-size:22px;margin-bottom:8px}
   if(error){$('passwordStatus').textContent='เปลี่ยนรหัสผ่านไม่สำเร็จ: '+error.message;return;}
   $('passwordForm').reset();$('passwordStatus').textContent='เปลี่ยนรหัสผ่านเรียบร้อยแล้วค่ะ';
  });
+
+
+ async function loadFreeCampaigns(){
+  const box=$('freeCampaignList');box.replaceChildren();
+  const {data,error}=await db.from('coupon_campaigns').select('id,campaign_name,description,discount_type,discount_value,min_order_amount,max_discount_amount,quantity_limit,claimed_count,starts_at,expires_at,is_active').eq('is_active',true).order('created_at',{ascending:false});
+  if(error){box.textContent='โหลดคูปองแจกฟรีไม่สำเร็จ กรุณาลองใหม่';console.error('โหลดแคมเปญคูปอง:',error);return;}
+  const now=Date.now();
+  const campaigns=(data||[]).filter(x=>(!x.expires_at||new Date(x.expires_at).getTime()>now));
+  if(!campaigns.length){const p=document.createElement('p');p.className='shelf-empty';p.textContent='ขณะนี้ยังไม่มีแคมเปญคูปองแจกฟรีค่ะ';box.append(p);return;}
+  const {data:claimed,error:claimedError}=await db.from('member_coupons').select('campaign_id').eq('user_id',member.id).not('campaign_id','is',null);
+  const claimedSet=new Set((claimed||[]).map(x=>x.campaign_id));
+  campaigns.forEach(row=>{
+   const card=document.createElement('article');card.className='coupon-card';
+   const h=document.createElement('h3');h.textContent=row.campaign_name;card.append(h);
+   const discount=document.createElement('p');discount.className='coupon-detail';discount.textContent='ส่วนลด '+(row.discount_type==='percent'?row.discount_value+'%':Number(row.discount_value).toLocaleString('th-TH')+' บาท')+' · ยอดซื้อขั้นต่ำ '+Number(row.min_order_amount||0).toLocaleString('th-TH')+' บาท'+(row.max_discount_amount?' · ลดสูงสุด '+Number(row.max_discount_amount).toLocaleString('th-TH')+' บาท':'');card.append(discount);
+   if(row.description){const desc=document.createElement('p');desc.className='coupon-detail';desc.textContent=row.description;card.append(desc);}
+   const remaining=Math.max(0,row.quantity_limit-row.claimed_count);
+   const count=document.createElement('p');count.className='coupon-detail';count.textContent='เหลือ '+remaining+' / '+row.quantity_limit+' ใบ'+(row.expires_at?' · ปิดรับ '+new Date(row.expires_at).toLocaleDateString('th-TH'):'');card.append(count);
+   const button=document.createElement('button');button.type='button';button.className='btn btn-primary';
+   if(claimedError){button.textContent='ตรวจสอบสิทธิ์ไม่สำเร็จ';button.disabled=true;}
+   else if(claimedSet.has(row.id)){button.textContent='เก็บคูปองแล้ว';button.disabled=true;}
+   else if(now<new Date(row.starts_at).getTime()){button.textContent='ยังไม่เปิดให้รับ';button.disabled=true;}
+   else if(remaining<=0){button.textContent='คูปองหมดแล้ว';button.disabled=true;}
+   else{button.textContent='เก็บคูปอง';button.addEventListener('click',async()=>{
+    button.disabled=true;button.textContent='กำลังรับคูปอง...';
+    const {data:result,error:claimError}=await db.rpc('claim_coupon_campaign',{p_campaign_id:row.id});
+    if(claimError){button.disabled=false;button.textContent='เก็บคูปอง';const msg=claimError.message||'ไม่สามารถรับคูปองได้';if(msg.includes('already')||msg.includes('รับคูปองแคมเปญนี้ไปแล้ว')){button.textContent='เก็บคูปองแล้ว';button.disabled=true;}else if(msg.includes('หมด')||msg.includes('quantity')){button.textContent='คูปองหมดแล้ว';button.disabled=true;}else{alert(msg);}return;}
+    const received=Array.isArray(result)?result[0]:result;
+    button.textContent='เก็บคูปองแล้ว';button.disabled=true;
+    const p=document.createElement('p');p.className='coupon-detail';p.textContent='รับคูปองสำเร็จ! รหัสของคุณ: '+(received?.coupon_code||'ตรวจสอบได้ในคูปองที่ฉันเก็บไว้');card.append(p);
+    await loadCoupons();await loadFreeCampaigns();
+   });}
+   card.append(button);box.append(card);
+  });
+ }
 
  async function loadCoupons(){
   const box=$('couponList');
