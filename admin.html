@@ -291,6 +291,15 @@ h1,h2{color:#995474}
   <input id="couponSource" type="text" maxlength="160" placeholder="เช่น กิจกรรมตอบคำถามเดือนธันวาคม">
   <div class="review-actions"><button type="button" id="issueCouponBtn">มอบคูปองให้สมาชิก</button><button type="button" class="btn-soft" id="resetCouponForm">ล้างแบบฟอร์ม</button></div>
  </div>
+<div class="review-card" style="margin-top:20px"><h3>🎁 สร้างแคมเปญคูปองแจกฟรี</h3><p class="review-meta">สมาชิกจะกดเก็บคูปองเองได้จนกว่าจะครบจำนวนที่กำหนด</p>
+<label for="campaignName">ชื่อแคมเปญ</label><input id="campaignName" maxlength="120" placeholder="เช่น แจกคูปองต้อนรับปีใหม่">
+<label for="campaignDescription">รายละเอียด / เงื่อนไข</label><textarea id="campaignDescription" rows="3" style="width:100%;padding:13px;border:1px solid #ead5df;border-radius:12px;margin:7px 0 15px;font:inherit" placeholder="เงื่อนไขการใช้คูปอง"></textarea>
+<div class="grid"><div><label for="campaignDiscountType">ประเภทส่วนลด</label><select id="campaignDiscountType"><option value="percent">เปอร์เซ็นต์ (%)</option><option value="fixed">จำนวนเงิน (บาท)</option></select></div><div><label for="campaignDiscountValue">มูลค่าส่วนลด</label><input id="campaignDiscountValue" type="number" min="0.01" step="0.01" placeholder="เช่น 10"></div></div>
+<div class="grid"><div><label for="campaignQuantity">จำนวนคูปองทั้งหมด (ใบ)</label><input id="campaignQuantity" type="number" min="1" step="1" value="20"></div><div><label for="campaignMinOrder">ยอดซื้อขั้นต่ำ (บาท)</label><input id="campaignMinOrder" type="number" min="0" step="0.01" value="0"></div></div>
+<label for="campaignMaxDiscount">ส่วนลดสูงสุด (บาท, ไม่บังคับ)</label><input id="campaignMaxDiscount" type="number" min="0.01" step="0.01" placeholder="ไม่จำกัด">
+<div class="grid"><div><label for="campaignStartsAt">เริ่มแจกวันที่</label><input id="campaignStartsAt" type="datetime-local"></div><div><label for="campaignExpiresAt">ปิดรับ / หมดอายุวันที่</label><input id="campaignExpiresAt" type="datetime-local"></div></div>
+<div class="review-actions"><button type="button" id="createCampaignBtn">สร้างแคมเปญแจกฟรี</button><button type="button" class="btn-soft" id="resetCampaignForm">ล้างแบบฟอร์ม</button></div></div>
+<h3 style="color:#995474;margin-top:25px">🎀 แคมเปญคูปองแจกฟรี</h3><div id="campaignList" class="submission-grid"><p class="review-meta">กำลังโหลด...</p></div><button type="button" id="refreshCampaignsBtn" class="btn-soft">รีเฟรชแคมเปญ</button>
  <h3 style="color:#995474;margin-top:25px">📋 คูปองที่มอบให้แล้ว</h3>
  <div id="adminCouponList" class="submission-grid"><p class="review-meta">กำลังโหลด...</p></div>
  <button type="button" id="refreshCouponsBtn" class="btn-soft">รีเฟรชรายการคูปอง</button>
@@ -648,6 +657,31 @@ $("refreshProductsBtn").addEventListener("click",loadProducts);
 
 
 
+function resetCampaignForm(){["campaignName","campaignDescription","campaignDiscountValue","campaignMaxDiscount","campaignStartsAt","campaignExpiresAt"].forEach(id=>$(id).value="");$("campaignDiscountType").value="percent";$("campaignQuantity").value="20";$("campaignMinOrder").value="0";}
+$("resetCampaignForm").addEventListener("click",resetCampaignForm);
+$("createCampaignBtn").addEventListener("click",async()=>{
+ const name=$("campaignName").value.trim(),type=$("campaignDiscountType").value,value=Number($("campaignDiscountValue").value),quantity=Number($("campaignQuantity").value),min=Number($("campaignMinOrder").value||0),maxRaw=$("campaignMaxDiscount").value,startsRaw=$("campaignStartsAt").value,expiresRaw=$("campaignExpiresAt").value;
+ if(!name){$("couponsNotice").textContent="กรุณากรอกชื่อแคมเปญค่ะ";return;}
+ if(!Number.isFinite(value)||value<=0||(type==="percent"&&value>100)){$("couponsNotice").textContent="กรุณากรอกมูลค่าส่วนลดให้ถูกต้อง";return;}
+ if(!Number.isInteger(quantity)||quantity<1){$("couponsNotice").textContent="จำนวนคูปองต้องเป็นจำนวนเต็มอย่างน้อย 1 ใบ";return;}
+ if(!Number.isFinite(min)||min<0){$("couponsNotice").textContent="ยอดซื้อขั้นต่ำต้องเป็น 0 หรือมากกว่าค่ะ";return;}
+ const starts=startsRaw?new Date(startsRaw).toISOString():new Date().toISOString(),expires=expiresRaw?new Date(expiresRaw).toISOString():null;
+ if(expires&&new Date(expires)<=new Date(starts)){$("couponsNotice").textContent="วันปิดรับต้องอยู่หลังวันเริ่มแจกค่ะ";return;}
+ const btn=$("createCampaignBtn");btn.disabled=true;$("couponsNotice").textContent="กำลังสร้างแคมเปญ...";
+ const payload={campaign_name:name,description:$("campaignDescription").value.trim()||null,discount_type:type,discount_value:value,min_order_amount:min,max_discount_amount:maxRaw?Number(maxRaw):null,quantity_limit:quantity,starts_at:starts,expires_at:expires,is_active:true};
+ const {error}=await db.from("coupon_campaigns").insert(payload);btn.disabled=false;
+ if(error){$("couponsNotice").textContent="สร้างแคมเปญไม่สำเร็จ: "+error.message;return;}
+ $("couponsNotice").textContent="สร้างแคมเปญแจกฟรีเรียบร้อยแล้วค่ะ";resetCampaignForm();await loadCouponCampaigns();
+});
+async function loadCouponCampaigns(){
+ const box=$("campaignList");box.innerHTML="<p class='review-meta'>กำลังโหลดแคมเปญ...</p>";
+ const {data,error}=await db.from("coupon_campaigns").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){box.textContent="โหลดแคมเปญไม่สำเร็จ: "+error.message;return;}box.replaceChildren();
+ if(!data?.length){box.textContent="ยังไม่มีแคมเปญแจกคูปองค่ะ";return;}
+ data.forEach(row=>{const card=document.createElement("article");card.className="review-card";const h=document.createElement("h3");h.textContent=row.campaign_name;const meta=document.createElement("p");meta.className="review-meta";meta.textContent="ส่วนลด "+(row.discount_type==="percent"?row.discount_value+"%":row.discount_value+" บาท")+" · รับแล้ว "+row.claimed_count+"/"+row.quantity_limit+" ใบ · "+(row.is_active?"เปิดแคมเปญ":"ปิดแคมเปญ")+(row.expires_at?" · ปิดรับ "+new Date(row.expires_at).toLocaleString("th-TH"):" · ไม่กำหนดวันปิดรับ");const progress=document.createElement("progress");progress.max=row.quantity_limit;progress.value=row.claimed_count;progress.style.cssText="width:100%;accent-color:#c15b8a";card.append(h,meta,progress);
+ if(row.is_active){const stop=document.createElement("button");stop.type="button";stop.className="btn-soft";stop.textContent="ปิดแคมเปญ";stop.addEventListener("click",async()=>{if(!confirm("ต้องการปิดแคมเปญ "+row.campaign_name+" ใช่หรือไม่?"))return;stop.disabled=true;const {error:updateError}=await db.from("coupon_campaigns").update({is_active:false}).eq("id",row.id);if(updateError){$("couponsNotice").textContent="ปิดแคมเปญไม่สำเร็จ: "+updateError.message;stop.disabled=false;return;}$("couponsNotice").textContent="ปิดแคมเปญแล้วค่ะ";await loadCouponCampaigns();});card.append(stop);}box.append(card);});
+}
+$("refreshCampaignsBtn").addEventListener("click",loadCouponCampaigns);
 let couponMembers=[];
 function makeCouponCode(){
  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -853,7 +887,7 @@ function showAdminPage(page){
  if(page==="stats")loadVisitStats();
  if(page==="payments")loadPaymentSettings();
  if(page==="products")loadProducts();
- if(page==="coupons"){loadCouponMembers();loadAdminCoupons();}
+ if(page==="coupons"){loadCouponMembers();loadAdminCoupons();loadCouponCampaigns();}
  if(page==="chat")loadThreads();
  if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="products"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
 }
