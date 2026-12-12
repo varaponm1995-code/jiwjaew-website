@@ -126,10 +126,13 @@ h2{font-size:22px;margin-bottom:8px}
   if(!member){window.location.replace('account.html?next=profile.html');return;}
   $('loadingPanel').hidden=true;
   $('profilePanel').hidden=false;$('libraryPanel').hidden=false;$('passwordPanel').hidden=false;$('logoutButton').hidden=false;
+  $('memberEmail').value=member.email||'';
   $('memberName').value=member.user_metadata?.full_name||'';
   $('memberPhone').value=member.user_metadata?.phone||'';
-  $('memberEmail').value=member.email||'';
-  $('welcomeText').textContent='ยินดีต้อนรับ '+(member.user_metadata?.full_name||member.email||'สมาชิกบ้านจิ๋วแจ๋ว');
+  const {data:profile,error:profileError}=await db.from('member_profiles').select('display_name,phone').eq('user_id',member.id).maybeSingle();
+  if(profileError){$('profileStatus').textContent='โหลดข้อมูลสมาชิกไม่สำเร็จ: '+profileError.message;}
+  else if(profile){$('memberName').value=profile.display_name||'';$('memberPhone').value=profile.phone||'';}
+  $('welcomeText').textContent='ยินดีต้อนรับ '+($('memberName').value||member.email||'สมาชิกบ้านจิ๋วแจ๋ว');
   await loadShelf();
   await loadFollowedAuthors();
  }
@@ -138,9 +141,11 @@ h2{font-size:22px;margin-bottom:8px}
   const name=$('memberName').value.trim(),phone=$('memberPhone').value.trim();
   if(!name){$('profileStatus').textContent='กรุณากรอกชื่อสมาชิก';return;}
   $('saveProfile').disabled=true;$('profileStatus').textContent='กำลังบันทึกข้อมูล...';
+  const {error:profileError}=await db.from('member_profiles').update({display_name:name,phone}).eq('user_id',member.id);
+  if(profileError){$('saveProfile').disabled=false;$('profileStatus').textContent='บันทึกข้อมูลสมาชิกไม่สำเร็จ: '+profileError.message;return;}
   const {data,error}=await db.auth.updateUser({data:{...member.user_metadata,full_name:name,phone}});
   $('saveProfile').disabled=false;
-  if(error){$('profileStatus').textContent='บันทึกไม่สำเร็จ: '+error.message;return;}
+  if(error){$('profileStatus').textContent='บันทึกข้อมูลสมาชิกแล้ว แต่ซิงก์ข้อมูลบัญชีไม่สำเร็จ: '+error.message;return;}
   member=data.user;$('welcomeText').textContent='ยินดีต้อนรับ '+name;
   $('profileStatus').textContent='บันทึกข้อมูลสมาชิกเรียบร้อยแล้วค่ะ';
  });
