@@ -50,8 +50,9 @@ h2{font-size:22px;margin-bottom:8px}
 .shelf-book img{width:42px;height:58px;object-fit:cover;border-radius:6px;background:#faeaf1}
 .shelf-book a{color:#995474;text-decoration:none;font-weight:700;font-size:12px;line-height:1.5}
 .shelf-empty,.shelf-error{font-size:12px;color:var(--muted);line-height:1.6}
+.coupon-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.coupon-card{border:1px dashed #d98bab;border-radius:18px;background:#fff8fb;padding:18px}.coupon-card h3{font-size:17px;margin:0 0 8px}.coupon-code{display:inline-block;padding:6px 12px;border-radius:10px;background:#fbe7f0;color:#a13f6b;font-weight:800;letter-spacing:1px}.coupon-detail{font-size:13px;color:#765d68;line-height:1.8;margin:10px 0}.coupon-status{display:inline-block;padding:4px 10px;border-radius:20px;background:#eaf7ed;color:#39734a;font-size:11px}.coupon-status.used,.coupon-status.expired,.coupon-status.cancelled{background:#f1edf0;color:#887984}
 [hidden]{display:none!important}
-@media(max-width:650px){body{background-attachment:scroll}.header-top{padding:10px 4vw}.bottom-nav{gap:14px}.page{margin-top:18px}.panel{padding:21px 16px}.grid,.shelf-grid{grid-template-columns:1fr}.profile-head{align-items:flex-start}}
+@media(max-width:650px){body{background-attachment:scroll}.header-top{padding:10px 4vw}.bottom-nav{gap:14px}.page{margin-top:18px}.panel{padding:21px 16px}.grid,.shelf-grid,.coupon-list{grid-template-columns:1fr}.profile-head{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -92,6 +93,11 @@ h2{font-size:22px;margin-bottom:8px}
    <article class="shelf-card"><div class="symbol">✍️</div><strong>นักเขียนที่ติดตาม</strong><p>รายชื่อนักเขียนที่คุณชื่นชอบ</p><div id="followedAuthorsList" class="shelf-items"><span class="coming">กำลังโหลด...</span></div></article>
   </div>
  </section>
+ <section class="panel" id="couponPanel" hidden>
+  <h2>🎟️ คูปองของฉัน</h2>
+  <p class="intro">คูปองส่วนลดที่บ้านจิ๋วแจ๋วมอบให้คุณ สามารถตรวจสอบสิทธิ์และวันหมดอายุได้ที่นี่ค่ะ</p>
+  <div id="couponList" class="coupon-list"><p class="shelf-empty">กำลังโหลดคูปอง...</p></div>
+ </section>
  <section class="panel" id="passwordPanel" hidden>
   <h2>เปลี่ยนรหัสผ่าน</h2>
   <p class="intro">เพื่อความปลอดภัย กรุณายืนยันรหัสผ่านเดิมก่อนตั้งรหัสผ่านใหม่ค่ะ</p>
@@ -125,7 +131,7 @@ h2{font-size:22px;margin-bottom:8px}
   member=data.session?.user;
   if(!member){window.location.replace('account.html?next=profile.html');return;}
   $('loadingPanel').hidden=true;
-  $('profilePanel').hidden=false;$('libraryPanel').hidden=false;$('passwordPanel').hidden=false;$('logoutButton').hidden=false;
+  $('profilePanel').hidden=false;$('libraryPanel').hidden=false;$('couponPanel').hidden=false;$('passwordPanel').hidden=false;$('logoutButton').hidden=false;
   $('memberEmail').value=member.email||'';
   $('memberName').value=member.user_metadata?.full_name||'';
   $('memberPhone').value=member.user_metadata?.phone||'';
@@ -135,6 +141,7 @@ h2{font-size:22px;margin-bottom:8px}
   $('welcomeText').textContent='ยินดีต้อนรับ '+($('memberName').value||member.email||'สมาชิกบ้านจิ๋วแจ๋ว');
   await loadShelf();
   await loadFollowedAuthors();
+  await loadCoupons();
  }
  $('profileForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -164,6 +171,38 @@ h2{font-size:22px;margin-bottom:8px}
   if(error){$('passwordStatus').textContent='เปลี่ยนรหัสผ่านไม่สำเร็จ: '+error.message;return;}
   $('passwordForm').reset();$('passwordStatus').textContent='เปลี่ยนรหัสผ่านเรียบร้อยแล้วค่ะ';
  });
+
+ async function loadCoupons(){
+  const box=$('couponList');
+  const {data,error}=await db.from('member_coupons')
+   .select('coupon_code,coupon_name,description,discount_type,discount_value,min_order_amount,max_discount_amount,starts_at,expires_at,status,source_activity')
+   .eq('user_id',member.id)
+   .order('created_at',{ascending:false});
+  if(error){box.textContent='โหลดคูปองไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ';console.error('โหลดคูปองสมาชิก:',error);return;}
+  box.replaceChildren();
+  if(!data?.length){const p=document.createElement('p');p.className='shelf-empty';p.textContent='ตอนนี้คุณยังไม่มีคูปองค่ะ เมื่อได้รับคูปองจากกิจกรรมหรือผู้ดูแลระบบ คูปองจะแสดงที่นี่';box.appendChild(p);return;}
+  const now=Date.now();
+  data.forEach(coupon=>{
+   const card=document.createElement('article');card.className='coupon-card';
+   const title=document.createElement('h3');title.textContent=coupon.coupon_name||'คูปองส่วนลด';card.appendChild(title);
+   const code=document.createElement('div');code.className='coupon-code';code.textContent=coupon.coupon_code;card.appendChild(code);
+   const detail=document.createElement('p');detail.className='coupon-detail';
+   const discount=coupon.discount_type==='percent'?('ส่วนลด '+Number(coupon.discount_value)+'%'):('ส่วนลด '+Number(coupon.discount_value).toLocaleString('th-TH')+' บาท');
+   const lines=[discount,'ยอดซื้อขั้นต่ำ '+Number(coupon.min_order_amount||0).toLocaleString('th-TH')+' บาท'];
+   if(coupon.max_discount_amount)lines.push('ส่วนลดสูงสุด '+Number(coupon.max_discount_amount).toLocaleString('th-TH')+' บาท');
+   if(coupon.description)lines.push(coupon.description);
+   if(coupon.source_activity)lines.push('ที่มา: '+coupon.source_activity);
+   if(coupon.expires_at)lines.push('หมดอายุ: '+new Date(coupon.expires_at).toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'}));
+   detail.textContent=lines.join(' · ');card.appendChild(detail);
+   const status=document.createElement('span');status.className='coupon-status';
+   let statusText=coupon.status==='active'?'ใช้ได้':coupon.status==='used'?'ใช้แล้ว':coupon.status==='cancelled'?'ยกเลิก':'หมดอายุ';
+   if(coupon.status==='active'&&coupon.starts_at&&new Date(coupon.starts_at).getTime()>now)statusText='ยังไม่ถึงวันเริ่มใช้';
+   else if(coupon.status==='active'&&coupon.expires_at&&new Date(coupon.expires_at).getTime()<=now)statusText='หมดอายุ';
+   status.textContent=statusText;
+   if(statusText!=='ใช้ได้')status.classList.add(coupon.status==='used'?'used':coupon.status==='cancelled'?'cancelled':'expired');
+   card.appendChild(status);box.appendChild(card);
+  });
+ }
  async function loadShelf(){
   const savedBox=$('savedShelfList'),favoriteBox=$('favoriteShelfList');
   const {data,error}=await db.from('member_novel_shelf')
