@@ -22,6 +22,7 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .auth-box{max-width:600px;margin:42px auto;text-align:center}.auth-box h1{color:#995474;margin:0 0 8px}.auth-box p{color:var(--muted);font-size:13px;line-height:1.8}
 .auth-box .field{text-align:left}.status{font-size:13px;color:#a34e76;margin-top:15px;line-height:1.7;overflow-wrap:anywhere}
+.member-profile{margin:22px 0;padding:20px;background:#fff6fa;border:1px solid #f0d8e2;border-radius:20px;text-align:left}.member-profile h2{margin:0 0 14px;color:#995474;font-size:19px}.profile-row{padding:10px 0;border-bottom:1px solid #f1e2e9}.profile-row:last-child{border-bottom:0}.profile-label{display:block;color:#927d89;font-size:12px;margin-bottom:4px}.profile-value{color:#684052;font-weight:700;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 @media(max-width:650px){.form-shell{padding:22px 16px;border-radius:22px}.page{margin-top:18px}body{background-attachment:scroll}.header-top{padding:10px 4vw}.site-search{display:none}}
 </style></head><body><header class="site-header">
@@ -74,6 +75,11 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}
 <section class="form-shell auth-box" id="signedInPanel" hidden>
  <h1>ยินดีต้อนรับค่ะ</h1>
  <p id="signedInEmail"></p>
+ <div class="member-profile" aria-live="polite">
+  <h2>ข้อมูลสมาชิกของฉัน</h2>
+  <div class="profile-row"><span class="profile-label">ชื่อที่ใช้แสดง</span><span class="profile-value" id="memberDisplayName">กำลังโหลด...</span></div>
+  <div class="profile-row"><span class="profile-label">เบอร์โทรศัพท์</span><span class="profile-value" id="memberPhone">กำลังโหลด...</span></div>
+ </div>
  <a class="btn btn-submit" href="novel-submit.html" style="display:block;text-decoration:none">ไปหน้าส่งผลงาน</a>
  <button class="btn btn-draft" id="signOutButton" type="button" style="width:100%;margin-top:12px">ออกจากระบบ</button>
  <p id="signedInStatus" class="status" role="status"></p>
@@ -115,7 +121,15 @@ $('signupForm').addEventListener('submit',async e=>{
  }catch(err){status.textContent='สมัครบัญชีไม่สำเร็จ: '+(err.message||'กรุณาลองใหม่');}
  finally{button.disabled=false;}
 });
-function showSignedIn(user){if(nextPage){window.location.replace(nextPage);return;}authPanel.hidden=true;signedInPanel.hidden=false;$('signedInEmail').textContent='เข้าสู่ระบบด้วย '+(user.email||'บัญชีของคุณ');}
+async function showSignedIn(user){if(nextPage){window.location.replace(nextPage);return;}authPanel.hidden=true;signedInPanel.hidden=false;$('signedInEmail').textContent='เข้าสู่ระบบด้วย '+(user.email||'บัญชีของคุณ');await loadMemberProfile(user);}
+async function loadMemberProfile(user){
+ const nameEl=$('memberDisplayName'),phoneEl=$('memberPhone');
+ nameEl.textContent=user.user_metadata?.full_name||'ยังไม่ได้ระบุ';
+ phoneEl.textContent=user.user_metadata?.phone||'ยังไม่ได้ระบุ';
+ const {data,error}=await db.from('member_profiles').select('display_name, phone').eq('user_id',user.id).maybeSingle();
+ if(error){$('signedInStatus').textContent='ไม่สามารถโหลดข้อมูลสมาชิกได้: '+error.message;return;}
+ if(data){nameEl.textContent=data.display_name||'ยังไม่ได้ระบุ';phoneEl.textContent=data.phone||'ยังไม่ได้ระบุ';}
+}
 $('signOutButton').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(error){$('signedInStatus').textContent='ออกจากระบบไม่สำเร็จ: '+error.message;return;}signedInPanel.hidden=true;authPanel.hidden=false;$('loginForm').reset();$('signupForm').reset();});
 (async()=>{const {data,error}=await db.auth.getSession();if(error){status.textContent='ตรวจสอบสถานะบัญชีไม่สำเร็จ';return;}if(data.session?.user)showSignedIn(data.session.user);})();
 })();
