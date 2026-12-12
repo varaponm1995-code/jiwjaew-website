@@ -96,8 +96,24 @@
     .shop-empty h2 {
       color: #995474;
     }
+    .shop-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+    .shop-product-card{background:#fff;border:1px solid #f0dce6;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(107,66,83,.07)}
+    .shop-gallery{position:relative;background:#fff8fb;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .shop-gallery img{width:100%;height:100%;object-fit:contain}
+    .shop-gallery-empty{font-size:56px;color:#c98aa7}
+    .shop-gallery-btn{position:absolute;top:50%;transform:translateY(-50%);border:0;border-radius:50%;width:36px;height:36px;background:rgba(255,255,255,.92);color:#995474;font-size:22px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+    .shop-gallery-btn.prev{left:10px}.shop-gallery-btn.next{right:10px}
+    .shop-gallery-count{position:absolute;bottom:10px;right:12px;background:rgba(90,55,73,.72);color:#fff;border-radius:20px;padding:4px 10px;font-size:12px}
+    .shop-product-info{padding:17px}
+    .shop-product-info h3{color:#995474;font-size:19px;margin:0 0 7px}
+    .shop-product-type{display:inline-block;background:#fff0f6;color:#a85e80;border-radius:20px;padding:4px 10px;font-size:12px;margin-bottom:9px}
+    .shop-product-description{color:#82747c;font-size:14px;line-height:1.7;white-space:pre-line}
+    .shop-product-price{color:#b45f83;font-size:20px;font-weight:700;margin:12px 0 0}
+    .shop-product-stock{font-size:13px;color:#82747c;margin-top:5px}
+    .shop-empty-error{color:#a34f70}
     @media(max-width:650px) {
       .shop-page { padding: 32px 16px 55px; }
+      .shop-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
       .shop-welcome { padding: 24px; }
       .shop-categories { grid-template-columns: repeat(2,minmax(0,1fr)); }
     }
@@ -182,13 +198,12 @@
 
   <h2 class="shop-heading">💗 สินค้าทั้งหมด</h2>
 
-  <section class="shop-empty">
-    <div class="icon">🛍️</div>
-    <h2>กำลังเตรียมสินค้าเข้าร้าน</h2>
-    <p>
-      เร็ว ๆ นี้ พบกับหนังสือและสินค้าอีกมากมาย
-      ที่จะนำมาให้เลือกชมในตลาดนัดบ้านจิ๋วแจ๋วค่ะ
-    </p>
+  <section id="shopProducts" class="shop-products" aria-live="polite">
+    <div class="shop-empty">
+      <div class="icon">🛍️</div>
+      <h2>กำลังโหลดสินค้า</h2>
+      <p>กำลังรวบรวมสินค้าจากบ้านจิ๋วแจ๋วค่ะ</p>
+    </div>
   </section>
 </main>
 
