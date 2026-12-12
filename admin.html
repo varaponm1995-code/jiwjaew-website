@@ -516,10 +516,14 @@ async function uploadStoreFile(bucket,file,prefix){
  return path;
 }
 async function loadProducts(){
- $("productList").textContent="กำลังโหลดสินค้า...";
- const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
- if(error){$("productList").textContent="โหลดสินค้าไม่สำเร็จ: "+error.message;return;}
- $("productList").replaceChildren();
+ const list=$("productList");
+ list.textContent="กำลังโหลดสินค้า...";
+ try{
+  const request=db.from("products").select("*").order("created_at",{ascending:false});
+  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("ใช้เวลาเกิน 15 วินาที ฐานข้อมูลยังไม่ตอบกลับ กรุณากดรีเฟรชรายการสินค้าอีกครั้ง")),15000));
+  const {data,error}=await Promise.race([request,timeout]);
+  if(error)throw error;
+  list.replaceChildren();
  if(!data||!data.length){const p=document.createElement("p");p.className="review-meta";p.textContent="ยังไม่มีสินค้าในร้านค่ะ";$("productList").append(p);return;}
  data.forEach(product=>{
   const card=document.createElement("article");card.className="product-admin-card";
@@ -537,8 +541,12 @@ async function loadProducts(){
   const edit=document.createElement("button");edit.type="button";edit.textContent="แก้ไข";edit.addEventListener("click",()=>editProduct(product));
   const toggle=document.createElement("button");toggle.type="button";toggle.className="btn-soft";toggle.textContent=product.is_active?"ปิดขาย":"เปิดขาย";toggle.addEventListener("click",()=>toggleProduct(product));
   const del=document.createElement("button");del.type="button";del.className="btn-soft";del.textContent="ลบ";del.addEventListener("click",()=>deleteProduct(product));
-  actions.append(edit,toggle,del);info.append(actions);card.append(info);$("productList").append(card);
+  actions.append(edit,toggle,del);info.append(actions);card.append(info);list.append(card);
  });
+ }catch(err){
+  console.error("Load products failed:",err);
+  list.textContent="โหลดสินค้าไม่สำเร็จ: "+(err.message||"เกิดข้อผิดพลาด")+" หากยังพบปัญหา โปรดแจ้งข้อความนี้ให้ผู้ดูแลระบบค่ะ";
+ }
 }
 function editProduct(p){
  $("productId").value=p.id;$("productFormTitle").textContent="✏️ แก้ไขสินค้า";
