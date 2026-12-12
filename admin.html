@@ -456,6 +456,7 @@ $("reloadPaymentBtn").addEventListener("click",loadPaymentSettings);
 
 let currentProductImageUrl="";
 let currentProductImageUrls=[];
+let newProductImageFiles=[];
 let currentDigitalFilePath="";
 function setProductTypeFields(){
  const digital=$("productType").value==="digital";
@@ -468,25 +469,44 @@ function resetProductForm(){
  $("productType").value="physical";$("productName").value="";$("productCategory").value="";
  $("productDescription").value="";$("productPrice").value="";$("productStock").value="0";
  $("productShippingNote").value="";$("productDigitalFile").value="";$("productImages").value="";
- $("productActive").checked=true;currentProductImageUrl="";currentProductImageUrls=[];currentDigitalFilePath="";
+ $("productActive").checked=true;currentProductImageUrl="";currentProductImageUrls=[];newProductImageFiles=[];currentDigitalFilePath="";
  $("digitalFileStatus").textContent="ไฟล์จะถูกเก็บเป็นส่วนตัว ลูกค้าทั่วไปไม่สามารถเปิดได้";
  $("productImagePreview").replaceChildren();setProductTypeFields();
 }
 $("resetProductBtn").addEventListener("click",resetProductForm);
+function renderProductImagePreviews(){
+ const box=$("productImagePreview");box.replaceChildren();
+ const items=[
+  ...currentProductImageUrls.map((url,index)=>({kind:"saved",value:url,index})),
+  ...newProductImageFiles.map((file,index)=>({kind:"new",value:file,index}))
+ ];
+ items.forEach((item,position)=>{
+  const wrap=document.createElement("div");wrap.style.display="inline-flex";wrap.style.position="relative";wrap.style.flexDirection="column";wrap.style.gap="4px";wrap.style.margin="5px";
+  const img=document.createElement("img");img.src=item.kind==="saved"?item.value:URL.createObjectURL(item.value);img.alt="รูปสินค้า "+(position+1);img.className="product-admin-image";
+  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="ลบรูปนี้";remove.setAttribute("aria-label","ลบรูปที่ "+(position+1));
+  remove.style.cssText="position:absolute;top:-8px;right:-8px;width:28px;height:28px;min-width:28px;padding:0;border:2px solid white;border-radius:50%;background:#d96f9b;color:white;font-size:21px;line-height:22px;box-shadow:0 1px 5px #999;cursor:pointer";
+  remove.addEventListener("click",()=>{
+   if(item.kind==="saved")currentProductImageUrls.splice(item.index,1);
+   else newProductImageFiles.splice(item.index,1);
+   currentProductImageUrl=currentProductImageUrls[0]||"";
+   renderProductImagePreviews();
+   $("productsNotice").textContent="ลบรูปออกจากรายการแล้ว อย่าลืมบันทึกสินค้าค่ะ";
+  });
+  const label=document.createElement("small");label.textContent=position===0?"รูปหลัก":"รูปที่ "+(position+1);
+  wrap.append(img,remove,label);box.append(wrap);
+ });
+}
 $("productImages").addEventListener("change",()=>{
- const files=Array.from($("productImages").files||[]);
- if(files.length>10){$("productsNotice").textContent="เลือกภาพได้สูงสุด 10 รูปต่อสินค้าค่ะ";$("productImages").value="";return;}
- if(files.some(file=>!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>5*1024*1024)){
+ const chosen=Array.from($("productImages").files||[]);
+ if(currentProductImageUrls.length+newProductImageFiles.length+chosen.length>10){
+  $("productsNotice").textContent="สินค้าแต่ละรายการมีรูปได้สูงสุด 10 รูปค่ะ";$("productImages").value="";return;
+ }
+ if(chosen.some(file=>!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>5*1024*1024)){
   $("productsNotice").textContent="รูปทุกภาพต้องเป็น PNG, JPG หรือ WEBP และไม่เกิน 5 MB";$("productImages").value="";return;
  }
- const box=$("productImagePreview");box.replaceChildren();
- files.forEach((file,index)=>{
-  const wrap=document.createElement("div");wrap.style.display="inline-flex";wrap.style.flexDirection="column";wrap.style.gap="4px";wrap.style.margin="5px";
-  const img=document.createElement("img");img.src=URL.createObjectURL(file);img.alt="ตัวอย่างรูปสินค้า "+(index+1);img.className="product-admin-image";
-  const label=document.createElement("small");label.textContent=index===0?"รูปหลัก":"รูปที่ "+(index+1);
-  wrap.append(img,label);box.append(wrap);
- });
- $("productsNotice").textContent="เลือกภาพแล้ว "+files.length+" รูป อย่าลืมกดบันทึกสินค้าค่ะ";
+ newProductImageFiles.push(...chosen);$("productImages").value="";
+ renderProductImagePreviews();
+ $("productsNotice").textContent="มีรูปสินค้า "+(currentProductImageUrls.length+newProductImageFiles.length)+" รูป สามารถกด × เพื่อลบรูปที่ไม่ต้องการได้ค่ะ";
 });
 async function uploadStoreFile(bucket,file,prefix){
  const ext=(file.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -531,9 +551,7 @@ function editProduct(p){
  $("productImages").value="";$("productDigitalFile").value="";
  $("digitalFileStatus").textContent=currentDigitalFilePath?"มีไฟล์เดิมจัดเก็บไว้แล้ว หากต้องการเปลี่ยนให้เลือกไฟล์ใหม่":"ยังไม่มีไฟล์ดิจิทัล";
  $("productImagePreview").replaceChildren();
- currentProductImageUrls.forEach((url,index)=>{const wrap=document.createElement("div");wrap.style.display="inline-flex";wrap.style.flexDirection="column";wrap.style.gap="4px";wrap.style.margin="5px";
-  const img=document.createElement("img");img.src=url;img.alt="รูปสินค้าปัจจุบัน "+(index+1);img.className="product-admin-image";
-  const label=document.createElement("small");label.textContent=index===0?"รูปหลัก":"รูปที่ "+(index+1);wrap.append(img,label);$("productImagePreview").append(wrap);});
+ newProductImageFiles=[];renderProductImagePreviews();
  setProductTypeFields();$("productsNotice").textContent="กำลังแก้ไข: "+p.name;
  $("productsSection").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -543,19 +561,17 @@ $("saveProductBtn").addEventListener("click",async()=>{
  if(!name){$("productsNotice").textContent="กรุณากรอกชื่อสินค้าค่ะ";$("productName").focus();return;}
  if($("productPrice").value===""||!Number.isFinite(price)||price<0){$("productsNotice").textContent="กรุณากรอกราคาที่ถูกต้องค่ะ";$("productPrice").focus();return;}
  if(type==="physical"&&(!Number.isInteger(stock)||stock<0)){$("productsNotice").textContent="กรุณากรอกจำนวนคงเหลือเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไปค่ะ";return;}
- const imageFiles=Array.from($("productImages").files||[]),digitalFile=$("productDigitalFile").files[0];
- if(imageFiles.length>10){$("productsNotice").textContent="เลือกภาพได้สูงสุด 10 รูปต่อสินค้าค่ะ";return;}
+ const imageFiles=[...newProductImageFiles],digitalFile=$("productDigitalFile").files[0];
+ if(currentProductImageUrls.length+imageFiles.length>10){$("productsNotice").textContent="สินค้าแต่ละรายการมีรูปได้สูงสุด 10 รูปค่ะ";return;}
  if(imageFiles.some(file=>!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>5*1024*1024)){$("productsNotice").textContent="รูปทุกภาพต้องเป็น PNG, JPG หรือ WEBP ไม่เกิน 5 MB";return;}
  if(digitalFile){const ext=digitalFile.name.split(".").pop().toLowerCase();if(!["pdf","epub"].includes(ext)||digitalFile.size>50*1024*1024){$("productsNotice").textContent="ไฟล์ดิจิทัลต้องเป็น PDF หรือ EPUB ไม่เกิน 50 MB";return;}}
  if(type==="digital"&&!currentDigitalFilePath&&!digitalFile){$("productsNotice").textContent="กรุณาเลือกไฟล์ PDF หรือ EPUB สำหรับสินค้าดิจิทัลค่ะ";return;}
  btn.disabled=true;$("productsNotice").textContent="กำลังบันทึกสินค้า...";
  try{
   if(imageFiles.length){
-  const uploadedUrls=[];
-  for(const file of imageFiles){const path=await uploadStoreFile("product-images",file,"product");uploadedUrls.push(db.storage.from("product-images").getPublicUrl(path).data.publicUrl);}
-  currentProductImageUrls=uploadedUrls;
-  currentProductImageUrl=uploadedUrls[0]||"";
+  for(const file of imageFiles){const path=await uploadStoreFile("product-images",file,"product");currentProductImageUrls.push(db.storage.from("product-images").getPublicUrl(path).data.publicUrl);}
  }
+ currentProductImageUrl=currentProductImageUrls[0]||"";
   if(digitalFile)currentDigitalFilePath=await uploadStoreFile("digital-products",digitalFile,"digital");
   const payload={
    name,description:$("productDescription").value.trim()||null,price,
