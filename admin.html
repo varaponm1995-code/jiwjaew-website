@@ -86,6 +86,10 @@ h1,h2{color:#995474}
 .stat-card span{font-size:14px;color:#815b70}.stat-card strong{font-size:30px;line-height:1.1;color:#b34f7d}.stat-card small{color:#a18794}
 @media(max-width:850px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.dashboard-stats{grid-template-columns:1fr}}
+.product-admin-image{width:110px;height:125px;object-fit:contain;background:#fff;border:1px solid #ead5df;border-radius:12px;padding:5px}
+.product-admin-card{display:flex;gap:14px;align-items:flex-start;background:#fffafd;border:1px solid #f0dce6;border-radius:16px;padding:14px;margin:10px 0}
+.product-admin-info{flex:1;min-width:0}.product-admin-info h4{margin:0 0 7px;color:#995474}
+.product-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.product-admin-actions button{padding:8px 14px}
 .payment-preview-image{max-width:240px;max-height:280px;object-fit:contain;border:1px solid #ead5df;border-radius:14px;background:#fff;padding:8px}
 .tabs{display:none}
 @media(max-width:850px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{position:static;max-height:none}.nav-groups-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nav-group{margin:0}.admin-nav{font-size:13px;padding:9px}.top{align-items:flex-start}}
@@ -210,6 +214,51 @@ h1,h2{color:#995474}
  <button type="button" class="btn-soft" id="reloadPaymentBtn">โหลดข้อมูลอีกครั้ง</button>
 </div>
 </section>
+<section id="productsSection" class="card" style="display:none">
+ <h2>🛍️ จัดการสินค้า</h2>
+ <p>เพิ่มและจัดการสินค้าจัดส่งจริงและสินค้าดิจิทัล</p>
+ <p id="productsNotice" class="review-meta" role="status">พร้อมจัดการสินค้า</p>
+ <div class="review-card">
+  <h3 id="productFormTitle">➕ เพิ่มสินค้าใหม่</h3>
+  <input id="productId" type="hidden">
+  <label for="productType">ประเภทสินค้า</label>
+  <select id="productType">
+   <option value="physical">📦 สินค้าจัดส่งจริง</option>
+   <option value="digital">📖 สินค้าดิจิทัล / อีบุ๊ก</option>
+  </select>
+  <label for="productName">ชื่อสินค้า</label>
+  <input id="productName" type="text" maxlength="180" placeholder="กรอกชื่อสินค้า">
+  <label for="productCategory">หมวดหมู่</label>
+  <input id="productCategory" type="text" maxlength="100" placeholder="เช่น หนังสือและนิยาย, ของที่ระลึก">
+  <label for="productDescription">รายละเอียดสินค้า</label>
+  <textarea id="productDescription" rows="4" style="width:100%;padding:13px;border:1px solid #ead5df;border-radius:12px;margin:7px 0 15px;font:inherit" placeholder="รายละเอียดสินค้า"></textarea>
+  <label for="productPrice">ราคา (บาท)</label>
+  <input id="productPrice" type="number" min="0" step="0.01" placeholder="0.00">
+  <div id="physicalProductFields">
+   <label for="productStock">จำนวนคงเหลือ</label>
+   <input id="productStock" type="number" min="0" step="1" value="0">
+   <label for="productShippingNote">หมายเหตุการจัดส่ง</label>
+   <input id="productShippingNote" type="text" maxlength="500" placeholder="เช่น จัดส่งภายใน 3-5 วันทำการ">
+  </div>
+  <div id="digitalProductFields" style="display:none">
+   <label for="productDigitalFile">ไฟล์สินค้า (PDF หรือ EPUB ไม่เกิน 50 MB)</label>
+   <input id="productDigitalFile" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip">
+   <p id="digitalFileStatus" class="review-meta">ไฟล์จะถูกเก็บเป็นส่วนตัว ลูกค้าทั่วไปไม่สามารถเปิดได้</p>
+  </div>
+  <label for="productImage">รูปภาพสินค้า (PNG, JPG, WEBP ไม่เกิน 5 MB)</label>
+  <input id="productImage" type="file" accept="image/png,image/jpeg,image/webp">
+  <div id="productImagePreview" class="review-images"></div>
+  <label style="display:flex;align-items:center;gap:10px"><input id="productActive" type="checkbox" checked style="width:auto;margin:0"> เปิดขายสินค้านี้</label>
+  <div class="review-actions">
+   <button type="button" id="saveProductBtn">บันทึกสินค้า</button>
+   <button type="button" class="btn-soft" id="resetProductBtn">ล้างแบบฟอร์ม</button>
+  </div>
+ </div>
+ <h3 style="color:#995474;margin-top:25px">📦 รายการสินค้า</h3>
+ <div id="productList" class="submission-grid"><p class="review-meta">กำลังโหลดสินค้า...</p></div>
+ <button type="button" id="refreshProductsBtn" class="btn-soft">รีเฟรชรายการสินค้า</button>
+</section>
+
 <div class="tabs">
  <button type="button" id="showChatTab" class="active">💬 จัดการแชต</button>
  <button type="button" id="showSubmissionTab">📚 นิยายที่ส่งเข้ามา</button>
@@ -404,6 +453,120 @@ $("savePaymentBtn").addEventListener("click",async()=>{
 });
 $("reloadPaymentBtn").addEventListener("click",loadPaymentSettings);
 
+let currentProductImageUrl="";
+let currentDigitalFilePath="";
+function setProductTypeFields(){
+ const digital=$("productType").value==="digital";
+ $("physicalProductFields").style.display=digital?"none":"block";
+ $("digitalProductFields").style.display=digital?"block":"none";
+}
+$("productType").addEventListener("change",setProductTypeFields);
+function resetProductForm(){
+ $("productId").value="";$("productFormTitle").textContent="➕ เพิ่มสินค้าใหม่";
+ $("productType").value="physical";$("productName").value="";$("productCategory").value="";
+ $("productDescription").value="";$("productPrice").value="";$("productStock").value="0";
+ $("productShippingNote").value="";$("productDigitalFile").value="";$("productImage").value="";
+ $("productActive").checked=true;currentProductImageUrl="";currentDigitalFilePath="";
+ $("digitalFileStatus").textContent="ไฟล์จะถูกเก็บเป็นส่วนตัว ลูกค้าทั่วไปไม่สามารถเปิดได้";
+ $("productImagePreview").replaceChildren();setProductTypeFields();
+}
+$("resetProductBtn").addEventListener("click",resetProductForm);
+$("productImage").addEventListener("change",()=>{
+ const file=$("productImage").files[0];if(!file)return;
+ if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>5*1024*1024){
+  $("productsNotice").textContent="กรุณาเลือกรูป PNG, JPG หรือ WEBP ไม่เกิน 5 MB";$("productImage").value="";return;
+ }
+ const img=document.createElement("img");img.src=URL.createObjectURL(file);img.alt="ตัวอย่างรูปสินค้า";img.className="product-admin-image";
+ $("productImagePreview").replaceChildren(img);
+});
+async function uploadStoreFile(bucket,file,prefix){
+ const ext=(file.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const path=prefix+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+ const {error}=await db.storage.from(bucket).upload(path,file,{contentType:file.type||undefined,upsert:false});
+ if(error)throw error;
+ return path;
+}
+async function loadProducts(){
+ $("productList").textContent="กำลังโหลดสินค้า...";
+ const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+ if(error){$("productList").textContent="โหลดสินค้าไม่สำเร็จ: "+error.message;return;}
+ $("productList").replaceChildren();
+ if(!data||!data.length){const p=document.createElement("p");p.className="review-meta";p.textContent="ยังไม่มีสินค้าในร้านค่ะ";$("productList").append(p);return;}
+ data.forEach(product=>{
+  const card=document.createElement("article");card.className="product-admin-card";
+  if(product.image_url){const img=document.createElement("img");img.src=product.image_url;img.alt=product.name;img.className="product-admin-image";card.append(img);}
+  const info=document.createElement("div");info.className="product-admin-info";
+  const h=document.createElement("h4");h.textContent=product.name;info.append(h);
+  const meta=document.createElement("p");meta.className="review-meta";
+  meta.textContent=(product.product_type==="digital"?"📖 สินค้าดิจิทัล":"📦 สินค้าจัดส่งจริง")+" · "+(product.category||"ไม่ระบุหมวดหมู่")+" · "+Number(product.price||0).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2})+" บาท";
+  info.append(meta);
+  const status=document.createElement("p");status.className="review-meta";
+  status.textContent=(product.product_type==="digital"?(product.digital_file_path?"มีไฟล์ดิจิทัลแล้ว":"ยังไม่มีไฟล์ดิจิทัล"):"คงเหลือ "+(product.stock??0)+" ชิ้น")+" · "+(product.is_active?"เปิดขาย":"ปิดขาย");info.append(status);
+  const actions=document.createElement("div");actions.className="product-admin-actions";
+  const edit=document.createElement("button");edit.type="button";edit.textContent="แก้ไข";edit.addEventListener("click",()=>editProduct(product));
+  const toggle=document.createElement("button");toggle.type="button";toggle.className="btn-soft";toggle.textContent=product.is_active?"ปิดขาย":"เปิดขาย";toggle.addEventListener("click",()=>toggleProduct(product));
+  const del=document.createElement("button");del.type="button";del.className="btn-soft";del.textContent="ลบ";del.addEventListener("click",()=>deleteProduct(product));
+  actions.append(edit,toggle,del);info.append(actions);card.append(info);$("productList").append(card);
+ });
+}
+function editProduct(p){
+ $("productId").value=p.id;$("productFormTitle").textContent="✏️ แก้ไขสินค้า";
+ $("productType").value=p.product_type||"physical";$("productName").value=p.name||"";
+ $("productCategory").value=p.category||"";$("productDescription").value=p.description||"";
+ $("productPrice").value=p.price??0;$("productStock").value=p.stock??0;
+ $("productShippingNote").value=p.shipping_note||"";$("productActive").checked=!!p.is_active;
+ currentProductImageUrl=p.image_url||"";currentDigitalFilePath=p.digital_file_path||"";
+ $("productImage").value="";$("productDigitalFile").value="";
+ $("digitalFileStatus").textContent=currentDigitalFilePath?"มีไฟล์เดิมจัดเก็บไว้แล้ว หากต้องการเปลี่ยนให้เลือกไฟล์ใหม่":"ยังไม่มีไฟล์ดิจิทัล";
+ $("productImagePreview").replaceChildren();
+ if(currentProductImageUrl){const img=document.createElement("img");img.src=currentProductImageUrl;img.alt="รูปสินค้าปัจจุบัน";img.className="product-admin-image";$("productImagePreview").append(img);}
+ setProductTypeFields();$("productsNotice").textContent="กำลังแก้ไข: "+p.name;
+ $("productsSection").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("saveProductBtn").addEventListener("click",async()=>{
+ const btn=$("saveProductBtn"),name=$("productName").value.trim(),type=$("productType").value;
+ const price=Number($("productPrice").value),stock=Number($("productStock").value);
+ if(!name){$("productsNotice").textContent="กรุณากรอกชื่อสินค้าค่ะ";$("productName").focus();return;}
+ if($("productPrice").value===""||!Number.isFinite(price)||price<0){$("productsNotice").textContent="กรุณากรอกราคาที่ถูกต้องค่ะ";$("productPrice").focus();return;}
+ if(type==="physical"&&(!Number.isInteger(stock)||stock<0)){$("productsNotice").textContent="กรุณากรอกจำนวนคงเหลือเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไปค่ะ";return;}
+ const imageFile=$("productImage").files[0],digitalFile=$("productDigitalFile").files[0];
+ if(imageFile&&(!["image/png","image/jpeg","image/webp"].includes(imageFile.type)||imageFile.size>5*1024*1024)){$("productsNotice").textContent="รูปสินค้าต้องเป็น PNG, JPG หรือ WEBP ไม่เกิน 5 MB";return;}
+ if(digitalFile){const ext=digitalFile.name.split(".").pop().toLowerCase();if(!["pdf","epub"].includes(ext)||digitalFile.size>50*1024*1024){$("productsNotice").textContent="ไฟล์ดิจิทัลต้องเป็น PDF หรือ EPUB ไม่เกิน 50 MB";return;}}
+ if(type==="digital"&&!currentDigitalFilePath&&!digitalFile){$("productsNotice").textContent="กรุณาเลือกไฟล์ PDF หรือ EPUB สำหรับสินค้าดิจิทัลค่ะ";return;}
+ btn.disabled=true;$("productsNotice").textContent="กำลังบันทึกสินค้า...";
+ try{
+  if(imageFile){const path=await uploadStoreFile("product-images",imageFile,"product");currentProductImageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;}
+  if(digitalFile)currentDigitalFilePath=await uploadStoreFile("digital-products",digitalFile,"digital");
+  const payload={
+   name,description:$("productDescription").value.trim()||null,price,
+   stock:type==="physical"?stock:0,category:$("productCategory").value.trim()||null,
+   image_url:currentProductImageUrl||null,product_type:type,
+   digital_file_path:type==="digital"?(currentDigitalFilePath||null):null,
+   shipping_note:type==="physical"?($("productShippingNote").value.trim()||null):null,
+   is_active:$("productActive").checked,updated_at:new Date().toISOString()
+  };
+  const id=$("productId").value;
+  const result=id?await db.from("products").update(payload).eq("id",id):await db.from("products").insert(payload);
+  if(result.error)throw result.error;
+  $("productsNotice").textContent="บันทึกสินค้าเรียบร้อยแล้วค่ะ";resetProductForm();await loadProducts();
+ }catch(err){console.error("Product save failed:",err);$("productsNotice").textContent="บันทึกสินค้าไม่สำเร็จ: "+(err.message||"เกิดข้อผิดพลาด");}
+ finally{btn.disabled=false;}
+});
+async function toggleProduct(p){
+ const {error}=await db.from("products").update({is_active:!p.is_active,updated_at:new Date().toISOString()}).eq("id",p.id);
+ if(error){$("productsNotice").textContent="เปลี่ยนสถานะไม่สำเร็จ: "+error.message;return;}
+ $("productsNotice").textContent=p.is_active?"ปิดการขายสินค้าแล้วค่ะ":"เปิดขายสินค้าแล้วค่ะ";await loadProducts();
+}
+async function deleteProduct(p){
+ if(!window.confirm("ต้องการลบสินค้า “"+p.name+"” ใช่หรือไม่?"))return;
+ const {error}=await db.from("products").delete().eq("id",p.id);
+ if(error){$("productsNotice").textContent="ลบสินค้าไม่สำเร็จ: "+error.message;return;}
+ $("productsNotice").textContent="ลบสินค้าเรียบร้อยแล้วค่ะ";await loadProducts();
+}
+$("refreshProductsBtn").addEventListener("click",loadProducts);
+
+
+
 async function checkAdmin(){
   const {data:{session}} = await db.auth.getSession();
   if(!session) return false;
@@ -534,14 +697,16 @@ function showAdminPage(page){
  $("overviewSection").style.display=page==="overview"?"block":"none";
  $("statsSection").style.display=page==="stats"?"block":"none";
  $("paymentsSection").style.display=page==="payments"?"block":"none";
- $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="chat"&&page!=="submissions"?"block":"none";
+ $("productsSection").style.display=page==="products"?"block":"none";
+ $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="products"&&page!=="chat"&&page!=="submissions"?"block":"none";
  $("chatSection").style.display=page==="chat"?"grid":"none";
  $("submissionSection").style.display=page==="submissions"?"block":"none";
  if(page==="submissions")loadSubmissions();
  if(page==="stats")loadVisitStats();
  if(page==="payments")loadPaymentSettings();
+ if(page==="products")loadProducts();
  if(page==="chat")loadThreads();
- if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
+ if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="products"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
 }
 document.querySelectorAll(".admin-nav").forEach(b=>b.addEventListener("click",()=>showAdminPage(b.dataset.page)));
 $("refreshStatsBtn").addEventListener("click",loadVisitStats);
