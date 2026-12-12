@@ -132,7 +132,7 @@ h1,h2{color:#995474}
   <div class="nav-group"><div class="nav-group-label">แดชบอร์ด</div><button class="admin-nav active" data-page="overview">📊 ภาพรวม</button><button class="admin-nav" data-page="stats">📈 สถิติการเข้าใช้งาน</button></div>
   <div class="nav-group"><div class="nav-group-label">ร้านค้า</div><button class="admin-nav" data-page="payments">💳 หน้าชำระเงิน</button><button class="admin-nav" data-page="products">🛍️ สินค้า</button><button class="admin-nav" data-page="orders">🧾 คำสั่งซื้อ</button></div>
   <div class="nav-group"><div class="nav-group-label">คลังเนื้อหา</div><button class="admin-nav" data-page="novels">📚 นิยาย</button><button class="admin-nav" data-page="featured">⭐ นิยายแนะนำ</button><button class="admin-nav" data-page="submissions">📥 นิยายที่ส่งเข้ามา</button><button class="admin-nav" data-page="ebooks">📖 อีบุ๊ก</button></div>
-  <div class="nav-group"><div class="nav-group-label">การตลาด</div><button class="admin-nav" data-page="promotion">📣 ฝากโปรโมต</button><button class="admin-nav" data-page="publicity">📢 ประชาสัมพันธ์</button><button class="admin-nav" data-page="banners">🖼️ แบนเนอร์โปรโมต</button></div>
+  <div class="nav-group"><div class="nav-group-label">การตลาด</div><button class="admin-nav" data-page="promotion">📣 ฝากโปรโมต</button><button class="admin-nav" data-page="publicity">📢 ประชาสัมพันธ์</button><button class="admin-nav" data-page="banners">🖼️ แบนเนอร์โปรโมต</button><button class="admin-nav" data-page="coupons">🎟️ คูปองสมาชิก</button></div>
   <div class="nav-group"><div class="nav-group-label">ชุมชนและการติดต่อ</div><button class="admin-nav" data-page="community">💬 ชุมชนนักอ่าน</button><button class="admin-nav" data-page="writers">✍️ นักเขียน</button><button class="admin-nav" data-page="events">🎉 กิจกรรม</button><button class="admin-nav" data-page="chat">🗨️ จัดการแชต</button><button class="admin-nav" data-page="contact">📩 ติดต่อ</button></div>
  </div>
 </aside>
@@ -258,6 +258,42 @@ h1,h2{color:#995474}
  <h3 style="color:#995474;margin-top:25px">📦 รายการสินค้า</h3>
  <div id="productList" class="submission-grid"><p class="review-meta">กำลังโหลดสินค้า...</p></div>
  <button type="button" id="refreshProductsBtn" class="btn-soft">รีเฟรชรายการสินค้า</button>
+</section>
+
+
+<section id="couponsSection" class="card" style="display:none">
+ <h2>🎟️ จัดการคูปองสมาชิก</h2>
+ <p>เลือกสมาชิก กำหนดส่วนลด และมอบคูปองให้สมาชิก คูปองจะปรากฏในหน้าโปรไฟล์ของสมาชิกคนนั้น</p>
+ <p id="couponsNotice" class="review-meta" role="status">กำลังเตรียมข้อมูล...</p>
+ <div class="review-card">
+  <h3>➕ มอบคูปองใหม่</h3>
+  <label for="couponMember">เลือกสมาชิก</label>
+  <select id="couponMember"><option value="">กำลังโหลดรายชื่อสมาชิก...</option></select>
+  <label for="couponName">ชื่อคูปอง</label>
+  <input id="couponName" type="text" maxlength="120" placeholder="เช่น คูปองขอบคุณสมาชิก">
+  <label for="couponCode">รหัสคูปอง</label>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="couponCode" type="text" maxlength="40" style="flex:1;min-width:180px" placeholder="ระบบสร้างรหัสให้อัตโนมัติ"><button type="button" class="btn-soft" id="generateCouponCode">สร้างรหัส</button></div>
+  <label for="couponDescription">รายละเอียด / เงื่อนไข</label>
+  <textarea id="couponDescription" rows="3" style="width:100%;padding:13px;border:1px solid #ead5df;border-radius:12px;margin:7px 0 15px;font:inherit" placeholder="เงื่อนไขการใช้คูปอง"></textarea>
+  <div class="grid">
+   <div><label for="couponDiscountType">ประเภทส่วนลด</label><select id="couponDiscountType"><option value="percent">เปอร์เซ็นต์ (%)</option><option value="fixed">จำนวนเงิน (บาท)</option></select></div>
+   <div><label for="couponDiscountValue">มูลค่าส่วนลด</label><input id="couponDiscountValue" type="number" min="0.01" step="0.01" placeholder="เช่น 10"></div>
+  </div>
+  <div class="grid">
+   <div><label for="couponMinOrder">ยอดซื้อขั้นต่ำ (บาท)</label><input id="couponMinOrder" type="number" min="0" step="0.01" value="0"></div>
+   <div><label for="couponMaxDiscount">ส่วนลดสูงสุด (บาท, ไม่บังคับ)</label><input id="couponMaxDiscount" type="number" min="0.01" step="0.01" placeholder="ไม่จำกัด"></div>
+  </div>
+  <div class="grid">
+   <div><label for="couponStartsAt">เริ่มใช้วันที่</label><input id="couponStartsAt" type="datetime-local"></div>
+   <div><label for="couponExpiresAt">หมดอายุวันที่ (ไม่บังคับ)</label><input id="couponExpiresAt" type="datetime-local"></div>
+  </div>
+  <label for="couponSource">ที่มาของคูปอง / กิจกรรม</label>
+  <input id="couponSource" type="text" maxlength="160" placeholder="เช่น กิจกรรมตอบคำถามเดือนธันวาคม">
+  <div class="review-actions"><button type="button" id="issueCouponBtn">มอบคูปองให้สมาชิก</button><button type="button" class="btn-soft" id="resetCouponForm">ล้างแบบฟอร์ม</button></div>
+ </div>
+ <h3 style="color:#995474;margin-top:25px">📋 คูปองที่มอบให้แล้ว</h3>
+ <div id="adminCouponList" class="submission-grid"><p class="review-meta">กำลังโหลด...</p></div>
+ <button type="button" id="refreshCouponsBtn" class="btn-soft">รีเฟรชรายการคูปอง</button>
 </section>
 
 <div class="tabs">
@@ -611,6 +647,73 @@ $("refreshProductsBtn").addEventListener("click",loadProducts);
 
 
 
+
+let couponMembers=[];
+function makeCouponCode(){
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);
+ return "JIW"+Array.from(bytes,b=>chars[b%chars.length]).join("");
+}
+$("generateCouponCode").addEventListener("click",()=>{$("couponCode").value=makeCouponCode();});
+async function loadCouponMembers(){
+ const select=$("couponMember");select.innerHTML="<option value=''>กำลังโหลดรายชื่อสมาชิก...</option>";
+ const {data,error}=await db.from("member_profiles").select("user_id,display_name,phone").order("created_at",{ascending:false});
+ if(error){select.innerHTML="<option value=''>โหลดรายชื่อไม่สำเร็จ</option>";$("couponsNotice").textContent="โหลดสมาชิกไม่สำเร็จ: "+error.message;return;}
+ couponMembers=data||[];select.innerHTML="<option value=''>-- เลือกสมาชิก --</option>";
+ couponMembers.forEach(m=>{const option=document.createElement("option");option.value=m.user_id;option.textContent=(m.display_name||"ไม่ระบุชื่อ")+(m.phone?" · "+m.phone:"");select.append(option);});
+ if(!couponMembers.length){$("couponsNotice").textContent="ยังไม่มีสมาชิกในระบบ";return;}
+ $("couponsNotice").textContent="พบสมาชิก "+couponMembers.length+" บัญชี";
+}
+function resetCouponForm(){
+ ["couponName","couponCode","couponDescription","couponDiscountValue","couponMaxDiscount","couponStartsAt","couponExpiresAt","couponSource"].forEach(id=>$(id).value="");
+ $("couponDiscountType").value="percent";$("couponMinOrder").value="0";
+}
+$("resetCouponForm").addEventListener("click",resetCouponForm);
+$("issueCouponBtn").addEventListener("click",async()=>{
+ const userId=$("couponMember").value,name=$("couponName").value.trim(),code=$("couponCode").value.trim().toUpperCase();
+ const type=$("couponDiscountType").value,value=Number($("couponDiscountValue").value);
+ const min=Number($("couponMinOrder").value||0),maxRaw=$("couponMaxDiscount").value;
+ const startsRaw=$("couponStartsAt").value,expiresRaw=$("couponExpiresAt").value;
+ if(!userId){$("couponsNotice").textContent="กรุณาเลือกสมาชิกก่อนค่ะ";return;}
+ if(!name||!code){$("couponsNotice").textContent="กรุณากรอกชื่อคูปองและรหัสคูปองค่ะ";return;}
+ if(!/^[A-Z0-9_-]{4,40}$/.test(code)){$("couponsNotice").textContent="รหัสคูปองต้องมี 4-40 ตัว และใช้เฉพาะ A-Z, 0-9, _ หรือ - ค่ะ";return;}
+ if(!Number.isFinite(value)||value<=0||(type==="percent"&&value>100)){$("couponsNotice").textContent=type==="percent"?"ส่วนลดเปอร์เซ็นต์ต้องมากกว่า 0 และไม่เกิน 100":"กรุณากรอกจำนวนส่วนลดให้ถูกต้อง";return;}
+ if(!Number.isFinite(min)||min<0){$("couponsNotice").textContent="ยอดซื้อขั้นต่ำต้องเป็น 0 หรือมากกว่าค่ะ";return;}
+ const starts=startsRaw?new Date(startsRaw).toISOString():new Date().toISOString();
+ const expires=expiresRaw?new Date(expiresRaw).toISOString():null;
+ if(expires&&new Date(expires)<=new Date(starts)){$("couponsNotice").textContent="วันหมดอายุต้องอยู่หลังวันเริ่มใช้ค่ะ";return;}
+ const btn=$("issueCouponBtn");btn.disabled=true;$("couponsNotice").textContent="กำลังมอบคูปอง...";
+ const payload={user_id:userId,coupon_code:code,coupon_name:name,description:$("couponDescription").value.trim()||null,discount_type:type,discount_value:value,min_order_amount:min,max_discount_amount:maxRaw?Number(maxRaw):null,starts_at:starts,expires_at:expires,source_activity:$("couponSource").value.trim()||null,status:"active"};
+ const {error}=await db.from("member_coupons").insert(payload);
+ btn.disabled=false;
+ if(error){$("couponsNotice").textContent="มอบคูปองไม่สำเร็จ: "+error.message;return;}
+ $("couponsNotice").textContent="มอบคูปอง "+code+" ให้สมาชิกเรียบร้อยแล้วค่ะ";
+ resetCouponForm();await loadAdminCoupons();
+});
+async function loadAdminCoupons(){
+ const box=$("adminCouponList");box.innerHTML="<p class='review-meta'>กำลังโหลดคูปอง...</p>";
+ const {data,error}=await db.from("member_coupons").select("id,user_id,coupon_code,coupon_name,discount_type,discount_value,status,expires_at,created_at").order("created_at",{ascending:false}).limit(100);
+ if(error){box.textContent="โหลดคูปองไม่สำเร็จ: "+error.message;return;}
+ box.replaceChildren();
+ if(!data?.length){box.textContent="ยังไม่มีการมอบคูปองค่ะ";return;}
+ const ids=[...new Set(data.map(row=>row.user_id))];
+ const {data:profiles}=await db.from("member_profiles").select("user_id,display_name,phone").in("user_id",ids);
+ const byId=new Map((profiles||[]).map(p=>[p.user_id,p]));
+ data.forEach(row=>{
+  const profile=byId.get(row.user_id);const card=document.createElement("article");card.className="review-card";
+  const h=document.createElement("h3");h.textContent=row.coupon_name+" · "+row.coupon_code;
+  const meta=document.createElement("p");meta.className="review-meta";meta.textContent="สมาชิก: "+(profile?.display_name||"ไม่พบชื่อ")+" · "+(profile?.phone||"ไม่พบเบอร์")+" · ส่วนลด "+(row.discount_type==="percent"?row.discount_value+"%":row.discount_value+" บาท")+" · สถานะ: "+row.status+(row.expires_at?" · หมดอายุ "+new Date(row.expires_at).toLocaleString("th-TH"):" · ไม่กำหนดวันหมดอายุ");
+  card.append(h,meta);
+  if(row.status==="active"){
+   const cancel=document.createElement("button");cancel.type="button";cancel.className="btn-soft";cancel.textContent="ยกเลิกคูปอง";
+   cancel.addEventListener("click",async()=>{if(!confirm("ต้องการยกเลิกคูปอง "+row.coupon_code+" ใช่หรือไม่?"))return;cancel.disabled=true;const {error:updateError}=await db.from("member_coupons").update({status:"cancelled",updated_at:new Date().toISOString()}).eq("id",row.id);if(updateError){$("couponsNotice").textContent="ยกเลิกไม่สำเร็จ: "+updateError.message;cancel.disabled=false;return;}$("couponsNotice").textContent="ยกเลิกคูปองแล้วค่ะ";await loadAdminCoupons();});
+   card.append(cancel);
+  }
+  box.append(card);
+ });
+}
+$("refreshCouponsBtn").addEventListener("click",async()=>{await loadCouponMembers();await loadAdminCoupons();});
+
 async function checkAdmin(){
   const {data:{session}} = await db.auth.getSession();
   if(!session) return false;
@@ -735,20 +838,22 @@ $("showSubmissionTab").addEventListener("click",()=>{
 });
 $("refreshSubmissionsBtn").addEventListener("click",loadSubmissions);
 
-const pageTitles={overview:"📊 ภาพรวม",stats:"📈 สถิติการเข้าใช้งาน",payments:"💳 หน้าชำระเงิน",products:"🛍️ สินค้า",orders:"🧾 คำสั่งซื้อ",novels:"📚 นิยาย",featured:"⭐ นิยายแนะนำ",submissions:"📥 นิยายที่ส่งเข้ามา",ebooks:"📖 อีบุ๊ก",promotion:"📣 ฝากโปรโมต",publicity:"📢 ประชาสัมพันธ์",banners:"🖼️ แบนเนอร์โปรโมต",community:"💬 ชุมชนนักอ่าน",writers:"✍️ นักเขียน",events:"🎉 กิจกรรม",chat:"🗨️ จัดการแชต",contact:"📩 ติดต่อ"};
+const pageTitles={coupons:"🎟️ คูปองสมาชิก",overview:"📊 ภาพรวม",stats:"📈 สถิติการเข้าใช้งาน",payments:"💳 หน้าชำระเงิน",products:"🛍️ สินค้า",orders:"🧾 คำสั่งซื้อ",novels:"📚 นิยาย",featured:"⭐ นิยายแนะนำ",submissions:"📥 นิยายที่ส่งเข้ามา",ebooks:"📖 อีบุ๊ก",promotion:"📣 ฝากโปรโมต",publicity:"📢 ประชาสัมพันธ์",banners:"🖼️ แบนเนอร์โปรโมต",community:"💬 ชุมชนนักอ่าน",writers:"✍️ นักเขียน",events:"🎉 กิจกรรม",chat:"🗨️ จัดการแชต",contact:"📩 ติดต่อ"};
 function showAdminPage(page){
  document.querySelectorAll(".admin-nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  $("overviewSection").style.display=page==="overview"?"block":"none";
  $("statsSection").style.display=page==="stats"?"block":"none";
  $("paymentsSection").style.display=page==="payments"?"block":"none";
  $("productsSection").style.display=page==="products"?"block":"none";
- $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="products"&&page!=="chat"&&page!=="submissions"?"block":"none";
+ $("couponsSection").style.display=page==="coupons"?"block":"none";
+ $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="products"&&page!=="coupons"&&page!=="chat"&&page!=="submissions"?"block":"none";
  $("chatSection").style.display=page==="chat"?"grid":"none";
  $("submissionSection").style.display=page==="submissions"?"block":"none";
  if(page==="submissions")loadSubmissions();
  if(page==="stats")loadVisitStats();
  if(page==="payments")loadPaymentSettings();
  if(page==="products")loadProducts();
+ if(page==="coupons"){loadCouponMembers();loadAdminCoupons();}
  if(page==="chat")loadThreads();
  if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="products"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
 }
