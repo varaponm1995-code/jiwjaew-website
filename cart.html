@@ -57,7 +57,7 @@ document.getElementById('checkoutBtn').addEventListener('click',async()=>{
  const db=window.supabase.createClient(url,key);const {data,error}=await db.auth.getSession();
  if(error){status.textContent='ตรวจสอบบัญชีไม่สำเร็จ กรุณาลองใหม่ค่ะ';return;}
  if(!data.session){status.textContent='กรุณาเข้าสู่ระบบสมาชิกก่อนสั่งซื้อค่ะ';window.location.href='account.html?next=cart.html';return;}
- status.textContent='ตะกร้าพร้อมแล้วค่ะ ขั้นตอนยืนยันคำสั่งซื้อและชำระเงินจะเปิดให้ใช้งานในขั้นตอนถัดไป';
+ window.location.href='checkout.html';
 });
 render();
 })();
