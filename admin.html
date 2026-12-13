@@ -214,6 +214,13 @@ h1,h2{color:#995474}
  <button type="button" class="btn-soft" id="reloadPaymentBtn">โหลดข้อมูลอีกครั้ง</button>
 </div>
 </section>
+<section id="ordersSection" class="card" style="display:none">
+ <h2>🧾 คำสั่งซื้อและหลักฐานการชำระเงิน</h2>
+ <p>ตรวจสอบรายการสั่งซื้อ เปิดดูสลิป และยืนยันการชำระเงินของสมาชิก</p>
+ <p id="ordersNotice" class="review-meta" role="status">พร้อมโหลดรายการคำสั่งซื้อ</p>
+ <div id="ordersList" class="submission-grid"><p class="review-meta">กดโหลดรายการเพื่อเริ่มตรวจสอบ</p></div>
+ <button type="button" class="btn-soft" id="refreshOrdersBtn">รีเฟรชรายการคำสั่งซื้อ</button>
+</section>
 <section id="productsSection" class="card" style="display:none">
  <h2>🛍️ จัดการสินค้า</h2>
  <p>เพิ่มและจัดการสินค้าจัดส่งจริงและสินค้าดิจิทัล</p>
@@ -433,6 +440,35 @@ async function loadVisitStats(){
  $("statsNotice").textContent=errors.length?"บางข้อมูลโหลดไม่สำเร็จ โปรดตรวจสอบสิทธิ์อ่านตาราง site_visits":"โหลดสถิติเรียบร้อยแล้วค่ะ";
 }
 
+
+async function loadOrders(){
+ const box=$("ordersList");box.replaceChildren();$("ordersNotice").textContent="กำลังโหลดคำสั่งซื้อ...";
+ const {data,error}=await db.from("store_orders").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){$("ordersNotice").textContent="โหลดคำสั่งซื้อไม่สำเร็จ: "+error.message;return;}
+ if(!data?.length){$("ordersNotice").textContent="ยังไม่มีคำสั่งซื้อค่ะ";return;}
+ $("ordersNotice").textContent="พบคำสั่งซื้อ "+data.length+" รายการ";
+ for(const order of data){
+  const card=document.createElement("article");card.className="review-card";
+  const h=document.createElement("h3");h.textContent="คำสั่งซื้อ "+(order.order_number||order.id);
+  const meta=document.createElement("p");meta.className="review-meta";meta.textContent="วันที่ "+new Date(order.created_at).toLocaleString("th-TH")+" · ยอด "+Number(order.total_amount||0).toLocaleString("th-TH",{minimumFractionDigits:2})+" บาท";
+  const status=document.createElement("p");status.textContent="สถานะชำระเงิน: "+(order.payment_status||"-")+" · สถานะคำสั่งซื้อ: "+(order.order_status||"-");
+  const customer=document.createElement("p");customer.textContent="ผู้รับ: "+(order.recipient_name||"-")+" · โทร: "+(order.recipient_phone||"-");
+  const address=document.createElement("p");address.textContent=order.shipping_address?("ที่อยู่: "+order.shipping_address+" "+(order.shipping_postcode||"")):"ไม่มีการจัดส่ง";
+  card.append(h,meta,status,customer,address);
+  if(order.payment_slip_path){
+   const slip=document.createElement("button");slip.type="button";slip.className="btn-soft";slip.textContent="เปิดดูสลิปการชำระเงิน";
+   slip.addEventListener("click",async()=>{slip.disabled=true;const {data:signed,error:signedError}=await db.storage.from("payment-slips").createSignedUrl(order.payment_slip_path,300);if(signedError){$("ordersNotice").textContent="เปิดสลิปไม่สำเร็จ: "+signedError.message;slip.disabled=false;return;}window.open(signed.signedUrl,"_blank","noopener");slip.disabled=false;});
+   card.append(slip);
+  }else{const noSlip=document.createElement("p");noSlip.className="review-meta";noSlip.textContent="ยังไม่มีการแนบหลักฐานการชำระเงิน";card.append(noSlip);}
+  if(order.payment_status==="pending_review"){
+   const approve=document.createElement("button");approve.type="button";approve.className="btn-approve";approve.textContent="ยืนยันได้รับชำระเงินแล้ว";
+   approve.addEventListener("click",async()=>{if(!confirm("ยืนยันว่าตรวจสอบยอดเงินและสลิปของคำสั่งซื้อนี้ถูกต้องแล้วใช่หรือไม่?"))return;approve.disabled=true;const {error:updateError}=await db.from("store_orders").update({payment_status:"paid",order_status:"processing",updated_at:new Date().toISOString()}).eq("id",order.id);if(updateError){$("ordersNotice").textContent="อัปเดตสถานะไม่สำเร็จ: "+updateError.message;approve.disabled=false;return;}$("ordersNotice").textContent="ยืนยันการชำระเงินเรียบร้อยแล้วค่ะ";await loadOrders();});
+   card.append(approve);
+  }
+  box.append(card);
+ }
+}
+$("refreshOrdersBtn").addEventListener("click",loadOrders);
 
 let currentPaymentQrUrl = "";
 async function loadPaymentSettings(){
@@ -878,18 +914,20 @@ function showAdminPage(page){
  $("overviewSection").style.display=page==="overview"?"block":"none";
  $("statsSection").style.display=page==="stats"?"block":"none";
  $("paymentsSection").style.display=page==="payments"?"block":"none";
+ $("ordersSection").style.display=page==="orders"?"block":"none";
  $("productsSection").style.display=page==="products"?"block":"none";
  $("couponsSection").style.display=page==="coupons"?"block":"none";
- $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="products"&&page!=="coupons"&&page!=="chat"&&page!=="submissions"?"block":"none";
+ $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="coupons"&&page!=="chat"&&page!=="submissions"?"block":"none";
  $("chatSection").style.display=page==="chat"?"grid":"none";
  $("submissionSection").style.display=page==="submissions"?"block":"none";
  if(page==="submissions")loadSubmissions();
  if(page==="stats")loadVisitStats();
  if(page==="payments")loadPaymentSettings();
+ if(page==="orders")loadOrders();
  if(page==="products")loadProducts();
  if(page==="coupons"){loadCouponMembers();loadAdminCoupons();loadCouponCampaigns();}
  if(page==="chat")loadThreads();
- if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="products"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
+ if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
 }
 document.querySelectorAll(".admin-nav").forEach(b=>b.addEventListener("click",()=>showAdminPage(b.dataset.page)));
 $("refreshStatsBtn").addEventListener("click",loadVisitStats);
