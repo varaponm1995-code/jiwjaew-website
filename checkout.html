@@ -76,7 +76,7 @@ async function finish(message,number,total,paymentMethod){
  }else if(paymentMethod==='promptpay'){
   if(settings.promptpay_qr_url){
    const instruction=document.createElement('p');instruction.className='payment-details';instruction.textContent='สแกน QR พร้อมเพย์ด้านล่างเพื่อชำระเงินตามยอดที่แสดงค่ะ';
-   const qr=document.createElement('img');qr.className='payment-qr';qr.src=settings.promptpay_qr_url;qr.alt='QR พร้อมเพย์สำหรับชำระเงิน';
+   const qr=document.createElement('img');qr.className='payment-qr';qr.src=settings.promptpay_qr_url;qr.alt='QR พร้อมเพย์สำหรับชำระเงิน';qr.style.setProperty('display','block');qr.style.setProperty('width','180px','important');qr.style.setProperty('max-width','180px','important');qr.style.setProperty('height','auto','important');qr.style.setProperty('max-height','180px','important');qr.style.setProperty('object-fit','contain');qr.style.setProperty('margin','14px auto','important');
    payment.append(instruction,qr);
   }else{
    const warning=document.createElement('p');warning.className='payment-details';warning.textContent='ยังไม่มีรูป QR พร้อมเพย์ กรุณาติดต่อผู้ดูแลบ้านจิ๋วแจ๋ว';payment.append(warning);
