@@ -73,6 +73,27 @@
     return gallery;
   };
 
+  const readCart = () => {
+    try { return JSON.parse(localStorage.getItem('jiwjaew_cart') || '[]'); }
+    catch (_) { return []; }
+  };
+
+  const addToCart = product => {
+    const cart = readCart();
+    const found = cart.find(item => item.id === product.id);
+    if (found) found.quantity += 1;
+    else cart.push({
+      id: product.id,
+      name: product.name || 'สินค้า',
+      price: Number(product.price || 0),
+      product_type: product.product_type || 'physical',
+      image_url: (Array.isArray(product.image_urls) && product.image_urls[0]) || product.image_url || '',
+      quantity: 1
+    });
+    localStorage.setItem('jiwjaew_cart', JSON.stringify(cart));
+    alert('เพิ่ม ' + (product.name || 'สินค้า') + ' ลงตะกร้าแล้วค่ะ');
+  };
+
   const render = products => {
     root.replaceChildren();
     if (!products.length) {
