@@ -218,6 +218,84 @@ document.querySelectorAll('.hero-dot').forEach(dot => {
 })();
 
 
+/* Member notifications in the site-header bell */
+(async function setupHeaderNotifications(){
+  const bell = document.querySelector('.header-actions a[aria-label*="แจ้งเตือน"], .header-actions a[title*="การแจ้งเตือน"]');
+  if (!bell || !window.supabase?.createClient) return;
+  const PROJECT_URL = 'https://yvkabslbsfxkdsearcxx.supabase.co';
+  const PUBLISHABLE_KEY = 'sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
+  const notifyDb = window.supabase.createClient(PROJECT_URL, PUBLISHABLE_KEY);
+  const wrap = document.createElement('div');
+  wrap.className = 'header-notification-wrap';
+  wrap.style.cssText = 'position:relative;display:inline-flex;align-items:center';
+  bell.parentNode.insertBefore(wrap, bell);
+  wrap.appendChild(bell);
+  bell.href = '#';
+  bell.setAttribute('aria-haspopup','dialog');
+  bell.setAttribute('aria-expanded','false');
+  const badge = document.createElement('span');
+  badge.className = 'header-notification-badge';
+  badge.style.cssText = 'position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:12px;background:#bd4e7d;color:#fff;font-size:11px;line-height:18px;text-align:center;display:none;pointer-events:none';
+  wrap.appendChild(badge);
+  const panel = document.createElement('div');
+  panel.className = 'header-notification-panel';
+  panel.hidden = true;
+  panel.style.cssText = 'position:absolute;z-index:1000;right:0;top:calc(100% + 12px);width:min(360px, calc(100vw - 28px));max-height: min(70vh, 520px);overflow:auto;padding:14px;background:#fffafd;border:1px solid #ead5df;border-radius:18px;box-shadow:0 12px 32px #68405225;color:#684052;text-align:left';
+  const panelTitle = document.createElement('strong');
+  panelTitle.textContent = '🔔 การแจ้งเตือนของฉัน';
+  panelTitle.style.cssText = 'display:block;color:#995474;font-size:16px;margin:2px 4px 10px';
+  const list = document.createElement('div');
+  list.textContent = 'กำลังโหลดการแจ้งเตือน...';
+  panel.append(panelTitle,list);
+  wrap.append(panel);
+
+  const renderMessage = (message, color) => {
+    const p=document.createElement('p');p.textContent=message;p.style.cssText='margin:8px 4px;color:'+color+';font-size:13px;line-height:1.6';return p;
+  };
+  async function refresh(){
+    const {data:sessionData}=await notifyDb.auth.getSession();
+    const user=sessionData.session?.user;
+    list.replaceChildren();
+    if(!user){badge.style.display='none';list.append(renderMessage('เข้าสู่ระบบสมาชิกเพื่อดูการแจ้งเตือนค่ะ', '#927d89'));const login=document.createElement('a');login.href='account.html';login.textContent='เข้าสู่ระบบ / สมัครสมาชิก';login.style.cssText='display:inline-block;margin:6px 4px;color:#bd4e7d;font-weight:700';list.append(login);return;}
+    const {data,error}=await notifyDb.from('member_notifications').select('id,title,message,notification_type,is_read,created_at,order_id').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
+    if(error){list.append(renderMessage('โหลดการแจ้งเตือนไม่สำเร็จ กรุณาลองใหม่อีกครั้งค่ะ', '#a34e76'));console.error('Header notifications:',error);return;}
+    const unread=(data||[]).filter(n=>!n.is_read).length;
+    badge.textContent=unread>99?'99+':String(unread);
+    badge.style.display=unread?'block':'none';
+    if(!data?.length){list.append(renderMessage('ยังไม่มีการแจ้งเตือนค่ะ', '#927d89'));return;}
+    data.forEach(n=>{
+      const card=document.createElement('div');
+      card.style.cssText='padding:10px;margin:8px 0;border:1px solid #ead5df;border-radius:12px;background:'+(n.is_read?'#fff':'#fff0f6');
+      const title=document.createElement('strong');title.textContent=(n.is_read?'':'● ')+(n.title||'แจ้งเตือนจากบ้านจิ๋วแจ๋ว');title.style.cssText='display:block;color:#995474;font-size:13px';
+      const msg=document.createElement('p');msg.textContent=n.message||'';msg.style.cssText='margin:5px 0;color:#765d68;font-size:12px;line-height:1.6;overflow-wrap:anywhere';
+      const date=document.createElement('small');date.textContent=new Date(n.created_at).toLocaleString('th-TH');date.style.cssText='color:#927d89;font-size:11px';
+      card.append(title,msg,date);
+      if(!n.is_read){
+        const read=document.createElement('button');read.type='button';read.textContent='ทำเครื่องหมายว่าอ่านแล้ว';read.style.cssText='display:block;margin-top:8px;padding:7px 12px;border:1px solid #ead5df;border-radius:18px;background:#fff;color:#995474;cursor:pointer;font:inherit;font-size:12px';
+        read.addEventListener('click',async()=>{
+          read.disabled=true;
+          const {error:updateError}=await notifyDb.from('member_notifications').update({is_read:true}).eq('id',n.id).eq('user_id',user.id);
+          if(updateError){read.disabled=false;return;}
+          await refresh();
+        });
+        card.append(read);
+      }
+      list.append(card);
+    });
+    const more=document.createElement('a');more.href='account.html#memberNotificationsPanel';more.textContent='ดูการแจ้งเตือนทั้งหมด';more.style.cssText='display:block;text-align:center;margin:12px 0 2px;color:#bd4e7d;font-weight:700;font-size:13px';list.append(more);
+  }
+  bell.addEventListener('click',async event=>{
+    event.preventDefault();
+    const open=panel.hidden;
+    panel.hidden=!open;
+    bell.setAttribute('aria-expanded',String(open));
+    if(open) await refresh();
+  });
+  document.addEventListener('click',event=>{if(!wrap.contains(event.target)){panel.hidden=true;bell.setAttribute('aria-expanded','false');}});
+  await refresh();
+  notifyDb.auth.onAuthStateChange(()=>{refresh();});
+})();
+ 
 /* Site visit tracking: records one page load in Supabase */
 (async function trackSiteVisit(){
   try {
