@@ -144,9 +144,21 @@
       addButton.type = 'button';
       addButton.className = 'shop-add-to-cart';
       const canBuy = product.product_type === 'digital' || Number(product.stock || 0) > 0;
-      addButton.textContent = canBuy ? '🛒 เพิ่มลงตะกร้า' : 'สินค้าหมด';
-      addButton.disabled = !canBuy;
-      addButton.addEventListener('click', () => addToCart(product));
+      const alreadyInCart = readCart().some(item => item.id === product.id);
+      const showCartButton = () => {
+        addButton.textContent = '🛒 ไปดูตะกร้าของฉัน';
+        addButton.disabled = false;
+        addButton.onclick = () => { window.location.href = 'cart.html'; };
+      };
+      if (alreadyInCart && canBuy) showCartButton();
+      else {
+        addButton.textContent = canBuy ? '🛒 เพิ่มลงตะกร้า' : 'สินค้าหมด';
+        addButton.disabled = !canBuy;
+        addButton.addEventListener('click', () => {
+          addToCart(product);
+          showCartButton();
+        });
+      }
       info.append(addButton);
 
       card.append(info);
