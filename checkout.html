@@ -38,11 +38,11 @@ h1,h2,h3{color:#995474}.checkout-grid{display:grid;grid-template-columns:1.2fr .
 <label class="field"><span>รหัสไปรษณีย์ *</span><input id="shippingPostcode" maxlength="10" inputmode="numeric" autocomplete="postal-code"></label>
 </div>
 <label class="field"><span>วิธีชำระเงิน</span><select id="paymentMethod"><option value="promptpay">พร้อมเพย์ / QR</option><option value="bank_transfer">โอนเงินผ่านธนาคาร</option></select></label>
-<label class="field"><span>หมายเหตุเพิ่มเติม (ถ้ามี)</span><textarea id="customerNote" maxlength="1000" placeholder="ระบุรายละเอียดเพิ่มเติม"></textarea></label>
+<section class="payment-box" style="margin:14px 0"><h3>🎟️ คูปองส่วนลดสมาชิก</h3><label class="field"><span>กรอกรหัสคูปอง</span><input id="couponCode" maxlength="40" autocomplete="off" placeholder="กรอกรหัสคูปองของคุณ"></label><button class="primary" id="applyCouponBtn" type="button">ใช้คูปอง</button><p class="notice" id="couponStatus" role="status"></p></section><label class="field"><span>หมายเหตุเพิ่มเติม (ถ้ามี)</span><textarea id="customerNote" maxlength="1000" placeholder="ระบุรายละเอียดเพิ่มเติม"></textarea></label>
 <button class="primary" id="placeOrderBtn" type="submit">ยืนยันคำสั่งซื้อ</button>
 <p class="notice" id="checkoutStatus" role="status"></p>
 </form></section>
-<aside class="checkout-card"><h2>สรุปรายการสินค้า</h2><div id="orderItems"></div><div class="total"><span>ยอดรวม</span><span id="orderTotal">0.00 บาท</span></div><p class="muted">ยอดนี้ยังไม่รวมค่าจัดส่ง (หากมี) และส่วนลดคูปองจะเพิ่มในขั้นตอนถัดไปค่ะ</p></aside>
+<aside class="checkout-card"><h2>สรุปรายการสินค้า</h2><div id="orderItems"></div><div class="order-line"><strong>ยอดก่อนหักส่วนลด</strong><strong id="orderSubtotal">0.00 บาท</strong></div><div class="order-line"><span>ส่วนลดคูปอง</span><strong id="orderDiscount">0.00 บาท</strong></div><div class="total"><span>ยอดสุทธิ</span><span id="orderTotal">0.00 บาท</span></div><p class="muted">ยอดนี้ยังไม่รวมค่าจัดส่ง (หากมี) ค่ะ</p></aside>
 </div></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -51,13 +51,13 @@ const PROJECT_URL='https://yvkabslbsfxkdsearcxx.supabase.co',PUBLISHABLE_KEY='sb
 const $=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const readCart=()=>{try{return JSON.parse(localStorage.getItem('jiwjaew_cart')||'[]')}catch(_){return[]}};
 const cart=readCart(),db=window.supabase.createClient(PROJECT_URL,PUBLISHABLE_KEY);
-let sessionUser=null,products=[];
+let sessionUser=null,products=[],selectedCoupon=null,couponDiscount=0,cartSubtotal=0;
 const physical=cart.some(x=>x.product_type!=='digital');
 $('shippingFields').hidden=!physical;
 function renderSummary(){
  const root=$('orderItems');root.replaceChildren();let total=0;
  cart.forEach(item=>{const line=document.createElement('div');line.className='order-line';const name=document.createElement('span');name.textContent=item.name+' × '+item.quantity;const amount=document.createElement('strong');const subtotal=Number(item.price)*Number(item.quantity);total+=subtotal;amount.textContent=money(subtotal)+' บาท';line.append(name,amount);root.append(line)});
- $('orderTotal').textContent=money(total)+' บาท';
+ cartSubtotal=total;$('orderSubtotal').textContent=money(total)+' บาท';$('orderDiscount').textContent='-'+money(couponDiscount)+' บาท';$('orderTotal').textContent=money(Math.max(0,total-couponDiscount))+' บาท';
 }
 async function finish(message,number,total,paymentMethod,orderId){
  $('checkoutContent').hidden=true;const box=document.createElement('div');box.className='success';
@@ -114,6 +114,28 @@ async function init(){
  for(const item of cart){const p=byId.get(item.id);if(!p||!p.is_active||(p.product_type!=='digital'&&Number(p.stock)<Number(item.quantity))){$('checkoutStatus').textContent='สินค้า '+(p?.name||item.name)+' มีจำนวนไม่เพียงพอหรือปิดการขายแล้วค่ะ';$('placeOrderBtn').disabled=true;return;}item.name=p.name;item.price=Number(p.price);item.product_type=p.product_type;}
  renderSummary();$('shippingFields').hidden=!cart.some(x=>x.product_type==='physical');
 }
+$('applyCouponBtn').addEventListener('click',async()=>{
+ const code=$('couponCode').value.trim().toUpperCase(),status=$('couponStatus'),btn=$('applyCouponBtn');
+ selectedCoupon=null;couponDiscount=0;renderSummary();
+ if(!code){status.textContent='กรุณากรอกรหัสคูปองก่อนค่ะ';return;}
+ btn.disabled=true;status.textContent='กำลังตรวจสอบคูปอง...';
+ try{
+  const {data:coupon,error}=await db.from('member_coupons').select('id,coupon_code,coupon_name,discount_type,discount_value,min_order_amount,max_discount_amount,starts_at,expires_at,status,used_at').eq('coupon_code',code).eq('user_id',sessionUser.id).maybeSingle();
+  if(error)throw error;
+  if(!coupon)throw new Error('ไม่พบคูปองนี้ในบัญชีสมาชิกของคุณค่ะ');
+  if(coupon.status!=='active'||coupon.used_at)throw new Error('คูปองนี้ถูกใช้หรือไม่สามารถใช้งานได้แล้วค่ะ');
+  const now=Date.now();
+  if(new Date(coupon.starts_at).getTime()>now)throw new Error('คูปองนี้ยังไม่ถึงวันเริ่มใช้งานค่ะ');
+  if(coupon.expires_at&&new Date(coupon.expires_at).getTime()<=now)throw new Error('คูปองนี้หมดอายุแล้วค่ะ');
+  if(cartSubtotal<Number(coupon.min_order_amount||0))throw new Error('ยอดซื้อยังไม่ถึงขั้นต่ำ '+money(coupon.min_order_amount)+' บาทค่ะ');
+  let amount=coupon.discount_type==='percent'?cartSubtotal*Number(coupon.discount_value)/100:Number(coupon.discount_value);
+  if(coupon.max_discount_amount!==null)amount=Math.min(amount,Number(coupon.max_discount_amount));
+  couponDiscount=Math.min(cartSubtotal,Math.max(0,amount));selectedCoupon=coupon;renderSummary();
+  status.textContent='ใช้คูปอง '+coupon.coupon_code+' สำเร็จ ลด '+money(couponDiscount)+' บาทค่ะ';
+ }catch(err){status.textContent=err.message||'ตรวจสอบคูปองไม่สำเร็จค่ะ';}
+ finally{btn.disabled=false;}
+});
+$('couponCode').addEventListener('input',()=>{if(selectedCoupon){selectedCoupon=null;couponDiscount=0;renderSummary();$('couponStatus').textContent='เปลี่ยนรหัสคูปองแล้ว กรุณากดใช้คูปองอีกครั้งค่ะ';}});
 $('checkoutForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('placeOrderBtn');button.disabled=true;$('checkoutStatus').textContent='กำลังบันทึกคำสั่งซื้อ...';
  try{
@@ -124,11 +146,11 @@ $('checkoutForm').addEventListener('submit',async e=>{
   const shippingAddress=hasPhysical?$('shippingAddress').value.trim():null;
   const shippingPostcode=hasPhysical?$('shippingPostcode').value.trim():null;
   if(hasPhysical&&(!recipientName||!recipientPhone||!shippingAddress||!shippingPostcode))throw new Error('กรุณากรอกชื่อผู้รับ เบอร์โทร ที่อยู่ และรหัสไปรษณีย์ให้ครบค่ะ');
-  const subtotal=cart.reduce((sum,item)=>sum+Number(item.price)*Number(item.quantity),0);
+  const subtotal=cart.reduce((sum,item)=>sum+Number(item.price)*Number(item.quantity),0);const discount=selectedCoupon?couponDiscount:0;const payable=Math.max(0,subtotal-discount);
   const orderNumber='BJJ-'+Date.now().toString()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
   const {data:order,error:orderError}=await db.from('store_orders').insert({
    user_id:sessionUser.id,order_number:orderNumber,recipient_name:recipientName,recipient_phone:recipientPhone,
-   shipping_address:shippingAddress,shipping_postcode:shippingPostcode,subtotal,discount_amount:0,total_amount:subtotal,
+   shipping_address:shippingAddress,shipping_postcode:shippingPostcode,subtotal,discount_amount:discount,total_amount:payable,coupon_code:selectedCoupon?.coupon_code||null,
    payment_method:$('paymentMethod').value,order_status:'pending_payment',payment_status:'unpaid',
    customer_note:$('customerNote').value.trim()||null
   }).select('id,order_number').single();
@@ -136,7 +158,8 @@ $('checkoutForm').addEventListener('submit',async e=>{
   const rows=cart.map(item=>({order_id:order.id,product_id:item.id,product_name:item.name,product_type:item.product_type,quantity:Number(item.quantity),unit_price:Number(item.price),line_total:Number(item.price)*Number(item.quantity)}));
   const {error:itemError}=await db.from('store_order_items').insert(rows);
   if(itemError)throw new Error('สร้างเลขคำสั่งซื้อแล้ว แต่บันทึกรายการสินค้าไม่สำเร็จ กรุณาติดต่อผู้ดูแลพร้อมเลขที่ '+orderNumber+' ('+itemError.message+')');
-  await finish('สถานะ: รอชำระเงินและตรวจสอบโดยผู้ดูแลบ้านจิ๋วแจ๋วค่ะ',orderNumber,subtotal,$('paymentMethod').value,order.id);
+  if(selectedCoupon){const {data:redeemed,error:redeemError}=await db.rpc('redeem_member_coupon',{p_coupon_id:selectedCoupon.id});if(redeemError||!redeemed){await db.from('store_orders').update({order_status:'cancelled'}).eq('id',order.id);throw new Error('คูปองนี้ถูกใช้ไปแล้วหรือไม่สามารถใช้ได้ กรุณาตรวจสอบคูปองอีกครั้งค่ะ');}}
+  await finish('สถานะ: รอชำระเงินและตรวจสอบโดยผู้ดูแลบ้านจิ๋วแจ๋วค่ะ',orderNumber,payable,$('paymentMethod').value,order.id);
  }catch(err){$('checkoutStatus').textContent='ยังไม่สามารถส่งคำสั่งซื้อได้: '+(err.message||'กรุณาลองใหม่ค่ะ');button.disabled=false;}
 });
 init();
