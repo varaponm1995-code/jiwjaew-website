@@ -38,7 +38,7 @@ h1,h2,h3{color:#995474}.checkout-grid{display:grid;grid-template-columns:1.2fr .
 <label class="field"><span>รหัสไปรษณีย์ *</span><input id="shippingPostcode" maxlength="10" inputmode="numeric" autocomplete="postal-code"></label>
 </div>
 <label class="field"><span>วิธีชำระเงิน</span><select id="paymentMethod"><option value="promptpay">พร้อมเพย์ / QR</option><option value="bank_transfer">โอนเงินผ่านธนาคาร</option></select></label>
-<section class="payment-box" style="margin:14px 0"><h3>🎟️ คูปองส่วนลดสมาชิก</h3><label class="field"><span>กรอกรหัสคูปอง</span><input id="couponCode" maxlength="40" autocomplete="off" placeholder="กรอกรหัสคูปองของคุณ"></label><button class="primary" id="applyCouponBtn" type="button">ใช้คูปอง</button><p class="notice" id="couponStatus" role="status"></p></section><label class="field"><span>หมายเหตุเพิ่มเติม (ถ้ามี)</span><textarea id="customerNote" maxlength="1000" placeholder="ระบุรายละเอียดเพิ่มเติม"></textarea></label>
+<section class="payment-box" style="margin:14px 0"><h3>🎟️ คูปองส่วนลดสมาชิก</h3><label class="field"><span>เลือกคูปองของฉัน</span><select id="couponCode"><option value="">กำลังโหลดคูปองของคุณ...</option></select></label><button class="primary" id="applyCouponBtn" type="button">ใช้คูปองที่เลือก</button><p class="notice" id="couponStatus" role="status"></p></section><label class="field"><span>หมายเหตุเพิ่มเติม (ถ้ามี)</span><textarea id="customerNote" maxlength="1000" placeholder="ระบุรายละเอียดเพิ่มเติม"></textarea></label>
 <button class="primary" id="placeOrderBtn" type="submit">ยืนยันคำสั่งซื้อ</button>
 <p class="notice" id="checkoutStatus" role="status"></p>
 </form></section>
@@ -112,7 +112,16 @@ async function init(){
  if(products.length!==cart.length){$('checkoutStatus').textContent='มีสินค้าบางรายการไม่พร้อมจำหน่าย กรุณากลับไปตรวจสอบตะกร้าค่ะ';$('placeOrderBtn').disabled=true;return;}
  const byId=new Map(products.map(p=>[p.id,p]));
  for(const item of cart){const p=byId.get(item.id);if(!p||!p.is_active||(p.product_type!=='digital'&&Number(p.stock)<Number(item.quantity))){$('checkoutStatus').textContent='สินค้า '+(p?.name||item.name)+' มีจำนวนไม่เพียงพอหรือปิดการขายแล้วค่ะ';$('placeOrderBtn').disabled=true;return;}item.name=p.name;item.price=Number(p.price);item.product_type=p.product_type;}
- renderSummary();$('shippingFields').hidden=!cart.some(x=>x.product_type==='physical');
+ renderSummary();$('shippingFields').hidden=!cart.some(x=>x.product_type==='physical');await loadMyCoupons();
+}
+async function loadMyCoupons(){
+ const select=$('couponCode');select.replaceChildren();
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='เลือกคูปองส่วนลดของคุณ';select.append(placeholder);
+ const {data,error}=await db.from('member_coupons').select('coupon_code,coupon_name,discount_type,discount_value,min_order_amount,starts_at,expires_at,status,used_at').eq('user_id',sessionUser.id).eq('status','active').order('created_at',{ascending:false});
+ if(error){placeholder.textContent='โหลดคูปองไม่สำเร็จ';$('couponStatus').textContent='ไม่สามารถโหลดคูปองได้: '+error.message;return;}
+ const now=Date.now();const available=(data||[]).filter(c=>!c.used_at&&new Date(c.starts_at).getTime()<=now&&(!c.expires_at||new Date(c.expires_at).getTime()>now));
+ available.forEach(c=>{const option=document.createElement('option');option.value=c.coupon_code;const discount=c.discount_type==='percent'?Number(c.discount_value)+'%':money(c.discount_value)+' บาท';const expiry=c.expires_at?' · หมดอายุ '+new Date(c.expires_at).toLocaleDateString('th-TH'):' · ไม่หมดอายุ';option.textContent=c.coupon_name+' · ลด '+discount+expiry;select.append(option);});
+ if(!available.length)placeholder.textContent='ยังไม่มีคูปองที่พร้อมใช้งาน';
 }
 $('applyCouponBtn').addEventListener('click',async()=>{
  const code=$('couponCode').value.trim().toUpperCase(),status=$('couponStatus'),btn=$('applyCouponBtn');
@@ -135,7 +144,7 @@ $('applyCouponBtn').addEventListener('click',async()=>{
  }catch(err){status.textContent=err.message||'ตรวจสอบคูปองไม่สำเร็จค่ะ';}
  finally{btn.disabled=false;}
 });
-$('couponCode').addEventListener('input',()=>{if(selectedCoupon){selectedCoupon=null;couponDiscount=0;renderSummary();$('couponStatus').textContent='เปลี่ยนรหัสคูปองแล้ว กรุณากดใช้คูปองอีกครั้งค่ะ';}});
+$('couponCode').addEventListener('change',()=>{if(selectedCoupon){selectedCoupon=null;couponDiscount=0;renderSummary();$('couponStatus').textContent='เปลี่ยนคูปองแล้ว กรุณากดใช้คูปองอีกครั้งค่ะ';}});
 $('checkoutForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('placeOrderBtn');button.disabled=true;$('checkoutStatus').textContent='กำลังบันทึกคำสั่งซื้อ...';
  try{
