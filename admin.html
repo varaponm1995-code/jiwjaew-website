@@ -446,15 +446,36 @@ async function loadOrders(){
  const {data,error}=await db.from("store_orders").select("*").order("created_at",{ascending:false}).limit(100);
  if(error){$("ordersNotice").textContent="โหลดคำสั่งซื้อไม่สำเร็จ: "+error.message;return;}
  if(!data?.length){$("ordersNotice").textContent="ยังไม่มีคำสั่งซื้อค่ะ";return;}
- $("ordersNotice").textContent="พบคำสั่งซื้อ "+data.length+" รายการ";
+ const orderIds=data.map(order=>order.id);
+ const {data:items,error:itemError}=await db.from("store_order_items").select("order_id,product_name,product_type,quantity,unit_price,line_total").in("order_id",orderIds);
+ const itemsByOrder={};
+ if(items)for(const item of items){(itemsByOrder[item.order_id] ||= []).push(item);}
+ $("ordersNotice").textContent="พบคำสั่งซื้อ "+data.length+" รายการ"+(itemError?" · โหลดรายการสินค้าไม่สำเร็จ: "+itemError.message:"");
+ const money=value=>Number(value||0).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2});
  for(const order of data){
   const card=document.createElement("article");card.className="review-card";
   const h=document.createElement("h3");h.textContent="คำสั่งซื้อ "+(order.order_number||order.id);
-  const meta=document.createElement("p");meta.className="review-meta";meta.textContent="วันที่ "+new Date(order.created_at).toLocaleString("th-TH")+" · ยอด "+Number(order.total_amount||0).toLocaleString("th-TH",{minimumFractionDigits:2})+" บาท";
+  const meta=document.createElement("p");meta.className="review-meta";meta.textContent="วันที่ "+new Date(order.created_at).toLocaleString("th-TH")+" · ยอด "+money(order.total_amount)+" บาท";
   const status=document.createElement("p");status.textContent="สถานะชำระเงิน: "+(order.payment_status||"-")+" · สถานะคำสั่งซื้อ: "+(order.order_status||"-");
   const customer=document.createElement("p");customer.textContent="ผู้รับ: "+(order.recipient_name||"-")+" · โทร: "+(order.recipient_phone||"-");
   const address=document.createElement("p");address.textContent=order.shipping_address?("ที่อยู่: "+order.shipping_address+" "+(order.shipping_postcode||"")):"ไม่มีการจัดส่ง";
   card.append(h,meta,status,customer,address);
+  const itemTitle=document.createElement("h4");itemTitle.textContent="🛍️ รายการสินค้าที่สั่ง";itemTitle.style.cssText="margin:16px 0 8px;color:#995474";card.append(itemTitle);
+  const orderItems=itemsByOrder[order.id]||[];
+  if(orderItems.length){
+   const list=document.createElement("div");list.style.cssText="background:#fff8fb;border:1px solid #f0dce6;border-radius:12px;padding:12px;margin-bottom:12px";
+   orderItems.forEach(item=>{
+    const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #f1e2e9";
+    const name=document.createElement("span");name.textContent=(item.product_name||"สินค้า")+" × "+Number(item.quantity||0)+" ชิ้น"+(item.product_type==="digital"?" · สินค้าดิจิทัล":"");
+    const amount=document.createElement("strong");amount.textContent=money(item.line_total)+" บาท";row.append(name,amount);list.append(row);
+   });
+   const subtotal=document.createElement("p");subtotal.style.cssText="margin:10px 0 4px;text-align:right";subtotal.textContent="ยอดก่อนส่วนลด: "+money(order.subtotal)+" บาท";
+   const discount=document.createElement("p");discount.style.cssText="margin:4px 0;text-align:right;color:#b34e7d";discount.textContent="ส่วนลดคูปอง: -"+money(order.discount_amount)+" บาท"+(order.coupon_code?" ("+order.coupon_code+")":"");
+   const total=document.createElement("p");total.style.cssText="margin:6px 0 0;text-align:right;font-weight:bold;color:#995474";total.textContent="ยอดสุทธิ: "+money(order.total_amount)+" บาท";
+   list.append(subtotal,discount,total);card.append(list);
+  }else{
+   const noItems=document.createElement("p");noItems.className="review-meta";noItems.textContent=itemError?"ไม่สามารถโหลดรายการสินค้าได้ กรุณาตรวจสอบสิทธิ์การอ่านตาราง store_order_items":"ไม่พบรายการสินค้าในคำสั่งซื้อนี้";card.append(noItems);
+  }
   if(order.payment_slip_path){
    const slip=document.createElement("button");slip.type="button";slip.className="btn-soft";slip.textContent="เปิดดูสลิปการชำระเงิน";
    slip.addEventListener("click",async()=>{slip.disabled=true;const {data:signed,error:signedError}=await db.storage.from("payment-slips").createSignedUrl(order.payment_slip_path,300);if(signedError){$("ordersNotice").textContent="เปิดสลิปไม่สำเร็จ: "+signedError.message;slip.disabled=false;return;}window.open(signed.signedUrl,"_blank","noopener");slip.disabled=false;});
