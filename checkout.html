@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff2f7"><title>ยืนยันคำสั่งซื้อ | บ้านจิ๋วแจ๋ว</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:#fff3f8 url("admin-background-v2.png") center top/cover fixed no-repeat;color:#684052}
+.site-header{position:relative;background:rgba(255,253,253,.96)}
+.brand-mark{width:52px;height:52px;overflow:hidden;border-radius:15px;background:#fff2f7;display:grid;place-items:center;flex-shrink:0}
+.brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.checkout-page{max-width:1050px;margin:36px auto 70px;padding:0 18px}
+.checkout-panel{background:#fffdfd;border:1px solid #f0dce6;border-radius:24px;padding:28px;box-shadow:0 8px 24px #6b42530f}
+h1,h2,h3{color:#995474}.checkout-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:22px}
+.checkout-card{border:1px solid #f0dce6;border-radius:18px;padding:20px;background:#fff}
+.field{display:block;margin:12px 0}.field span{display:block;font-weight:600;color:#80516a;margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #e9d3df;border-radius:12px;background:#fffafd;color:#684052;font:inherit}
+.field textarea{min-height:90px;resize:vertical}.muted{color:#887985;font-size:14px;line-height:1.7}
+.order-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f2e4ea}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;color:#995474;padding-top:18px}
+.primary{background:#bd4e7d;color:white;border:0;border-radius:24px;padding:13px 22px;font:inherit;font-weight:700;cursor:pointer}
+.primary:disabled{opacity:.55;cursor:wait}.notice{margin-top:15px;color:#89516d;white-space:pre-line}
+.success{background:#f4fff7;border:1px solid #cce8d4;padding:16px;border-radius:14px;color:#326b45}
+@media(max-width:720px){.checkout-grid{grid-template-columns:1fr}.checkout-panel{padding:18px}}
+</style></head>
+<body>
+<header class="site-header"><div class="header-top"><a class="brand" href="index.html" aria-label="บ้านจิ๋วแจ๋ว หน้าแรก"><span class="brand-mark"><img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว"></span><span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span></a><div class="header-actions"><a class="icon-action" href="shop.html">🛍️ ร้านค้า</a><a class="icon-action" href="account.html">👤 สมาชิก</a></div></div><nav class="bottom-nav"><a href="index.html">หน้าแรก</a><a href="shop.html">ร้านค้า</a><a href="activities.html">กิจกรรม</a><a href="account.html">บัญชีสมาชิก</a></nav></header>
+<main class="checkout-page"><section class="checkout-panel">
+<h1>💗 ยืนยันคำสั่งซื้อ</h1><p class="muted">ตรวจสอบสินค้าและกรอกข้อมูลให้ครบถ้วนก่อนส่งคำสั่งซื้อค่ะ</p>
+<div id="checkoutResult" aria-live="polite"></div>
+<div class="checkout-grid" id="checkoutContent">
+<section class="checkout-card"><h2>ข้อมูลผู้สั่งซื้อ</h2>
+<form id="checkoutForm">
+<div id="shippingFields">
+<label class="field"><span>ชื่อผู้รับสินค้า *</span><input id="recipientName" maxlength="150" autocomplete="name"></label>
+<label class="field"><span>เบอร์โทรศัพท์ *</span><input id="recipientPhone" maxlength="30" autocomplete="tel" inputmode="tel"></label>
+<label class="field"><span>ที่อยู่จัดส่ง *</span><textarea id="shippingAddress" maxlength="1000" autocomplete="street-address"></textarea></label>
+<label class="field"><span>รหัสไปรษณีย์ *</span><input id="shippingPostcode" maxlength="10" inputmode="numeric" autocomplete="postal-code"></label>
+</div>
+<label class="field"><span>วิธีชำระเงิน</span><select id="paymentMethod"><option value="promptpay">พร้อมเพย์ / QR</option><option value="bank_transfer">โอนเงินผ่านธนาคาร</option></select></label>
+<label class="field"><span>หมายเหตุเพิ่มเติม (ถ้ามี)</span><textarea id="customerNote" maxlength="1000" placeholder="ระบุรายละเอียดเพิ่มเติม"></textarea></label>
+<button class="primary" id="placeOrderBtn" type="submit">ยืนยันคำสั่งซื้อ</button>
+<p class="notice" id="checkoutStatus" role="status"></p>
+</form></section>
+<aside class="checkout-card"><h2>สรุปรายการสินค้า</h2><div id="orderItems"></div><div class="total"><span>ยอดรวม</span><span id="orderTotal">0.00 บาท</span></div><p class="muted">ยอดนี้ยังไม่รวมค่าจัดส่ง (หากมี) และส่วนลดคูปองจะเพิ่มในขั้นตอนถัดไปค่ะ</p></aside>
+</div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{'use strict';
+const PROJECT_URL='https://yvkabslbsfxkdsearcxx.supabase.co',PUBLISHABLE_KEY='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
+const $=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const readCart=()=>{try{return JSON.parse(localStorage.getItem('jiwjaew_cart')||'[]')}catch(_){return[]}};
+const cart=readCart(),db=window.supabase.createClient(PROJECT_URL,PUBLISHABLE_KEY);
+let sessionUser=null,products=[];
+const physical=cart.some(x=>x.product_type!=='digital');
+$('shippingFields').hidden=!physical;
+function renderSummary(){
+ const root=$('orderItems');root.replaceChildren();let total=0;
+ cart.forEach(item=>{const line=document.createElement('div');line.className='order-line';const name=document.createElement('span');name.textContent=item.name+' × '+item.quantity;const amount=document.createElement('strong');const subtotal=Number(item.price)*Number(item.quantity);total+=subtotal;amount.textContent=money(subtotal)+' บาท';line.append(name,amount);root.append(line)});
+ $('orderTotal').textContent=money(total)+' บาท';
+}
+function finish(message,number){
+ $('checkoutContent').hidden=true;const box=document.createElement('div');box.className='success';
+ const h=document.createElement('h2');h.textContent='ส่งคำสั่งซื้อเรียบร้อยแล้วค่ะ 🌷';
+ const p=document.createElement('p');p.textContent='เลขที่คำสั่งซื้อ: '+number;
+ const detail=document.createElement('p');detail.textContent=message;
+ const link=document.createElement('a');link.href='shop.html';link.className='primary';link.textContent='กลับไปเลือกซื้อสินค้า';
+ box.append(h,p,detail,link);$('checkoutResult').append(box);
+ localStorage.removeItem('jiwjaew_cart');
+}
+async function init(){
+ if(!cart.length){$('checkoutContent').hidden=true;$('checkoutStatus').textContent='ไม่มีสินค้าในตะกร้า กรุณากลับไปเลือกสินค้าก่อนค่ะ';return;}
+ const {data,error}=await db.auth.getSession();if(error||!data.session){window.location.replace('account.html?next=cart.html');return;}sessionUser=data.session.user;
+ const ids=cart.map(x=>x.id);
+ const result=await db.from('products').select('id,name,price,stock,product_type,is_active').in('id',ids);
+ if(result.error){$('checkoutStatus').textContent='ตรวจสอบสินค้าไม่สำเร็จ: '+result.error.message;return;}
+ products=result.data||[];
+ if(products.length!==cart.length){$('checkoutStatus').textContent='มีสินค้าบางรายการไม่พร้อมจำหน่าย กรุณากลับไปตรวจสอบตะกร้าค่ะ';$('placeOrderBtn').disabled=true;return;}
+ const byId=new Map(products.map(p=>[p.id,p]));
+ for(const item of cart){const p=byId.get(item.id);if(!p||!p.is_active||(p.product_type!=='digital'&&Number(p.stock)<Number(item.quantity))){$('checkoutStatus').textContent='สินค้า '+(p?.name||item.name)+' มีจำนวนไม่เพียงพอหรือปิดการขายแล้วค่ะ';$('placeOrderBtn').disabled=true;return;}item.name=p.name;item.price=Number(p.price);item.product_type=p.product_type;}
+ renderSummary();$('shippingFields').hidden=!cart.some(x=>x.product_type==='physical');
+}
+$('checkoutForm').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('placeOrderBtn');button.disabled=true;$('checkoutStatus').textContent='กำลังบันทึกคำสั่งซื้อ...';
+ try{
+  if(!sessionUser)throw new Error('กรุณาเข้าสู่ระบบสมาชิกก่อนค่ะ');
+  const hasPhysical=cart.some(x=>x.product_type==='physical');
+  const recipientName=hasPhysical?$('recipientName').value.trim():null;
+  const recipientPhone=hasPhysical?$('recipientPhone').value.trim():null;
+  const shippingAddress=hasPhysical?$('shippingAddress').value.trim():null;
+  const shippingPostcode=hasPhysical?$('shippingPostcode').value.trim():null;
+  if(hasPhysical&&(!recipientName||!recipientPhone||!shippingAddress||!shippingPostcode))throw new Error('กรุณากรอกชื่อผู้รับ เบอร์โทร ที่อยู่ และรหัสไปรษณีย์ให้ครบค่ะ');
+  const subtotal=cart.reduce((sum,item)=>sum+Number(item.price)*Number(item.quantity),0);
+  const orderNumber='BJJ-'+Date.now().toString()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  const {data:order,error:orderError}=await db.from('store_orders').insert({
+   user_id:sessionUser.id,order_number:orderNumber,recipient_name:recipientName,recipient_phone:recipientPhone,
+   shipping_address:shippingAddress,shipping_postcode:shippingPostcode,subtotal,discount_amount:0,total_amount:subtotal,
+   payment_method:$('paymentMethod').value,order_status:'pending_payment',payment_status:'unpaid',
+   customer_note:$('customerNote').value.trim()||null
+  }).select('id,order_number').single();
+  if(orderError)throw orderError;
+  const rows=cart.map(item=>({order_id:order.id,product_id:item.id,product_name:item.name,product_type:item.product_type,quantity:Number(item.quantity),unit_price:Number(item.price),line_total:Number(item.price)*Number(item.quantity)}));
+  const {error:itemError}=await db.from('store_order_items').insert(rows);
+  if(itemError)throw new Error('สร้างเลขคำสั่งซื้อแล้ว แต่บันทึกรายการสินค้าไม่สำเร็จ กรุณาติดต่อผู้ดูแลพร้อมเลขที่ '+orderNumber+' ('+itemError.message+')');
+  finish('สถานะ: รอชำระเงินและตรวจสอบโดยผู้ดูแลบ้านจิ๋วแจ๋วค่ะ',orderNumber);
+ }catch(err){$('checkoutStatus').textContent='ยังไม่สามารถส่งคำสั่งซื้อได้: '+(err.message||'กรุณาลองใหม่ค่ะ');button.disabled=false;}
+});
+init();
+})();
+</script></body></html>
