@@ -59,13 +59,37 @@ function renderSummary(){
  cart.forEach(item=>{const line=document.createElement('div');line.className='order-line';const name=document.createElement('span');name.textContent=item.name+' × '+item.quantity;const amount=document.createElement('strong');const subtotal=Number(item.price)*Number(item.quantity);total+=subtotal;amount.textContent=money(subtotal)+' บาท';line.append(name,amount);root.append(line)});
  $('orderTotal').textContent=money(total)+' บาท';
 }
-function finish(message,number){
+async function finish(message,number,total,paymentMethod){
  $('checkoutContent').hidden=true;const box=document.createElement('div');box.className='success';
  const h=document.createElement('h2');h.textContent='ส่งคำสั่งซื้อเรียบร้อยแล้วค่ะ 🌷';
  const p=document.createElement('p');p.textContent='เลขที่คำสั่งซื้อ: '+number;
  const detail=document.createElement('p');detail.textContent=message;
+ const payment=document.createElement('section');payment.className='payment-box';
+ const title=document.createElement('h3');title.textContent='💳 ชำระเงินสำหรับคำสั่งซื้อนี้';
+ const amount=document.createElement('p');amount.className='payment-amount';amount.textContent='ยอดที่ต้องชำระ '+money(total)+' บาท';
+ payment.append(title,amount);
+ const {data:settings,error:settingsError}=await db.from('payment_settings').select('promptpay_qr_url,bank_name,account_name,account_number,instructions,is_enabled').eq('id',true).maybeSingle();
+ if(settingsError){
+  const warning=document.createElement('p');warning.className='payment-details';warning.textContent='ไม่สามารถโหลดข้อมูลการชำระเงินได้ในขณะนี้ กรุณาติดต่อผู้ดูแลบ้านจิ๋วแจ๋ว';payment.append(warning);
+ }else if(!settings||!settings.is_enabled){
+  const warning=document.createElement('p');warning.className='payment-details';warning.textContent='ขณะนี้ยังไม่เปิดช่องทางชำระเงิน กรุณาติดต่อผู้ดูแลบ้านจิ๋วแจ๋ว';payment.append(warning);
+ }else if(paymentMethod==='promptpay'){
+  if(settings.promptpay_qr_url){
+   const instruction=document.createElement('p');instruction.className='payment-details';instruction.textContent='สแกน QR พร้อมเพย์ด้านล่างเพื่อชำระเงินตามยอดที่แสดงค่ะ';
+   const qr=document.createElement('img');qr.className='payment-qr';qr.src=settings.promptpay_qr_url;qr.alt='QR พร้อมเพย์สำหรับชำระเงิน';
+   payment.append(instruction,qr);
+  }else{
+   const warning=document.createElement('p');warning.className='payment-details';warning.textContent='ยังไม่มีรูป QR พร้อมเพย์ กรุณาติดต่อผู้ดูแลบ้านจิ๋วแจ๋ว';payment.append(warning);
+  }
+ }else{
+  const bank=document.createElement('p');bank.className='payment-details';
+  bank.textContent='กรุณาโอนเงินตามยอดที่แสดงไปยังบัญชีนี้\\nธนาคาร: '+(settings.bank_name||'-')+'\\nชื่อบัญชี: '+(settings.account_name||'-')+'\\nเลขที่บัญชี: '+(settings.account_number||'-');
+  payment.append(bank);
+ }
+ if(settings?.instructions){const note=document.createElement('p');note.className='payment-details';note.textContent=settings.instructions;payment.append(note);}
+ const slipNote=document.createElement('p');slipNote.className='muted';slipNote.textContent='หลังชำระเงินแล้ว กรุณาเก็บหลักฐานการโอนเงินไว้ และแนบสลิปในขั้นตอนที่ระบบเปิดให้ใช้งานค่ะ';payment.append(slipNote);
  const link=document.createElement('a');link.href='shop.html';link.className='primary';link.textContent='กลับไปเลือกซื้อสินค้า';
- box.append(h,p,detail,link);$('checkoutResult').append(box);
+ box.append(h,p,detail,payment,link);$('checkoutResult').append(box);
  localStorage.removeItem('jiwjaew_cart');
 }
 async function init(){
@@ -102,7 +126,7 @@ $('checkoutForm').addEventListener('submit',async e=>{
   const rows=cart.map(item=>({order_id:order.id,product_id:item.id,product_name:item.name,product_type:item.product_type,quantity:Number(item.quantity),unit_price:Number(item.price),line_total:Number(item.price)*Number(item.quantity)}));
   const {error:itemError}=await db.from('store_order_items').insert(rows);
   if(itemError)throw new Error('สร้างเลขคำสั่งซื้อแล้ว แต่บันทึกรายการสินค้าไม่สำเร็จ กรุณาติดต่อผู้ดูแลพร้อมเลขที่ '+orderNumber+' ('+itemError.message+')');
-  finish('สถานะ: รอชำระเงินและตรวจสอบโดยผู้ดูแลบ้านจิ๋วแจ๋วค่ะ',orderNumber);
+  await finish('สถานะ: รอชำระเงินและตรวจสอบโดยผู้ดูแลบ้านจิ๋วแจ๋วค่ะ',orderNumber,subtotal,$('paymentMethod').value);
  }catch(err){$('checkoutStatus').textContent='ยังไม่สามารถส่งคำสั่งซื้อได้: '+(err.message||'กรุณาลองใหม่ค่ะ');button.disabled=false;}
 });
 init();
