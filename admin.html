@@ -483,7 +483,7 @@ async function loadOrders(){
   }else{const noSlip=document.createElement("p");noSlip.className="review-meta";noSlip.textContent="ยังไม่มีการแนบหลักฐานการชำระเงิน";card.append(noSlip);}
   if(order.payment_status==="pending_review"){
    const approve=document.createElement("button");approve.type="button";approve.className="btn-approve";approve.textContent="ยืนยันได้รับชำระเงินแล้ว";
-   approve.addEventListener("click",async()=>{if(!confirm("ยืนยันว่าตรวจสอบยอดเงินและสลิปของคำสั่งซื้อนี้ถูกต้องแล้วใช่หรือไม่?"))return;approve.disabled=true;const {error:updateError}=await db.from("store_orders").update({payment_status:"paid",order_status:"processing",updated_at:new Date().toISOString()}).eq("id",order.id);if(updateError){$("ordersNotice").textContent="อัปเดตสถานะไม่สำเร็จ: "+updateError.message;approve.disabled=false;return;}$("ordersNotice").textContent="ยืนยันการชำระเงินเรียบร้อยแล้วค่ะ";await loadOrders();});
+   approve.addEventListener("click",async()=>{if(!confirm("ยืนยันว่าตรวจสอบยอดเงินและสลิปของคำสั่งซื้อนี้ถูกต้องแล้วใช่หรือไม่? ระบบจะตัดสต็อกสินค้าจริงตามจำนวนที่สั่งด้วยค่ะ"))return;approve.disabled=true;approve.textContent="กำลังยืนยัน...";const {data:updateResult,error:updateError}=await db.rpc("approve_store_order_payment",{p_order_id:order.id});if(updateError||updateResult!==true){$("ordersNotice").textContent="ยืนยันไม่สำเร็จ: "+(updateError?.message||"ระบบไม่ได้ยืนยันคำสั่งซื้อ กรุณารีเฟรชและตรวจสอบอีกครั้ง");approve.disabled=false;approve.textContent="ยืนยันได้รับชำระเงินแล้ว";return;}$("ordersNotice").textContent="ยืนยันการชำระเงินและตัดสต็อกเรียบร้อยแล้วค่ะ";await loadOrders();});
    card.append(approve);
   }
   box.append(card);
