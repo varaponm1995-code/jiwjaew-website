@@ -139,6 +139,16 @@
         ? 'ดาวน์โหลดสินค้าได้หลังชำระเงินและตรวจสอบเรียบร้อย'
         : (Number(product.stock || 0) > 0 ? 'คงเหลือ ' + product.stock + ' ชิ้น' : 'สินค้าหมดชั่วคราว');
       info.append(stock);
+
+      const addButton = document.createElement('button');
+      addButton.type = 'button';
+      addButton.className = 'shop-add-to-cart';
+      const canBuy = product.product_type === 'digital' || Number(product.stock || 0) > 0;
+      addButton.textContent = canBuy ? '🛒 เพิ่มลงตะกร้า' : 'สินค้าหมด';
+      addButton.disabled = !canBuy;
+      addButton.addEventListener('click', () => addToCart(product));
+      info.append(addButton);
+
       card.append(info);
       root.append(card);
     });
