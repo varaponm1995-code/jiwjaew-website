@@ -5,7 +5,11 @@
 <meta name="theme-color" content="#fff2f7"><title>ตะกร้าสินค้า | บ้านจิ๋วแจ๋ว</title>
 <link rel="stylesheet" href="style.css">
 <style>
-body{background:#fff4f8;color:#684052} .cart-page{max-width:900px;margin:38px auto 70px;padding:0 18px}
+body{background:#fff3f8 url("admin-background-v2.png") center top/cover fixed no-repeat;color:#684052}
+.site-header{position:relative;background:rgba(255,253,253,.97)}
+.brand-mark{width:52px;height:52px;overflow:hidden;border-radius:15px;background:#fff2f7;display:grid;place-items:center;flex-shrink:0}
+.brand-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.cart-page{max-width:1100px;margin:38px auto 70px;padding:0 18px}
 .cart-panel{background:#fffdfd;border:1px solid #f0dce6;border-radius:24px;padding:26px;box-shadow:0 8px 24px #6b42530f}
 h1,h2{color:#995474}.cart-item{display:grid;grid-template-columns:90px 1fr auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid #f2e4ea}
 .cart-item img{width:90px;height:90px;object-fit:contain;background:#fff6fa;border-radius:14px}
@@ -17,7 +21,7 @@ h1,h2{color:#995474}.cart-item{display:grid;grid-template-columns:90px 1fr auto;
 @media(max-width:600px){.cart-item{grid-template-columns:70px 1fr}.cart-item img{width:70px;height:70px}.cart-item .remove{grid-column:2;justify-self:start}.cart-panel{padding:18px}}
 </style></head>
 <body>
-<header class="site-header"><div class="header-top"><a class="brand" href="index.html"><span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span></a><div class="header-actions"><a class="icon-action" href="shop.html">🛍️ ร้านค้า</a><a class="icon-action" href="account.html">👤 สมาชิก</a></div></div>
+<header class="site-header"><div class="header-top"><a class="brand" href="index.html" aria-label="บ้านจิ๋วแจ๋ว หน้าแรก"><span class="brand-mark"><img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว"></span><span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span></a><div class="header-actions"><a class="icon-action" href="shop.html">🛍️ ร้านค้า</a><a class="icon-action" href="account.html">👤 สมาชิก</a></div></div>
 <nav class="bottom-nav"><a href="index.html">หน้าแรก</a><a href="shop.html">ร้านค้า</a><a href="activities.html">กิจกรรม</a><a href="account.html">บัญชีสมาชิก</a></nav></header>
 <main class="cart-page"><section class="cart-panel"><h1>🛒 ตะกร้าสินค้าของฉัน</h1><p class="muted">ตรวจสอบรายการและจำนวนสินค้าก่อนดำเนินการต่อค่ะ</p><div id="cartItems" aria-live="polite"></div><div id="cartSummary"></div><div class="actions"><a class="primary" href="shop.html">เลือกซื้อสินค้าต่อ</a><button class="primary" id="checkoutBtn" type="button">ดำเนินการสั่งซื้อ</button></div><p id="cartStatus" class="muted" role="status"></p></section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
