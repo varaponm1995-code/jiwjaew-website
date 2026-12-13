@@ -486,6 +486,32 @@ async function loadOrders(){
    approve.addEventListener("click",async()=>{if(!confirm("ยืนยันว่าตรวจสอบยอดเงินและสลิปของคำสั่งซื้อนี้ถูกต้องแล้วใช่หรือไม่? ระบบจะตัดสต็อกสินค้าจริงตามจำนวนที่สั่งด้วยค่ะ"))return;approve.disabled=true;approve.textContent="กำลังยืนยัน...";const {data:updateResult,error:updateError}=await db.rpc("approve_store_order_payment",{p_order_id:order.id});if(updateError||updateResult!==true){$("ordersNotice").textContent="ยืนยันไม่สำเร็จ: "+(updateError?.message||"ระบบไม่ได้ยืนยันคำสั่งซื้อ กรุณารีเฟรชและตรวจสอบอีกครั้ง");approve.disabled=false;approve.textContent="ยืนยันได้รับชำระเงินแล้ว";return;}$("ordersNotice").textContent="ยืนยันการชำระเงินและตัดสต็อกเรียบร้อยแล้วค่ะ";await loadOrders();});
    card.append(approve);
   }
+  const hasPhysicalItems=orderItems.some(item=>item.product_type!=="digital");
+  if(order.payment_status==="paid" && hasPhysicalItems){
+   const shippingBox=document.createElement("div");
+   shippingBox.style.cssText="margin-top:14px;padding:14px;border:1px solid #ead5df;border-radius:12px;background:#fff8fb";
+   const shippingTitle=document.createElement("h4");shippingTitle.textContent="📦 ข้อมูลการจัดส่ง";shippingTitle.style.cssText="margin:0 0 10px;color:#995474";
+   const companyLabel=document.createElement("label");companyLabel.textContent="บริษัทขนส่ง";companyLabel.style.cssText="display:block;margin:8px 0 4px;font-weight:600";
+   const companyInput=document.createElement("input");companyInput.type="text";companyInput.maxLength=100;companyInput.placeholder="เช่น ไปรษณีย์ไทย, Flash Express, Kerry";companyInput.value=order.shipping_company||"";companyInput.style.cssText="width:100%;padding:10px;border:1px solid #e5cbd8;border-radius:10px;font:inherit";
+   const trackingLabel=document.createElement("label");trackingLabel.textContent="เลขพัสดุ";trackingLabel.style.cssText="display:block;margin:8px 0 4px;font-weight:600";
+   const trackingInput=document.createElement("input");trackingInput.type="text";trackingInput.maxLength=120;trackingInput.placeholder="กรอกเลขพัสดุ";trackingInput.value=order.tracking_number||"";trackingInput.style.cssText=companyInput.style.cssText;
+   const urlLabel=document.createElement("label");urlLabel.textContent="ลิงก์ติดตามพัสดุ (ถ้ามี)";urlLabel.style.cssText="display:block;margin:8px 0 4px;font-weight:600";
+   const urlInput=document.createElement("input");urlInput.type="url";urlInput.maxLength=1000;urlInput.placeholder="https://...";urlInput.value=order.tracking_url||"";urlInput.style.cssText=companyInput.style.cssText;
+   const shipButton=document.createElement("button");shipButton.type="button";shipButton.className="btn-approve";shipButton.style.marginTop="12px";shipButton.textContent=order.order_status==="shipped"?"บันทึกข้อมูลจัดส่ง":"ยืนยันการจัดส่งสินค้า";
+   const shippingNote=document.createElement("p");shippingNote.className="review-meta";shippingNote.textContent=order.order_status==="shipped"?"สถานะ: จัดส่งแล้ว"+(order.shipped_at?" · "+new Date(order.shipped_at).toLocaleString("th-TH"):""):"กรอกบริษัทขนส่งและเลขพัสดุ แล้วกดยืนยันเพื่อแจ้งลูกค้าค่ะ";
+   shipButton.addEventListener("click",async()=>{
+    const company=companyInput.value.trim(),tracking=trackingInput.value.trim(),trackingUrl=urlInput.value.trim();
+    if(!company||!tracking){shippingNote.textContent="กรุณากรอกบริษัทขนส่งและเลขพัสดุให้ครบค่ะ";return;}
+    if(trackingUrl){try{const parsed=new URL(trackingUrl);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}catch{shippingNote.textContent="กรุณากรอกลิงก์ติดตามพัสดุที่ขึ้นต้นด้วย http:// หรือ https:// ค่ะ";return;}}
+    shipButton.disabled=true;shipButton.textContent="กำลังบันทึก...";
+    const {error:shipError}=await db.from("store_orders").update({shipping_company:company,tracking_number:tracking,tracking_url:trackingUrl||null,order_status:"shipped",shipped_at:order.shipped_at||new Date().toISOString()}).eq("id",order.id);
+    if(shipError){shippingNote.textContent="บันทึกข้อมูลจัดส่งไม่สำเร็จ: "+shipError.message;shipButton.disabled=false;shipButton.textContent="ลองบันทึกอีกครั้ง";return;}
+    $("ordersNotice").textContent="บันทึกข้อมูลจัดส่งแล้วค่ะ ระบบแจ้งเตือนสมาชิกเรียบร้อย";
+    await loadOrders();
+   });
+   shippingBox.append(shippingTitle,companyLabel,companyInput,trackingLabel,trackingInput,urlLabel,urlInput,shipButton,shippingNote);
+   card.append(shippingBox);
+  }
   box.append(card);
  }
 }
