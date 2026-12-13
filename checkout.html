@@ -59,7 +59,7 @@ function renderSummary(){
  cart.forEach(item=>{const line=document.createElement('div');line.className='order-line';const name=document.createElement('span');name.textContent=item.name+' × '+item.quantity;const amount=document.createElement('strong');const subtotal=Number(item.price)*Number(item.quantity);total+=subtotal;amount.textContent=money(subtotal)+' บาท';line.append(name,amount);root.append(line)});
  $('orderTotal').textContent=money(total)+' บาท';
 }
-async function finish(message,number,total,paymentMethod){
+async function finish(message,number,total,paymentMethod,orderId){
  $('checkoutContent').hidden=true;const box=document.createElement('div');box.className='success';
  const h=document.createElement('h2');h.textContent='ส่งคำสั่งซื้อเรียบร้อยแล้วค่ะ 🌷';
  const p=document.createElement('p');p.textContent='เลขที่คำสั่งซื้อ: '+number;
@@ -87,7 +87,17 @@ async function finish(message,number,total,paymentMethod){
   payment.append(bank);
  }
  if(settings?.instructions){const note=document.createElement('p');note.className='payment-details';note.textContent=settings.instructions;payment.append(note);}
- const slipNote=document.createElement('p');slipNote.className='muted';slipNote.textContent='หลังชำระเงินแล้ว กรุณาเก็บหลักฐานการโอนเงินไว้ และแนบสลิปในขั้นตอนที่ระบบเปิดให้ใช้งานค่ะ';payment.append(slipNote);
+ const slipNote=document.createElement('p');slipNote.className='muted';slipNote.textContent='หลังชำระเงินแล้ว กรุณาแนบสลิปด้านล่างเพื่อให้แอดมินตรวจสอบค่ะ';payment.append(slipNote);
+ const slipForm=document.createElement('div');slipForm.style.cssText='margin-top:14px;padding:14px;border:1px dashed #d9a9bf;border-radius:14px;background:#fff';
+ const slipLabel=document.createElement('label');slipLabel.textContent='📎 แนบหลักฐานการชำระเงิน (JPG, PNG หรือ WEBP ไม่เกิน 5 MB)';slipLabel.style.cssText='display:block;font-weight:700;margin-bottom:8px';
+ const slipInput=document.createElement('input');slipInput.type='file';slipInput.accept='image/jpeg,image/png,image/webp';slipInput.style.cssText='display:block;width:100%;margin:8px 0';
+ const slipPreview=document.createElement('img');slipPreview.alt='ตัวอย่างสลิป';slipPreview.style.cssText='display:none;width:min(100%,220px);max-height:260px;object-fit:contain;margin:10px auto;border:1px solid #ead5df;border-radius:10px;background:white';
+ const slipButton=document.createElement('button');slipButton.type='button';slipButton.className='primary';slipButton.textContent='ส่งหลักฐานการชำระเงิน';slipButton.style.cssText='margin-top:8px';
+ const slipStatus=document.createElement('p');slipStatus.className='muted';slipStatus.setAttribute('role','status');
+ let selectedSlip=null;
+ slipInput.addEventListener('change',()=>{selectedSlip=slipInput.files?.[0]||null;slipPreview.style.display='none';if(!selectedSlip){slipStatus.textContent='';return;}if(!['image/jpeg','image/png','image/webp'].includes(selectedSlip.type)||selectedSlip.size>5*1024*1024){selectedSlip=null;slipInput.value='';slipStatus.textContent='กรุณาเลือกไฟล์ JPG, PNG หรือ WEBP ขนาดไม่เกิน 5 MB';return;}slipPreview.src=URL.createObjectURL(selectedSlip);slipPreview.style.display='block';slipStatus.textContent='เลือกรูปสลิปแล้ว ตรวจสอบภาพก่อนกดส่งได้เลยค่ะ';});
+ slipButton.addEventListener('click',async()=>{if(!selectedSlip){slipStatus.textContent='กรุณาเลือกรูปสลิปก่อนค่ะ';return;}slipButton.disabled=true;slipStatus.textContent='กำลังอัปโหลดหลักฐาน...';try{const ext=selectedSlip.type==='image/png'?'png':selectedSlip.type==='image/webp'?'webp':'jpg';const path=sessionUser.id+'/'+orderId+'/'+Date.now()+'.'+ext;const {error:uploadError}=await db.storage.from('payment-slips').upload(path,selectedSlip,{contentType:selectedSlip.type,upsert:false});if(uploadError)throw uploadError;const {data:submitted,error:submitError}=await db.rpc('submit_payment_slip',{p_order_id:orderId,p_path:path});if(submitError)throw submitError;if(!submitted)throw new Error('ระบบไม่สามารถรับสลิปได้ กรุณาตรวจสอบว่าคำสั่งซื้อนี้ยังรอชำระเงินอยู่');slipStatus.textContent='ส่งหลักฐานเรียบร้อยแล้วค่ะ 🌷 สถานะ: รอแอดมินตรวจสอบ';slipButton.textContent='ส่งหลักฐานแล้ว';slipInput.disabled=true;slipButton.disabled=true;}catch(err){slipStatus.textContent='ส่งหลักฐานไม่สำเร็จ: '+(err.message||'กรุณาลองใหม่ค่ะ');slipButton.disabled=false;}});
+ slipForm.append(slipLabel,slipInput,slipPreview,slipButton,slipStatus);payment.append(slipForm);
  const link=document.createElement('a');link.href='shop.html';link.className='primary';link.textContent='กลับไปเลือกซื้อสินค้า';
  box.append(h,p,detail,payment,link);$('checkoutResult').append(box);
  localStorage.removeItem('jiwjaew_cart');
@@ -126,7 +136,7 @@ $('checkoutForm').addEventListener('submit',async e=>{
   const rows=cart.map(item=>({order_id:order.id,product_id:item.id,product_name:item.name,product_type:item.product_type,quantity:Number(item.quantity),unit_price:Number(item.price),line_total:Number(item.price)*Number(item.quantity)}));
   const {error:itemError}=await db.from('store_order_items').insert(rows);
   if(itemError)throw new Error('สร้างเลขคำสั่งซื้อแล้ว แต่บันทึกรายการสินค้าไม่สำเร็จ กรุณาติดต่อผู้ดูแลพร้อมเลขที่ '+orderNumber+' ('+itemError.message+')');
-  await finish('สถานะ: รอชำระเงินและตรวจสอบโดยผู้ดูแลบ้านจิ๋วแจ๋วค่ะ',orderNumber,subtotal,$('paymentMethod').value);
+  await finish('สถานะ: รอชำระเงินและตรวจสอบโดยผู้ดูแลบ้านจิ๋วแจ๋วค่ะ',orderNumber,subtotal,$('paymentMethod').value,order.id);
  }catch(err){$('checkoutStatus').textContent='ยังไม่สามารถส่งคำสั่งซื้อได้: '+(err.message||'กรุณาลองใหม่ค่ะ');button.disabled=false;}
 });
 init();
