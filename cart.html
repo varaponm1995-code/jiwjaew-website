@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff2f7"><title>ตะกร้าสินค้า | บ้านจิ๋วแจ๋ว</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:#fff4f8;color:#684052} .cart-page{max-width:900px;margin:38px auto 70px;padding:0 18px}
+.cart-panel{background:#fffdfd;border:1px solid #f0dce6;border-radius:24px;padding:26px;box-shadow:0 8px 24px #6b42530f}
+h1,h2{color:#995474}.cart-item{display:grid;grid-template-columns:90px 1fr auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid #f2e4ea}
+.cart-item img{width:90px;height:90px;object-fit:contain;background:#fff6fa;border-radius:14px}
+.cart-item h3{margin:0 0 6px;color:#995474}.muted{color:#887985;font-size:14px}
+.qty{display:flex;align-items:center;gap:10px;margin-top:10px}.qty button,.remove{border:1px solid #efd8e3;background:#fff5f9;color:#995474;border-radius:18px;padding:6px 12px;cursor:pointer}
+.summary{display:flex;justify-content:space-between;align-items:center;margin-top:22px;font-size:20px;font-weight:700;color:#995474}
+.primary{display:inline-block;margin-top:18px;background:#bd4e7d;color:white;text-decoration:none;border:0;border-radius:24px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer}
+.empty{text-align:center;padding:36px 12px;color:#887985}.actions{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:600px){.cart-item{grid-template-columns:70px 1fr}.cart-item img{width:70px;height:70px}.cart-item .remove{grid-column:2;justify-self:start}.cart-panel{padding:18px}}
+</style></head>
+<body>
+<header class="site-header"><div class="header-top"><a class="brand" href="index.html"><span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span></a><div class="header-actions"><a class="icon-action" href="shop.html">🛍️ ร้านค้า</a><a class="icon-action" href="account.html">👤 สมาชิก</a></div></div>
+<nav class="bottom-nav"><a href="index.html">หน้าแรก</a><a href="shop.html">ร้านค้า</a><a href="activities.html">กิจกรรม</a><a href="account.html">บัญชีสมาชิก</a></nav></header>
+<main class="cart-page"><section class="cart-panel"><h1>🛒 ตะกร้าสินค้าของฉัน</h1><p class="muted">ตรวจสอบรายการและจำนวนสินค้าก่อนดำเนินการต่อค่ะ</p><div id="cartItems" aria-live="polite"></div><div id="cartSummary"></div><div class="actions"><a class="primary" href="shop.html">เลือกซื้อสินค้าต่อ</a><button class="primary" id="checkoutBtn" type="button">ดำเนินการสั่งซื้อ</button></div><p id="cartStatus" class="muted" role="status"></p></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{'use strict';
+const key='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca',url='https://yvkabslbsfxkdsearcxx.supabase.co';
+const list=document.getElementById('cartItems'),summary=document.getElementById('cartSummary'),status=document.getElementById('cartStatus');
+const money=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const read=()=>{try{return JSON.parse(localStorage.getItem('jiwjaew_cart')||'[]')}catch(_){return[]}};
+const save=items=>localStorage.setItem('jiwjaew_cart',JSON.stringify(items));
+function render(){
+ const items=read();list.replaceChildren();summary.replaceChildren();
+ if(!items.length){const p=document.createElement('div');p.className='empty';p.textContent='ยังไม่มีสินค้าในตะกร้าค่ะ';list.append(p);return;}
+ items.forEach(item=>{
+  const row=document.createElement('article');row.className='cart-item';
+  const img=document.createElement('img');img.src=item.image_url||'';img.alt=item.name;if(!item.image_url)img.style.visibility='hidden';
+  const detail=document.createElement('div');const title=document.createElement('h3');title.textContent=item.name;
+  const price=document.createElement('div');price.className='muted';price.textContent=money(item.price)+' บาท · '+(item.product_type==='digital'?'สินค้าดิจิทัล':'สินค้าจัดส่งจริง');
+  const qty=document.createElement('div');qty.className='qty';
+  const minus=document.createElement('button');minus.textContent='−';minus.setAttribute('aria-label','ลดจำนวน');
+  const count=document.createElement('span');count.textContent=item.quantity;
+  const plus=document.createElement('button');plus.textContent='+';plus.setAttribute('aria-label','เพิ่มจำนวน');
+  minus.addEventListener('click',()=>change(item.id,-1));plus.addEventListener('click',()=>change(item.id,1));qty.append(minus,count,plus);detail.append(title,price,qty);
+  const remove=document.createElement('button');remove.className='remove';remove.textContent='นำออก';remove.addEventListener('click',()=>{save(read().filter(x=>x.id!==item.id));render()});
+  row.append(img,detail,remove);list.append(row);
+ });
+ const total=items.reduce((sum,item)=>sum+Number(item.price)*Number(item.quantity),0);
+ const box=document.createElement('div');box.className='summary';const label=document.createElement('span');label.textContent='ยอดรวม';const amount=document.createElement('span');amount.textContent=money(total)+' บาท';box.append(label,amount);summary.append(box);
+}
+function change(id,delta){const items=read();const item=items.find(x=>x.id===id);if(!item)return;item.quantity=Math.max(1,Math.min(99,item.quantity+delta));save(items);render();}
+document.getElementById('checkoutBtn').addEventListener('click',async()=>{
+ status.textContent='';if(!read().length){status.textContent='กรุณาเลือกสินค้าก่อนค่ะ';return;}
+ const db=window.supabase.createClient(url,key);const {data,error}=await db.auth.getSession();
+ if(error){status.textContent='ตรวจสอบบัญชีไม่สำเร็จ กรุณาลองใหม่ค่ะ';return;}
+ if(!data.session){status.textContent='กรุณาเข้าสู่ระบบสมาชิกก่อนสั่งซื้อค่ะ';window.location.href='account.html?next=cart.html';return;}
+ status.textContent='ตะกร้าพร้อมแล้วค่ะ ขั้นตอนยืนยันคำสั่งซื้อและชำระเงินจะเปิดให้ใช้งานในขั้นตอนถัดไป';
+});
+render();
+})();
+</script></body></html>
