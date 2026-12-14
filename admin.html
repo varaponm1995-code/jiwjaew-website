@@ -415,19 +415,22 @@ async function loadOverview(){
 function moneyTHB(value){return Number(value||0).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function localDateKey(date){const d=new Date(date);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 async function getRevenueData(){
- const [manualRes,ordersRes]=await Promise.all([
+ const [manualRes,ordersRes,supportRes]=await Promise.all([
   db.from("manual_revenue_entries").select("*").order("received_at",{ascending:false}).limit(500),
-  db.from("store_orders").select("id,total_amount,payment_status,created_at").eq("payment_status","paid").order("created_at",{ascending:false}).limit(1000)
+  db.from("store_orders").select("id,total_amount,payment_status,created_at").eq("payment_status","paid").order("created_at",{ascending:false}).limit(1000),
+  db.from("support_contributions").select("id,amount,status,approved_at,created_at,supporter_name").eq("status","approved").order("approved_at",{ascending:false}).limit(1000)
  ]);
  if(manualRes.error)throw new Error("อ่านรายการรายรับที่บันทึกไม่สำเร็จ: "+manualRes.error.message);
  if(ordersRes.error)throw new Error("อ่านยอดขายสินค้าไม่สำเร็จ: "+ordersRes.error.message);
- return {manual:manualRes.data||[],orders:ordersRes.data||[]};
+ if(supportRes.error)throw new Error("อ่านเงินสนับสนุนที่อนุมัติแล้วไม่สำเร็จ: "+supportRes.error.message);
+ return {manual:manualRes.data||[],orders:ordersRes.data||[],contributions:supportRes.data||[]};
 }
 function calculateRevenue(data){
  const now=new Date(),today=localDateKey(now),month=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
  let todayTotal=0,monthTotal=0,sales=0,promotion=0,support=0;
  data.orders.forEach(row=>{const amount=Number(row.total_amount||0);sales+=amount;const key=localDateKey(row.created_at);if(key===today)todayTotal+=amount;if(key.startsWith(month))monthTotal+=amount;});
  data.manual.forEach(row=>{const amount=Number(row.amount||0);if(row.entry_type==="promotion")promotion+=amount;else if(row.entry_type==="support")support+=amount;if(row.received_at===today)todayTotal+=amount;if(String(row.received_at||"").startsWith(month))monthTotal+=amount;});
+ (data.contributions||[]).forEach(row=>{const amount=Number(row.amount||0),date=row.approved_at||row.created_at,key=localDateKey(date);support+=amount;if(key===today)todayTotal+=amount;if(key.startsWith(month))monthTotal+=amount;});
  return {todayTotal,monthTotal,sales,promotion,support};
 }
 async function loadRevenueTotals(){
