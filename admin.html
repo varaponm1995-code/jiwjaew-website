@@ -130,7 +130,7 @@ h1,h2{color:#995474}
  <div class="sidebar-title">🌷 เมนูจัดการเว็บไซต์</div>
  <div class="nav-groups-wrap">
   <div class="nav-group"><div class="nav-group-label">แดชบอร์ด</div><button class="admin-nav active" data-page="overview">📊 ภาพรวม</button><button class="admin-nav" data-page="stats">📈 สถิติการเข้าใช้งาน</button></div>
-  <div class="nav-group"><div class="nav-group-label">ร้านค้า</div><button class="admin-nav" data-page="payments">💳 หน้าชำระเงิน</button><button class="admin-nav" data-page="products">🛍️ สินค้า</button><button class="admin-nav" data-page="orders">🧾 คำสั่งซื้อ</button><button class="admin-nav" data-page="revenue">💰 บันทึกรายรับ</button></div>
+  <div class="nav-group"><div class="nav-group-label">ร้านค้า</div><button class="admin-nav" data-page="payments">💳 หน้าชำระเงิน</button><button class="admin-nav" data-page="products">🛍️ สินค้า</button><button class="admin-nav" data-page="orders">🧾 คำสั่งซื้อ</button><button class="admin-nav" data-page="support">🎀 ผู้สนับสนุน</button><button class="admin-nav" data-page="revenue">💰 บันทึกรายรับ</button></div>
   <div class="nav-group"><div class="nav-group-label">คลังเนื้อหา</div><button class="admin-nav" data-page="novels">📚 นิยาย</button><button class="admin-nav" data-page="featured">⭐ นิยายแนะนำ</button><button class="admin-nav" data-page="submissions">📥 นิยายที่ส่งเข้ามา</button><button class="admin-nav" data-page="ebooks">📖 อีบุ๊ก</button></div>
   <div class="nav-group"><div class="nav-group-label">การตลาด</div><button class="admin-nav" data-page="promotion">📣 ฝากโปรโมต</button><button class="admin-nav" data-page="publicity">📢 ประชาสัมพันธ์</button><button class="admin-nav" data-page="banners">🖼️ แบนเนอร์โปรโมต</button><button class="admin-nav" data-page="coupons">🎟️ คูปองสมาชิก</button></div>
   <div class="nav-group"><div class="nav-group-label">ชุมชนและการติดต่อ</div><button class="admin-nav" data-page="community">💬 ชุมชนนักอ่าน</button><button class="admin-nav" data-page="writers">✍️ นักเขียน</button><button class="admin-nav" data-page="events">🎉 กิจกรรม</button><button class="admin-nav" data-page="chat">🗨️ จัดการแชต</button><button class="admin-nav" data-page="contact">📩 ติดต่อ</button></div>
@@ -243,6 +243,16 @@ h1,h2{color:#995474}
  <p id="ordersNotice" class="review-meta" role="status">พร้อมโหลดรายการคำสั่งซื้อ</p>
  <div id="ordersList" class="submission-grid"><p class="review-meta">กดโหลดรายการเพื่อเริ่มตรวจสอบ</p></div>
  <button type="button" class="btn-soft" id="refreshOrdersBtn">รีเฟรชรายการคำสั่งซื้อ</button>
+</section>
+<section id="supportSection" class="card" style="display:none">
+ <h2>🎀 รายการสนับสนุนบ้านจิ๋วแจ๋ว</h2>
+ <p>จัดการรายการสนับสนุน ตรวจสอบผู้แจ้งโอน และอนุมัติรายชื่อก่อนแสดงในหน้าติดต่อ</p>
+ <p id="supportAdminNotice" class="review-meta" role="status">พร้อมโหลดข้อมูล</p>
+ <h3 style="color:#995474">🌷 รายการที่เปิดรับสนับสนุน</h3>
+ <div id="supportItemsAdmin" class="submission-grid"></div>
+ <h3 style="color:#995474;margin-top:24px">💗 รายการแจ้งสนับสนุน</h3>
+ <div id="supportContributionsAdmin" class="submission-grid"></div>
+ <button type="button" class="btn-soft" id="refreshSupportAdminBtn">รีเฟรชรายการ</button>
 </section>
 <section id="productsSection" class="card" style="display:none">
  <h2>🛍️ จัดการสินค้า</h2>
@@ -526,6 +536,46 @@ async function loadVisitStats(){
  $("statsNotice").textContent=errors.length?"บางข้อมูลโหลดไม่สำเร็จ โปรดตรวจสอบสิทธิ์อ่านตาราง site_visits":"โหลดสถิติเรียบร้อยแล้วค่ะ";
 }
 
+
+async function loadSupportAdmin(){
+ const noticeBox=$("supportAdminNotice"),itemsBox=$("supportItemsAdmin"),contribBox=$("supportContributionsAdmin");
+ noticeBox.textContent="กำลังโหลดรายการสนับสนุน...";itemsBox.replaceChildren();contribBox.replaceChildren();
+ const [itemsRes,contribRes]=await Promise.all([
+  db.from("support_items").select("*").order("sort_order",{ascending:true}),
+  db.from("support_contributions").select("*").order("created_at",{ascending:false}).limit(200)
+ ]);
+ if(itemsRes.error||contribRes.error){noticeBox.textContent="โหลดข้อมูลไม่สำเร็จ: "+(itemsRes.error?.message||contribRes.error?.message);return;}
+ const money=value=>moneyTHB(value)+" บาท";
+ (itemsRes.data||[]).forEach(row=>{
+  const card=document.createElement("article");card.className="review-card";
+  const title=document.createElement("h3");title.textContent=row.item_name+" · "+money(row.amount);
+  const meta=document.createElement("p");meta.className="review-meta";meta.textContent=(row.description||"")+" · "+(row.is_active?"เปิดรับอยู่":"ปิดรับอยู่");
+  const toggle=document.createElement("button");toggle.type="button";toggle.className=row.is_active?"btn-soft":"btn-approve";toggle.textContent=row.is_active?"ปิดรับรายการนี้":"เปิดรับรายการนี้";
+  toggle.addEventListener("click",async()=>{toggle.disabled=true;const {error}=await db.from("support_items").update({is_active:!row.is_active}).eq("id",row.id);if(error){noticeBox.textContent="เปลี่ยนสถานะไม่สำเร็จ: "+error.message;toggle.disabled=false;return;}await loadSupportAdmin();});
+  card.append(title,meta,toggle);itemsBox.append(card);
+ });
+ const rows=contribRes.data||[];
+ if(!rows.length){contribBox.textContent="ยังไม่มีรายการแจ้งสนับสนุนค่ะ";}
+ rows.forEach(row=>{
+  const card=document.createElement("article");card.className="review-card";
+  const item=(itemsRes.data||[]).find(x=>x.id===row.support_item_id);
+  const title=document.createElement("h3");title.textContent=(item?.item_name||"รายการสนับสนุน")+" · "+money(row.amount);
+  const meta=document.createElement("p");meta.className="review-meta";meta.textContent="ผู้สนับสนุน: "+row.supporter_name+" · "+new Date(row.created_at).toLocaleString("th-TH")+" · สถานะ: "+(row.status==="approved"?"อนุมัติแล้ว":row.status==="rejected"?"ไม่อนุมัติ":"รอตรวจสอบ");
+  card.append(title,meta);
+  if(row.note){const note=document.createElement("p");note.textContent="หมายเหตุ: "+row.note;card.append(note);}
+  if(row.status==="pending"){
+   const actions=document.createElement("div");actions.className="review-actions";
+   const approve=document.createElement("button");approve.type="button";approve.className="btn-approve";approve.textContent="อนุมัติและแสดงรายชื่อ";
+   approve.addEventListener("click",async()=>{if(!confirm("ยืนยันว่าได้รับเงินสนับสนุน "+money(row.amount)+" จาก "+row.supporter_name+" แล้วใช่ไหมคะ?"))return;approve.disabled=true;const {error}=await db.from("support_contributions").update({status:"approved",approved_at:new Date().toISOString()}).eq("id",row.id);if(error){noticeBox.textContent="อนุมัติไม่สำเร็จ: "+error.message;approve.disabled=false;return;}noticeBox.textContent="อนุมัติรายการสนับสนุนแล้วค่ะ";await loadSupportAdmin();await loadRevenueTotals();});
+   const reject=document.createElement("button");reject.type="button";reject.className="btn-reject";reject.textContent="ไม่อนุมัติ";
+   reject.addEventListener("click",async()=>{if(!confirm("ไม่อนุมัติรายการนี้ใช่ไหมคะ?"))return;reject.disabled=true;const {error}=await db.from("support_contributions").update({status:"rejected"}).eq("id",row.id);if(error){noticeBox.textContent="บันทึกไม่สำเร็จ: "+error.message;reject.disabled=false;return;}await loadSupportAdmin();});
+   actions.append(approve,reject);card.append(actions);
+  }
+  contribBox.append(card);
+ });
+ noticeBox.textContent="โหลดข้อมูลแล้ว · รายการแจ้งสนับสนุน "+rows.length+" รายการ";
+}
+$("refreshSupportAdminBtn").addEventListener("click",loadSupportAdmin);
 
 async function loadOrders(){
  const box=$("ordersList");box.replaceChildren();$("ordersNotice").textContent="กำลังโหลดคำสั่งซื้อ...";
@@ -1041,7 +1091,7 @@ $("showSubmissionTab").addEventListener("click",()=>{
 });
 $("refreshSubmissionsBtn").addEventListener("click",loadSubmissions);
 
-const pageTitles={revenue:"💰 บันทึกรายรับ",coupons:"🎟️ คูปองสมาชิก",overview:"📊 ภาพรวม",stats:"📈 สถิติการเข้าใช้งาน",payments:"💳 หน้าชำระเงิน",products:"🛍️ สินค้า",orders:"🧾 คำสั่งซื้อ",novels:"📚 นิยาย",featured:"⭐ นิยายแนะนำ",submissions:"📥 นิยายที่ส่งเข้ามา",ebooks:"📖 อีบุ๊ก",promotion:"📣 ฝากโปรโมต",publicity:"📢 ประชาสัมพันธ์",banners:"🖼️ แบนเนอร์โปรโมต",community:"💬 ชุมชนนักอ่าน",writers:"✍️ นักเขียน",events:"🎉 กิจกรรม",chat:"🗨️ จัดการแชต",contact:"📩 ติดต่อ"};
+const pageTitles={support:"🎀 ผู้สนับสนุน",revenue:"💰 บันทึกรายรับ",coupons:"🎟️ คูปองสมาชิก",overview:"📊 ภาพรวม",stats:"📈 สถิติการเข้าใช้งาน",payments:"💳 หน้าชำระเงิน",products:"🛍️ สินค้า",orders:"🧾 คำสั่งซื้อ",novels:"📚 นิยาย",featured:"⭐ นิยายแนะนำ",submissions:"📥 นิยายที่ส่งเข้ามา",ebooks:"📖 อีบุ๊ก",promotion:"📣 ฝากโปรโมต",publicity:"📢 ประชาสัมพันธ์",banners:"🖼️ แบนเนอร์โปรโมต",community:"💬 ชุมชนนักอ่าน",writers:"✍️ นักเขียน",events:"🎉 กิจกรรม",chat:"🗨️ จัดการแชต",contact:"📩 ติดต่อ"};
 function showAdminPage(page){
  document.querySelectorAll(".admin-nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  $("overviewSection").style.display=page==="overview"?"block":"none";
@@ -1049,9 +1099,10 @@ function showAdminPage(page){
  $("paymentsSection").style.display=page==="payments"?"block":"none";
  $("ordersSection").style.display=page==="orders"?"block":"none";
  $("revenueSection").style.display=page==="revenue"?"block":"none";
+ $("supportSection").style.display=page==="support"?"block":"none";
  $("productsSection").style.display=page==="products"?"block":"none";
  $("couponsSection").style.display=page==="coupons"?"block":"none";
- $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="coupons"&&page!=="revenue"&&page!=="chat"&&page!=="submissions"?"block":"none";
+ $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="coupons"&&page!=="revenue"&&page!=="support"&&page!=="chat"&&page!=="submissions"?"block":"none";
  $("chatSection").style.display=page==="chat"?"grid":"none";
  $("submissionSection").style.display=page==="submissions"?"block":"none";
  if(page==="submissions")loadSubmissions();
@@ -1059,10 +1110,11 @@ function showAdminPage(page){
  if(page==="payments")loadPaymentSettings();
  if(page==="orders")loadOrders();
  if(page==="revenue")loadRevenuePage();
+ if(page==="support")loadSupportAdmin();
  if(page==="products")loadProducts();
  if(page==="coupons"){loadCouponMembers();loadAdminCoupons();loadCouponCampaigns();}
  if(page==="chat")loadThreads();
- if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="revenue"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
+ if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="revenue"&&page!=="support"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
 }
 document.querySelectorAll(".admin-nav").forEach(b=>b.addEventListener("click",()=>showAdminPage(b.dataset.page)));
 $("refreshStatsBtn").addEventListener("click",loadVisitStats);
