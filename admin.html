@@ -130,7 +130,7 @@ h1,h2{color:#995474}
  <div class="sidebar-title">🌷 เมนูจัดการเว็บไซต์</div>
  <div class="nav-groups-wrap">
   <div class="nav-group"><div class="nav-group-label">แดชบอร์ด</div><button class="admin-nav active" data-page="overview">📊 ภาพรวม</button><button class="admin-nav" data-page="stats">📈 สถิติการเข้าใช้งาน</button></div>
-  <div class="nav-group"><div class="nav-group-label">ร้านค้า</div><button class="admin-nav" data-page="payments">💳 หน้าชำระเงิน</button><button class="admin-nav" data-page="products">🛍️ สินค้า</button><button class="admin-nav" data-page="orders">🧾 คำสั่งซื้อ</button></div>
+  <div class="nav-group"><div class="nav-group-label">ร้านค้า</div><button class="admin-nav" data-page="payments">💳 หน้าชำระเงิน</button><button class="admin-nav" data-page="products">🛍️ สินค้า</button><button class="admin-nav" data-page="orders">🧾 คำสั่งซื้อ</button><button class="admin-nav" data-page="revenue">💰 บันทึกรายรับ</button></div>
   <div class="nav-group"><div class="nav-group-label">คลังเนื้อหา</div><button class="admin-nav" data-page="novels">📚 นิยาย</button><button class="admin-nav" data-page="featured">⭐ นิยายแนะนำ</button><button class="admin-nav" data-page="submissions">📥 นิยายที่ส่งเข้ามา</button><button class="admin-nav" data-page="ebooks">📖 อีบุ๊ก</button></div>
   <div class="nav-group"><div class="nav-group-label">การตลาด</div><button class="admin-nav" data-page="promotion">📣 ฝากโปรโมต</button><button class="admin-nav" data-page="publicity">📢 ประชาสัมพันธ์</button><button class="admin-nav" data-page="banners">🖼️ แบนเนอร์โปรโมต</button><button class="admin-nav" data-page="coupons">🎟️ คูปองสมาชิก</button></div>
   <div class="nav-group"><div class="nav-group-label">ชุมชนและการติดต่อ</div><button class="admin-nav" data-page="community">💬 ชุมชนนักอ่าน</button><button class="admin-nav" data-page="writers">✍️ นักเขียน</button><button class="admin-nav" data-page="events">🎉 กิจกรรม</button><button class="admin-nav" data-page="chat">🗨️ จัดการแชต</button><button class="admin-nav" data-page="contact">📩 ติดต่อ</button></div>
@@ -145,17 +145,13 @@ h1,h2{color:#995474}
 <div class="dashboard-stats">
  <div class="stat-card"><span>📚 นิยายทั้งหมด</span><strong id="statNovels">—</strong><small>เรื่อง</small></div>
  <div class="stat-card"><span>🌸 เผยแพร่แล้ว</span><strong id="statPublished">—</strong><small>เรื่อง</small></div>
- <div class="stat-card"><span>📥 นิยายรอพิจารณา</span><strong id="statPending">—</strong><small>เรื่อง</small></div>
- <div class="stat-card"><span>📝 นิยายที่ส่งเข้ามา</span><strong id="statSubmissions">—</strong><small>รายการ</small></div>
- <div class="stat-card"><span>📣 ฝากโปรโมต</span><strong id="statPromotions">—</strong><small>รายการ</small></div>
- <div class="stat-card"><span>💬 ห้องแชต</span><strong id="statThreads">—</strong><small>ห้อง</small></div>
- <div class="stat-card"><span>✉️ ข้อความแชต</span><strong id="statMessages">—</strong><small>ข้อความ</small></div>
+ <div class="stat-card"><span>💰 รายได้รวมวันนี้</span><strong id="revenueToday">—</strong><small>บาท</small></div>
+ <div class="stat-card"><span>📅 รายได้รวมเดือนนี้</span><strong id="revenueMonth">—</strong><small>บาท</small></div>
  <div class="stat-card"><span>📖 ชั้นหนังสือสมาชิก</span><strong id="statShelf">—</strong><small>รายการ</small></div>
  <div class="stat-card"><span>✍️ การติดตามนักเขียน</span><strong id="statFollows">—</strong><small>ครั้ง</small></div>
 </div>
 <div class="overview-grid">
- <div class="overview-link"><h3>📥 นิยายที่ส่งเข้ามา</h3><p>ตรวจสอบต้นฉบับตัวอย่างและข้อมูลนักเขียน</p><button type="button" class="btn-soft" data-go="submissions">เปิดรายการ</button></div>
- <div class="overview-link"><h3>🗨️ จัดการแชต</h3><p>ดูห้องสนทนาและตอบข้อความจากผู้เข้าชม</p><button type="button" class="btn-soft" data-go="chat">เปิดแชต</button></div>
+ <div class="overview-link"><h3>💰 บันทึกรายรับ</h3><p>บันทึกค่าฝากโปรโมตและเงินสนับสนุน พร้อมดูยอดขายสินค้า</p><button type="button" class="btn-soft" data-go="revenue">เปิดหน้ารายรับ</button></div>
 </div>
 </div>
 <section id="statsSection" class="card" style="display:none">
@@ -213,6 +209,33 @@ h1,h2{color:#995474}
  <button type="button" id="savePaymentBtn">บันทึกการตั้งค่า</button>
  <button type="button" class="btn-soft" id="reloadPaymentBtn">โหลดข้อมูลอีกครั้ง</button>
 </div>
+</section>
+<section id="revenueSection" class="card" style="display:none">
+ <h2>💰 บันทึกรายรับ</h2>
+ <p>บันทึกค่าฝากโปรโมตและเงินสนับสนุน ส่วนยอดขายสินค้าจะดึงจากคำสั่งซื้อที่ชำระเงินแล้วโดยอัตโนมัติ</p>
+ <p id="revenueNotice" class="review-meta" role="status">พร้อมใช้งาน</p>
+ <div class="dashboard-stats">
+  <div class="stat-card"><span>📦 ยอดขายสินค้า</span><strong id="revenueSales">—</strong><small>บาท · ชำระแล้ว</small></div>
+  <div class="stat-card"><span>📣 ค่าฝากโปรโมต</span><strong id="revenuePromotion">—</strong><small>บาท</small></div>
+  <div class="stat-card"><span>🌷 เงินสนับสนุน</span><strong id="revenueSupport">—</strong><small>บาท</small></div>
+  <div class="stat-card"><span>💗 รวมวันนี้</span><strong id="revenueTodayDetail">—</strong><small>บาท</small></div>
+  <div class="stat-card"><span>🗓️ รวมเดือนนี้</span><strong id="revenueMonthDetail">—</strong><small>บาท</small></div>
+ </div>
+ <div class="review-card">
+  <h3>➕ เพิ่มรายการรับเงิน</h3>
+  <label for="revenueType">ประเภทรายรับ</label>
+  <select id="revenueType"><option value="promotion">ค่าฝากโปรโมต</option><option value="support">เงินสนับสนุนบ้านจิ๋วแจ๋ว</option></select>
+  <label for="revenueAmount">จำนวนเงิน (บาท)</label>
+  <input id="revenueAmount" type="number" min="0.01" step="0.01" placeholder="เช่น 100">
+  <label for="revenueDate">วันที่ได้รับเงิน</label>
+  <input id="revenueDate" type="date">
+  <label for="revenueNote">รายละเอียดเพิ่มเติม</label>
+  <input id="revenueNote" type="text" maxlength="500" placeholder="เช่น แพ็กเกจโปรโมต 30 วัน หรือชื่อผู้สนับสนุน">
+  <div class="review-actions"><button type="button" id="saveRevenueBtn">บันทึกรายรับ</button><button type="button" class="btn-soft" id="resetRevenueBtn">ล้างแบบฟอร์ม</button></div>
+ </div>
+ <h3 style="color:#995474;margin-top:24px">📋 รายการรายรับที่บันทึก</h3>
+ <div id="manualRevenueList" class="submission-grid"><p class="review-meta">กำลังโหลด...</p></div>
+ <button type="button" class="btn-soft" id="refreshRevenueBtn">รีเฟรชรายรับ</button>
 </section>
 <section id="ordersSection" class="card" style="display:none">
  <h2>🧾 คำสั่งซื้อและหลักฐานการชำระเงิน</h2>
@@ -357,11 +380,6 @@ async function loadOverview(){
  const metrics=[
   ["statNovels","novels",null],
   ["statPublished","novels",{is_published:true}],
-  ["statPending","author_submissions",{status:"pending"}],
-  ["statSubmissions","author_submissions",null],
-  ["statPromotions","promotions",null],
-  ["statThreads","chat_threads",null],
-  ["statMessages","chat_messages",null],
   ["statShelf","member_novel_shelf",null],
   ["statFollows","member_author_follows",null]
  ];
@@ -377,11 +395,79 @@ async function loadOverview(){
   $(result.id).textContent=result.error?"—":(result.count??0).toLocaleString("th-TH");
   if(result.error){failed++;console.warn("Overview count failed:",result.id,result.error);}
  }
+ await loadRevenueTotals();
  $("overviewUpdated").textContent="อัปเดตล่าสุด: "+new Date().toLocaleString("th-TH");
  $("overviewNotice").textContent=failed
   ? "บางตัวเลขยังอ่านไม่ได้ ("+failed+" รายการ) โปรดตรวจสอบสิทธิ์การอ่านข้อมูลของตารางนั้น"
   : "โหลดข้อมูลภาพรวมเรียบร้อยแล้วค่ะ";
 }
+
+function moneyTHB(value){return Number(value||0).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function localDateKey(date){const d=new Date(date);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+async function getRevenueData(){
+ const [manualRes,ordersRes]=await Promise.all([
+  db.from("manual_revenue_entries").select("*").order("received_at",{ascending:false}).limit(500),
+  db.from("store_orders").select("id,total_amount,payment_status,created_at").eq("payment_status","paid").order("created_at",{ascending:false}).limit(1000)
+ ]);
+ if(manualRes.error)throw new Error("อ่านรายการรายรับที่บันทึกไม่สำเร็จ: "+manualRes.error.message);
+ if(ordersRes.error)throw new Error("อ่านยอดขายสินค้าไม่สำเร็จ: "+ordersRes.error.message);
+ return {manual:manualRes.data||[],orders:ordersRes.data||[]};
+}
+function calculateRevenue(data){
+ const now=new Date(),today=localDateKey(now),month=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+ let todayTotal=0,monthTotal=0,sales=0,promotion=0,support=0;
+ data.orders.forEach(row=>{const amount=Number(row.total_amount||0);sales+=amount;const key=localDateKey(row.created_at);if(key===today)todayTotal+=amount;if(key.startsWith(month))monthTotal+=amount;});
+ data.manual.forEach(row=>{const amount=Number(row.amount||0);if(row.entry_type==="promotion")promotion+=amount;else if(row.entry_type==="support")support+=amount;if(row.received_at===today)todayTotal+=amount;if(String(row.received_at||"").startsWith(month))monthTotal+=amount;});
+ return {todayTotal,monthTotal,sales,promotion,support};
+}
+async function loadRevenueTotals(){
+ try{
+  const data=await getRevenueData(),totals=calculateRevenue(data);
+  $("revenueToday").textContent=moneyTHB(totals.todayTotal);
+  $("revenueMonth").textContent=moneyTHB(totals.monthTotal);
+ }catch(error){
+  $("revenueToday").textContent="—";$("revenueMonth").textContent="—";
+  $("overviewNotice").textContent=error.message;
+ }
+}
+async function loadRevenuePage(){
+ $("revenueNotice").textContent="กำลังโหลดข้อมูลรายรับ...";
+ $("manualRevenueList").textContent="กำลังโหลด...";
+ try{
+  const data=await getRevenueData(),totals=calculateRevenue(data);
+  $("revenueSales").textContent=moneyTHB(totals.sales);
+  $("revenuePromotion").textContent=moneyTHB(totals.promotion);
+  $("revenueSupport").textContent=moneyTHB(totals.support);
+  $("revenueTodayDetail").textContent=moneyTHB(totals.todayTotal);
+  $("revenueMonthDetail").textContent=moneyTHB(totals.monthTotal);
+  const list=$("manualRevenueList");list.replaceChildren();
+  if(!data.manual.length){const p=document.createElement("p");p.className="review-meta";p.textContent="ยังไม่มีรายการรายรับที่บันทึกเองค่ะ";list.append(p);}
+  data.manual.forEach(row=>{
+   const card=document.createElement("article");card.className="review-card";
+   const h=document.createElement("h3");h.textContent=(row.entry_type==="promotion"?"📣 ค่าฝากโปรโมต":"🌷 เงินสนับสนุนบ้านจิ๋วแจ๋ว")+" · "+moneyTHB(row.amount)+" บาท";
+   const meta=document.createElement("p");meta.className="review-meta";meta.textContent="วันที่ได้รับเงิน: "+row.received_at+(row.note?" · "+row.note:"");
+   const del=document.createElement("button");del.type="button";del.className="btn-soft";del.textContent="ลบรายการ";
+   del.addEventListener("click",async()=>{if(!confirm("ต้องการลบรายการรายรับนี้ใช่ไหมคะ?"))return;del.disabled=true;const {error}=await db.from("manual_revenue_entries").delete().eq("id",row.id);if(error){$("revenueNotice").textContent="ลบรายการไม่สำเร็จ: "+error.message;del.disabled=false;return;}await loadRevenuePage();await loadOverview();});
+   card.append(h,meta,del);list.append(card);
+  });
+  $("revenueNotice").textContent="โหลดข้อมูลเรียบร้อยแล้วค่ะ · ยอดขายสินค้านับเฉพาะคำสั่งซื้อที่ชำระเงินแล้ว";
+ }catch(error){$("revenueNotice").textContent=error.message;$("manualRevenueList").textContent=error.message;}
+}
+$("saveRevenueBtn").addEventListener("click",async()=>{
+ const amount=Number($("revenueAmount").value),type=$("revenueType").value,date=$("revenueDate").value,noteText=$("revenueNote").value.trim();
+ if(!Number.isFinite(amount)||amount<=0){$("revenueNotice").textContent="กรุณากรอกจำนวนเงินมากกว่า 0 บาทค่ะ";return;}
+ if(!date){$("revenueNotice").textContent="กรุณาเลือกวันที่ได้รับเงินค่ะ";return;}
+ const {data:{user}}=await db.auth.getUser();
+ const button=$("saveRevenueBtn");button.disabled=true;$("revenueNotice").textContent="กำลังบันทึกรายรับ...";
+ const {error}=await db.from("manual_revenue_entries").insert({entry_type:type,amount,received_at:date,note:noteText||null,created_by:user?.id||null});
+ button.disabled=false;
+ if(error){$("revenueNotice").textContent="บันทึกไม่สำเร็จ: "+error.message;return;}
+ $("revenueAmount").value="";$("revenueNote").value="";$("revenueDate").value=localDateKey(new Date());
+ await loadRevenuePage();await loadOverview();
+});
+$("resetRevenueBtn").addEventListener("click",()=>{$("revenueType").value="promotion";$("revenueAmount").value="";$("revenueDate").value=localDateKey(new Date());$("revenueNote").value="";$("revenueNotice").textContent="ล้างแบบฟอร์มแล้วค่ะ";});
+$("refreshRevenueBtn").addEventListener("click",async()=>{await loadRevenuePage();await loadOverview();});
+$("revenueDate").value=localDateKey(new Date());
 
 async function loadVisitStats(){
  $("statsNotice").textContent="กำลังดึงสถิติจากฐานข้อมูล...";
@@ -955,26 +1041,28 @@ $("showSubmissionTab").addEventListener("click",()=>{
 });
 $("refreshSubmissionsBtn").addEventListener("click",loadSubmissions);
 
-const pageTitles={coupons:"🎟️ คูปองสมาชิก",overview:"📊 ภาพรวม",stats:"📈 สถิติการเข้าใช้งาน",payments:"💳 หน้าชำระเงิน",products:"🛍️ สินค้า",orders:"🧾 คำสั่งซื้อ",novels:"📚 นิยาย",featured:"⭐ นิยายแนะนำ",submissions:"📥 นิยายที่ส่งเข้ามา",ebooks:"📖 อีบุ๊ก",promotion:"📣 ฝากโปรโมต",publicity:"📢 ประชาสัมพันธ์",banners:"🖼️ แบนเนอร์โปรโมต",community:"💬 ชุมชนนักอ่าน",writers:"✍️ นักเขียน",events:"🎉 กิจกรรม",chat:"🗨️ จัดการแชต",contact:"📩 ติดต่อ"};
+const pageTitles={revenue:"💰 บันทึกรายรับ",coupons:"🎟️ คูปองสมาชิก",overview:"📊 ภาพรวม",stats:"📈 สถิติการเข้าใช้งาน",payments:"💳 หน้าชำระเงิน",products:"🛍️ สินค้า",orders:"🧾 คำสั่งซื้อ",novels:"📚 นิยาย",featured:"⭐ นิยายแนะนำ",submissions:"📥 นิยายที่ส่งเข้ามา",ebooks:"📖 อีบุ๊ก",promotion:"📣 ฝากโปรโมต",publicity:"📢 ประชาสัมพันธ์",banners:"🖼️ แบนเนอร์โปรโมต",community:"💬 ชุมชนนักอ่าน",writers:"✍️ นักเขียน",events:"🎉 กิจกรรม",chat:"🗨️ จัดการแชต",contact:"📩 ติดต่อ"};
 function showAdminPage(page){
  document.querySelectorAll(".admin-nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
  $("overviewSection").style.display=page==="overview"?"block":"none";
  $("statsSection").style.display=page==="stats"?"block":"none";
  $("paymentsSection").style.display=page==="payments"?"block":"none";
  $("ordersSection").style.display=page==="orders"?"block":"none";
+ $("revenueSection").style.display=page==="revenue"?"block":"none";
  $("productsSection").style.display=page==="products"?"block":"none";
  $("couponsSection").style.display=page==="coupons"?"block":"none";
- $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="coupons"&&page!=="chat"&&page!=="submissions"?"block":"none";
+ $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="coupons"&&page!=="revenue"&&page!=="chat"&&page!=="submissions"?"block":"none";
  $("chatSection").style.display=page==="chat"?"grid":"none";
  $("submissionSection").style.display=page==="submissions"?"block":"none";
  if(page==="submissions")loadSubmissions();
  if(page==="stats")loadVisitStats();
  if(page==="payments")loadPaymentSettings();
  if(page==="orders")loadOrders();
+ if(page==="revenue")loadRevenuePage();
  if(page==="products")loadProducts();
  if(page==="coupons"){loadCouponMembers();loadAdminCoupons();loadCouponCampaigns();}
  if(page==="chat")loadThreads();
- if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
+ if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="revenue"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
 }
 document.querySelectorAll(".admin-nav").forEach(b=>b.addEventListener("click",()=>showAdminPage(b.dataset.page)));
 $("refreshStatsBtn").addEventListener("click",loadVisitStats);
