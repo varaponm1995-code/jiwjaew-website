@@ -476,3 +476,9 @@ body {
   font-size:10px!important;letter-spacing:1.4px!important;margin-bottom:6px!important;
  }
 }
+
+/* Keep carousel arrows clear of the welcome copy on the main banner */
+#mainBanner .hero-arrow{top:58%!important}
+@media(max-width:680px){
+ #mainBanner .hero-arrow{top:60%!important}
+}
