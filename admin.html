@@ -94,6 +94,12 @@ h1,h2{color:#995474}
 .tabs{display:none}
 @media(max-width:850px){.admin-layout{grid-template-columns:1fr}.admin-sidebar{position:static;max-height:none}.nav-groups-wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nav-group{margin:0}.admin-nav{font-size:13px;padding:9px}.top{align-items:flex-start}}
 @media(max-width:520px){.nav-groups-wrap{grid-template-columns:1fr}.admin-nav{display:inline-block;width:48%}#overviewSection .overview-grid{grid-template-columns:1fr}}
+
+#newsAdminSection input:not([type=checkbox]),#newsAdminSection select,#newsAdminSection textarea{display:block;width:100%;max-width:100%;box-sizing:border-box}
+.news-admin-item{background:#fffafd;border:1px solid #ecd5e0;border-radius:15px;padding:15px;margin:10px 0}
+.news-admin-item .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.news-admin-item .actions button{padding:8px 14px}
+.news-admin-item small{color:#927b87}
 </style>
 </head>
 <body>
@@ -357,6 +363,25 @@ h1,h2{color:#995474}
  <h3 style="color:#995474;margin-top:25px">📋 คูปองที่มอบให้แล้ว</h3>
  <div id="adminCouponList" class="submission-grid"><p class="review-meta">กำลังโหลด...</p></div>
  <button type="button" id="refreshCouponsBtn" class="btn-soft">รีเฟรชรายการคูปอง</button>
+</section>
+
+<section id="newsAdminSection" class="card" style="display:none">
+ <div class="top"><div><h2>📢 จัดการกระดานข่าวสาร</h2><p class="review-meta">เพิ่ม แก้ไข เผยแพร่ ซ่อน และปักหมุดข่าวสารที่แสดงบนหน้าแรก</p></div><button type="button" id="refreshNewsAdminBtn" class="btn-soft">รีเฟรชข่าว</button></div>
+ <div class="card" style="background:#fff8fb;border:1px solid #f0dce6;margin:16px 0">
+  <h3 id="newsFormHeading">✏️ เพิ่มข่าวใหม่</h3>
+  <form id="newsAdminForm">
+   <input type="hidden" id="newsEditId">
+   <label for="newsTitle">หัวข้อข่าว *</label><input id="newsTitle" maxlength="180" required placeholder="เช่น เปิดรับผลงานจากนักเขียน">
+   <label for="newsCategory">หมวดหมู่</label><select id="newsCategory"><option value="ประกาศ">ประกาศ</option><option value="นักเขียน">นักเขียน</option><option value="กิจกรรม">กิจกรรม</option><option value="อัปเดต">อัปเดต</option></select>
+   <label for="newsSummary">ข้อความสรุป</label><input id="newsSummary" maxlength="300" placeholder="ข้อความสั้น ๆ ที่แสดงบนหน้าแรก">
+   <label for="newsContent">รายละเอียดข่าว</label><textarea id="newsContent" rows="7" style="width:100%;padding:13px;border:1px solid #ead5df;border-radius:12px;margin:7px 0 15px" placeholder="เขียนรายละเอียดข่าวฉบับเต็ม"></textarea>
+   <label for="newsImageUrl">URL ภาพประกอบ (ถ้ามี)</label><input id="newsImageUrl" type="url" placeholder="https://...">
+   <div style="display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 14px"><label><input id="newsPinned" type="checkbox" style="width:auto"> 📌 ปักหมุดข่าว</label><label><input id="newsPublished" type="checkbox" style="width:auto"> เผยแพร่ทันที</label></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="saveNewsBtn" type="submit">บันทึกข่าว</button><button id="resetNewsFormBtn" type="button" class="btn-soft">ล้างแบบฟอร์ม</button></div>
+  </form>
+  <p id="newsAdminNotice" class="review-meta" role="status"></p>
+ </div>
+ <h3>📰 ข่าวทั้งหมด</h3><div id="newsAdminList" class="submission-grid">กำลังโหลดข่าว...</div>
 </section>
 
 <div class="tabs">
@@ -1148,6 +1173,50 @@ $("showSubmissionTab").addEventListener("click",()=>{
 });
 $("refreshSubmissionsBtn").addEventListener("click",loadSubmissions);
 
+
+let editingNewsRow=null;
+function newsAdminMessage(text){$("newsAdminNotice").textContent=text;}
+function resetNewsAdminForm(){
+ $("newsAdminForm").reset();$("newsEditId").value="";$("newsFormHeading").textContent="✏️ เพิ่มข่าวใหม่";$("saveNewsBtn").textContent="บันทึกข่าว";editingNewsRow=null;
+}
+async function loadNewsAdmin(){
+ const list=$("newsAdminList");if(!list)return;
+ list.textContent="กำลังโหลดข่าว...";
+ const {data,error}=await db.from("site_news").select("*").order("created_at",{ascending:false});
+ if(error){list.textContent="โหลดข่าวไม่สำเร็จ: "+error.message+" · กรุณาตรวจสอบว่ารัน SQL ตั้งค่าตารางข่าวสารแล้ว";return;}
+ list.innerHTML="";
+ if(!data?.length){list.textContent="ยังไม่มีข่าวสารค่ะ";return;}
+ data.forEach(row=>{
+  const item=document.createElement("article");item.className="news-admin-item";
+  const title=document.createElement("strong");title.textContent=(row.is_pinned?"📌 ":"")+row.title;
+  const meta=document.createElement("small");meta.textContent=" · "+(row.category||"ประกาศ")+" · "+(row.is_published?"เผยแพร่แล้ว":"ฉบับร่าง")+(row.published_at?" · "+new Date(row.published_at).toLocaleString("th-TH"):"");
+  const summary=document.createElement("p");summary.textContent=row.summary||"ไม่มีข้อความสรุป";
+  const actions=document.createElement("div");actions.className="actions";
+  const edit=document.createElement("button");edit.type="button";edit.className="btn-soft";edit.textContent="✏️ แก้ไข";
+  edit.addEventListener("click",()=>{editingNewsRow=row;$("newsEditId").value=row.id;$("newsTitle").value=row.title||"";$("newsCategory").value=row.category||"ประกาศ";$("newsSummary").value=row.summary||"";$("newsContent").value=row.content||"";$("newsImageUrl").value=row.image_url||"";$("newsPinned").checked=!!row.is_pinned;$("newsPublished").checked=!!row.is_published;$("newsFormHeading").textContent="✏️ แก้ไขข่าว";$("saveNewsBtn").textContent="บันทึกการแก้ไข";$("newsAdminForm").scrollIntoView({behavior:"smooth",block:"start"});});
+  const toggle=document.createElement("button");toggle.type="button";toggle.className="btn-soft";toggle.textContent=row.is_published?"ซ่อนข่าว":"เผยแพร่";
+  toggle.addEventListener("click",async()=>{toggle.disabled=true;const next=!row.is_published;const {error}=await db.from("site_news").update({is_published:next,published_at:next?(row.published_at||new Date().toISOString()):null,updated_at:new Date().toISOString()}).eq("id",row.id);toggle.disabled=false;if(error){newsAdminMessage("เปลี่ยนสถานะไม่สำเร็จ: "+error.message);return;}newsAdminMessage(next?"เผยแพร่ข่าวแล้วค่ะ":"ซ่อนข่าวแล้วค่ะ");await loadNewsAdmin();});
+  const del=document.createElement("button");del.type="button";del.className="btn-soft";del.textContent="ลบข่าว";
+  del.addEventListener("click",async()=>{if(!confirm("ต้องการลบข่าวนี้ใช่หรือไม่คะ?"))return;del.disabled=true;const {error}=await db.from("site_news").delete().eq("id",row.id);del.disabled=false;if(error){newsAdminMessage("ลบข่าวไม่สำเร็จ: "+error.message);return;}newsAdminMessage("ลบข่าวแล้วค่ะ");await loadNewsAdmin();});
+  actions.append(edit,toggle,del);item.append(title,meta,summary,actions);list.append(item);
+ });
+}
+$("newsAdminForm").addEventListener("submit",async e=>{
+ e.preventDefault();const title=$("newsTitle").value.trim();if(!title){newsAdminMessage("กรุณากรอกหัวข้อข่าวค่ะ");return;}
+ const published=$("newsPublished").checked;
+ const {data:{user}}=await db.auth.getUser();
+ const payload={title,category:$("newsCategory").value,summary:$("newsSummary").value.trim()||null,content:$("newsContent").value.trim()||null,image_url:$("newsImageUrl").value.trim()||null,is_pinned:$("newsPinned").checked,is_published:published,published_at:published?(editingNewsRow?.published_at||new Date().toISOString()):null,updated_at:new Date().toISOString()};
+ const btn=$("saveNewsBtn");btn.disabled=true;newsAdminMessage("กำลังบันทึกข่าว...");
+ let result;
+ if(editingNewsRow) result=await db.from("site_news").update(payload).eq("id",editingNewsRow.id);
+ else result=await db.from("site_news").insert({...payload,created_by:user?.id||null});
+ btn.disabled=false;
+ if(result.error){newsAdminMessage("บันทึกไม่สำเร็จ: "+result.error.message);return;}
+ newsAdminMessage("บันทึกข่าวเรียบร้อยแล้วค่ะ");resetNewsAdminForm();await loadNewsAdmin();
+});
+$("resetNewsFormBtn").addEventListener("click",()=>{resetNewsAdminForm();newsAdminMessage("ล้างแบบฟอร์มแล้วค่ะ");});
+$("refreshNewsAdminBtn").addEventListener("click",loadNewsAdmin);
+
 const pageTitles={support:"🎀 ผู้สนับสนุน",revenue:"💰 บันทึกรายรับ",coupons:"🎟️ คูปองสมาชิก",overview:"📊 ภาพรวม",stats:"📈 สถิติการเข้าใช้งาน",payments:"💳 หน้าชำระเงิน",products:"🛍️ สินค้า",orders:"🧾 คำสั่งซื้อ",novels:"📚 นิยาย",featured:"⭐ นิยายแนะนำ",submissions:"📥 นิยายที่ส่งเข้ามา",ebooks:"📖 อีบุ๊ก",promotion:"📣 ฝากโปรโมต",publicity:"📢 ประชาสัมพันธ์",banners:"🖼️ แบนเนอร์โปรโมต",community:"💬 ชุมชนนักอ่าน",writers:"✍️ นักเขียน",events:"🎉 กิจกรรม",chat:"🗨️ จัดการแชต",contact:"📩 ติดต่อ"};
 function showAdminPage(page){
  document.querySelectorAll(".admin-nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
@@ -1159,10 +1228,12 @@ function showAdminPage(page){
  $("supportSection").style.display=page==="support"?"block":"none";
  $("productsSection").style.display=page==="products"?"block":"none";
  $("couponsSection").style.display=page==="coupons"?"block":"none";
- $("placeholderSection").style.display=page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="coupons"&&page!=="revenue"&&page!=="support"&&page!=="chat"&&page!=="submissions"?"block":"none";
+ $("newsAdminSection").style.display=page==="publicity"?"block":"none";
+ $("placeholderSection") && ($("placeholderSection").style.display="none");
  $("chatSection").style.display=page==="chat"?"grid":"none";
  $("submissionSection").style.display=page==="submissions"?"block":"none";
  if(page==="submissions")loadSubmissions();
+ if(page==="publicity")loadNewsAdmin();
  if(page==="stats")loadVisitStats();
  if(page==="payments")loadPaymentSettings();
  if(page==="orders")loadOrders();
