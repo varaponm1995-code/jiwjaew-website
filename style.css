@@ -419,3 +419,33 @@ body {
 @media(min-width:681px){
   .mobile-nav-submit{display:none!important}
 }
+
+
+/* Main banner welcome message */
+#mainBanner .hero-slide-main{position:relative!important;overflow:hidden}
+#mainBanner .hero-slide-main::before{
+ content:"";position:absolute;z-index:1;inset:0 35% 0 0;pointer-events:none;
+ background:linear-gradient(90deg,rgba(255,239,247,.99) 0%,rgba(255,239,247,.97) 66%,rgba(255,239,247,.78) 84%,rgba(255,239,247,0) 100%);
+}
+#mainBanner .hero-main-copy{
+ position:absolute;z-index:3;left:3%;top:7%;width:min(55%,610px);
+ color:#71384f;text-align:left;pointer-events:none;
+}
+#mainBanner .hero-main-copy h1{
+ margin:0 0 14px;font-family:Mali,sans-serif;
+ font-size:clamp(27px,4.1vw,52px);font-weight:700;line-height:1.28;
+ color:#7d3658;text-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+#mainBanner .hero-main-copy h1 em{font-style:normal;color:#e15b91}
+#mainBanner .hero-main-copy p{
+ max-width:570px;margin:0;color:#765d68;font-size:clamp(13px,1.35vw,17px);line-height:1.8;font-weight:500;
+}
+@media(max-width:680px){
+ #mainBanner .hero-slide-main::before{
+  inset:0 18% 0 0;
+  background:linear-gradient(90deg,rgba(255,239,247,.99) 0%,rgba(255,239,247,.96) 74%,rgba(255,239,247,.55) 100%);
+ }
+ #mainBanner .hero-main-copy{left:4%;top:9%;width:65%}
+ #mainBanner .hero-main-copy h1{font-size:clamp(21px,5.3vw,31px);line-height:1.35;margin-bottom:8px}
+ #mainBanner .hero-main-copy p{font-size:clamp(10px,2.8vw,13px);line-height:1.55}
+}
