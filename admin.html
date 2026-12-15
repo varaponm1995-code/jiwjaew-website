@@ -248,6 +248,20 @@ h1,h2{color:#995474}
  <h2>🎀 รายการสนับสนุนบ้านจิ๋วแจ๋ว</h2>
  <p>จัดการรายการสนับสนุน ตรวจสอบผู้แจ้งโอน และอนุมัติรายชื่อก่อนแสดงในหน้าติดต่อ</p>
  <p id="supportAdminNotice" class="review-meta" role="status">พร้อมโหลดข้อมูล</p>
+ <div class="review-card" style="margin:14px 0">
+  <h3 id="supportItemFormTitle">➕ เพิ่มรายการสนับสนุน</h3>
+  <input id="supportItemId" type="hidden">
+  <label for="supportItemName">ชื่อรายการ (ใส่อิโมจิน่ารัก ๆ ได้)</label>
+  <input id="supportItemName" type="text" maxlength="120" placeholder="เช่น 💡 ค่าไฟ">
+  <label for="supportItemAmount">จำนวนเงิน (บาท)</label>
+  <input id="supportItemAmount" type="number" min="0.01" step="0.01" placeholder="เช่น 20">
+  <label for="supportItemDescription">รายละเอียด</label>
+  <input id="supportItemDescription" type="text" maxlength="300" placeholder="เช่น ร่วมช่วยค่าไฟบ้านจิ๋วแจ๋ว">
+  <div class="review-actions">
+   <button type="button" id="saveSupportItemBtn">บันทึกรายการ</button>
+   <button type="button" class="btn-soft" id="resetSupportItemBtn">ล้างแบบฟอร์ม</button>
+  </div>
+ </div>
  <h3 style="color:#995474">🌷 รายการที่เปิดรับสนับสนุน</h3>
  <div id="supportItemsAdmin" class="submission-grid"></div>
  <h3 style="color:#995474;margin-top:24px">💗 รายการแจ้งสนับสนุน</h3>
@@ -540,6 +554,35 @@ async function loadVisitStats(){
 }
 
 
+function resetSupportItemForm(){
+ $("supportItemId").value="";
+ $("supportItemFormTitle").textContent="➕ เพิ่มรายการสนับสนุน";
+ $("supportItemName").value="";
+ $("supportItemAmount").value="";
+ $("supportItemDescription").value="";
+ $("saveSupportItemBtn").textContent="บันทึกรายการ";
+}
+$("resetSupportItemBtn").addEventListener("click",resetSupportItemForm);
+$("saveSupportItemBtn").addEventListener("click",async()=>{
+ const id=$("supportItemId").value;
+ const itemName=$("supportItemName").value.trim();
+ const amount=Number($("supportItemAmount").value);
+ const description=$("supportItemDescription").value.trim();
+ if(!itemName){$("supportAdminNotice").textContent="กรุณากรอกชื่อรายการสนับสนุนค่ะ";return;}
+ if(!Number.isFinite(amount)||amount<=0){$("supportAdminNotice").textContent="กรุณากรอกจำนวนเงินมากกว่า 0 บาทค่ะ";return;}
+ const button=$("saveSupportItemBtn");button.disabled=true;button.textContent="กำลังบันทึก...";
+ let result;
+ if(id){
+  result=await db.from("support_items").update({item_name:itemName,amount,description:description||null}).eq("id",id);
+ }else{
+  const {data:existing}=await db.from("support_items").select("sort_order").order("sort_order",{ascending:false}).limit(1);
+  result=await db.from("support_items").insert({item_name:itemName,amount,description:description||null,sort_order:(existing?.[0]?.sort_order||0)+1,is_active:true});
+ }
+ button.disabled=false;button.textContent=id?"บันทึกการแก้ไข":"บันทึกรายการ";
+ if(result.error){$("supportAdminNotice").textContent="บันทึกไม่สำเร็จ: "+result.error.message;return;}
+ $("supportAdminNotice").textContent=id?"แก้ไขรายการสนับสนุนเรียบร้อยแล้วค่ะ":"เพิ่มรายการสนับสนุนเรียบร้อยแล้วค่ะ";
+ resetSupportItemForm();await loadSupportAdmin();
+});
 async function loadSupportAdmin(){
  const noticeBox=$("supportAdminNotice"),itemsBox=$("supportItemsAdmin"),contribBox=$("supportContributionsAdmin");
  noticeBox.textContent="กำลังโหลดรายการสนับสนุน...";itemsBox.replaceChildren();contribBox.replaceChildren();
@@ -553,9 +596,20 @@ async function loadSupportAdmin(){
   const card=document.createElement("article");card.className="review-card";
   const title=document.createElement("h3");title.textContent=row.item_name+" · "+money(row.amount);
   const meta=document.createElement("p");meta.className="review-meta";meta.textContent=(row.description||"")+" · "+(row.is_active?"เปิดรับอยู่":"ปิดรับอยู่");
+  const actions=document.createElement("div");actions.className="review-actions";
+  const edit=document.createElement("button");edit.type="button";edit.className="btn-soft";edit.textContent="✏️ แก้ไขรายการ";
+  edit.addEventListener("click",()=>{
+   $("supportItemId").value=row.id;
+   $("supportItemFormTitle").textContent="✏️ แก้ไขรายการสนับสนุน";
+   $("supportItemName").value=row.item_name||"";
+   $("supportItemAmount").value=row.amount??"";
+   $("supportItemDescription").value=row.description||"";
+   $("saveSupportItemBtn").textContent="บันทึกการแก้ไข";
+   $("supportItemFormTitle").scrollIntoView({behavior:"smooth",block:"center"});
+  });
   const toggle=document.createElement("button");toggle.type="button";toggle.className=row.is_active?"btn-soft":"btn-approve";toggle.textContent=row.is_active?"ปิดรับรายการนี้":"เปิดรับรายการนี้";
   toggle.addEventListener("click",async()=>{toggle.disabled=true;const {error}=await db.from("support_items").update({is_active:!row.is_active}).eq("id",row.id);if(error){noticeBox.textContent="เปลี่ยนสถานะไม่สำเร็จ: "+error.message;toggle.disabled=false;return;}await loadSupportAdmin();});
-  card.append(title,meta,toggle);itemsBox.append(card);
+  actions.append(edit,toggle);card.append(title,meta,actions);itemsBox.append(card);
  });
  const rows=contribRes.data||[];
  if(!rows.length){contribBox.textContent="ยังไม่มีรายการแจ้งสนับสนุนค่ะ";}
