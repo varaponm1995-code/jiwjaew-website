@@ -53,6 +53,23 @@ h2{font-size:22px;margin-bottom:8px}
 .coupon-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.coupon-card{border:1px dashed #d98bab;border-radius:18px;background:#fff8fb;padding:18px}.coupon-card h3{font-size:17px;margin:0 0 8px}.coupon-code{display:inline-block;padding:6px 12px;border-radius:10px;background:#fbe7f0;color:#a13f6b;font-weight:800;letter-spacing:1px}.coupon-detail{font-size:13px;color:#765d68;line-height:1.8;margin:10px 0}.coupon-status{display:inline-block;padding:4px 10px;border-radius:20px;background:#eaf7ed;color:#39734a;font-size:11px}.coupon-status.used,.coupon-status.expired,.coupon-status.cancelled{background:#f1edf0;color:#887984}
 [hidden]{display:none!important}
 @media(max-width:650px){body{background-attachment:scroll}.header-top{padding:10px 4vw}.bottom-nav{gap:14px}.page{margin-top:18px}.panel{padding:21px 16px}.grid,.shelf-grid,.coupon-list{grid-template-columns:1fr}.profile-head{align-items:flex-start}}
+
+.mobile-menu{display:none}
+@media(max-width:650px){
+ .site-header{position:relative;z-index:30}
+ .header-top{min-height:0;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .brand{gap:7px;min-width:0}
+ .brand-mark{width:43px;height:43px;border-radius:12px}
+ .brand-copy strong{font-size:17px;line-height:1.25}
+ .brand-copy small{font-size:9px}
+ .header-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
+ .icon-action{width:32px;height:32px;font-size:15px}
+ .mobile-menu{display:grid;place-items:center;width:36px;height:36px;padding:0;margin-left:1px;border:0;border-radius:10px;background:#fff2f7;color:#a94f75;font-size:19px}
+ .bottom-nav{display:none;position:absolute;top:100%;left:10px;right:10px;z-index:40;max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:10px 16px 14px;border:1px solid #f1dce6;border-top:0;border-radius:0 0 18px 18px;background:#fff;box-shadow:0 14px 28px rgba(111,65,85,.15)}
+ .bottom-nav.open{display:flex}
+ .bottom-nav a{display:flex;align-items:center;min-height:44px;padding:10px 7px;border-bottom:1px solid #f7eaf0;font-size:14px}
+ .bottom-nav a:last-child{border-bottom:0}
+}
 </style>
 </head>
 <body>
@@ -63,9 +80,10 @@ h2{font-size:22px;margin-bottom:8px}
    <a class="icon-action" href="index.html#notifications" aria-label="การแจ้งเตือน">🔔</a>
    <a class="icon-action" href="index.html#cart" aria-label="ตะกร้าสินค้า">🛒</a>
    <a class="icon-action" href="profile.html" aria-label="โปรไฟล์สมาชิก">👤</a>
+   <button class="mobile-menu" id="menuBtn" type="button" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="nav">☰</button>
   </div>
  </div>
- <nav class="bottom-nav" aria-label="เมนูหลัก">
+ <nav class="bottom-nav" id="nav" aria-label="เมนูหลัก">
   <a href="index.html">หน้าแรก</a><a href="catalog.html">นิยายและอีบุ๊ก</a><a href="community.html">ชุมชนนักอ่าน</a><a href="authors.html">นักเขียน</a><a href="activities.html">กิจกรรม</a><a href="shop.html">ร้านค้า</a><a href="contact.html">ติดต่อ</a>
  </nav>
 </header>
@@ -122,6 +140,12 @@ h2{font-size:22px;margin-bottom:8px}
  const SUPABASE_URL='https://yvkabslbsfxkdsearcxx.supabase.co';
  const SUPABASE_KEY='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
  const $=id=>document.getElementById(id);
+ const menu=$('menuBtn'),nav=$('nav');
+ const closeMenu=()=>{nav?.classList.remove('open');menu?.setAttribute('aria-expanded','false');menu?.setAttribute('aria-label','เปิดเมนู');};
+ menu?.addEventListener('click',()=>{const open=nav?.classList.toggle('open')??false;menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'ปิดเมนู':'เปิดเมนู');});
+ nav?.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});
+ document.addEventListener('click',event=>{if(nav?.classList.contains('open')&&!nav.contains(event.target)&&!menu?.contains(event.target))closeMenu();});
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
  let member=null;
  function showError(message){$('loadingPanel').hidden=true;$('errorPanel').hidden=false;$('errorText').textContent=message;}
