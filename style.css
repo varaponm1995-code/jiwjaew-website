@@ -459,3 +459,20 @@ body {
 @media(max-width:680px){
  #mainBanner .hero-main-eyebrow{font-size:10px;letter-spacing:1.5px;margin-bottom:6px}
 }
+
+/* Ensure the welcome eyebrow remains visible above the main headline */
+#mainBanner .hero-slide-main .hero-main-copy > .hero-main-eyebrow{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;z-index:4!important;
+ width:max-content;max-width:100%;
+ margin:0 0 10px!important;padding:0!important;
+ color:#c94f83!important;
+ font-family:inherit;font-size:clamp(11px,1.1vw,14px)!important;
+ font-weight:800!important;letter-spacing:2px!important;
+ line-height:1.4!important;text-shadow:0 1px 3px rgba(255,255,255,.9);
+}
+@media(max-width:680px){
+ #mainBanner .hero-slide-main .hero-main-copy > .hero-main-eyebrow{
+  font-size:10px!important;letter-spacing:1.4px!important;margin-bottom:6px!important;
+ }
+}
