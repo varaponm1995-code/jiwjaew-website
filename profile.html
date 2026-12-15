@@ -70,6 +70,26 @@ h2{font-size:22px;margin-bottom:8px}
  .bottom-nav a{display:flex;align-items:center;min-height:44px;padding:10px 7px;border-bottom:1px solid #f7eaf0;font-size:14px}
  .bottom-nav a:last-child{border-bottom:0}
 }
+
+.orders-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 18px}
+.orders-filter label{font-size:13px;font-weight:700;color:#765366}
+.orders-filter select{min-width:210px;max-width:100%;height:42px;padding:8px 14px;border:1px solid #ead6df;border-radius:14px;background:#fff;color:var(--ink);font:inherit}
+.order-card{border:1px solid #e8cbd8;border-radius:18px;background:#fffafd;padding:16px;margin:12px 0}
+.order-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.order-card h3{font-size:16px;margin:0 0 6px;overflow-wrap:anywhere}
+.order-meta{font-size:12px;color:var(--muted);line-height:1.7;margin:5px 0}
+.order-status-badge{display:inline-block;padding:5px 11px;border-radius:20px;background:#fbeaf1;color:#9d4e70;font-size:12px;font-weight:700}
+.order-status-badge.shipped,.order-status-badge.delivered{background:#eaf7ed;color:#39734a}
+.order-status-badge.cancelled{background:#f1edf0;color:#887984}
+.order-status-badge.pending_payment{background:#fff3d9;color:#8b681e}
+.order-items{margin-top:12px;border-top:1px solid #f0dce5;padding-top:10px}
+.order-items summary{cursor:pointer;color:#995474;font-weight:700;font-size:13px}
+.order-item-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #f5e9ee;font-size:13px;line-height:1.6}
+.order-total{text-align:right;font-weight:700;color:#995474;margin:12px 0 0}
+.order-shipping{margin-top:12px;padding:12px;background:#effbf3;border-radius:13px;font-size:13px;line-height:1.8}
+.order-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.order-actions a,.order-actions button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+@media(max-width:650px){.orders-filter{align-items:stretch;flex-direction:column;gap:6px}.orders-filter select{width:100%}.order-card{padding:13px}.order-item-row{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -133,6 +153,7 @@ h2{font-size:22px;margin-bottom:8px}
  <section class="panel" id="ordersPanel" hidden>
   <h2>📦 คำสั่งซื้อของฉัน</h2>
   <p class="intro">ตรวจสอบประวัติการสั่งซื้อ การชำระเงิน และสถานะการจัดส่งได้ที่นี่ค่ะ</p>
+  <div class="orders-filter"><label for="orderStatusFilter">กรองตามสถานะ</label><select id="orderStatusFilter"><option value="all">คำสั่งซื้อทั้งหมด</option><option value="pending_payment">รอชำระเงิน</option><option value="processing">กำลังดำเนินการ</option><option value="shipped">จัดส่งแล้ว</option><option value="delivered">ได้รับสินค้าแล้ว</option><option value="cancelled">ยกเลิกแล้ว</option></select></div>
   <div id="profileOrdersList"><p class="muted">กำลังโหลดคำสั่งซื้อ...</p></div>
  </section>
  <section class="panel" id="loadingPanel"><h2>กำลังตรวจสอบบัญชีสมาชิก...</h2><p class="muted">รอสักครู่นะคะ</p></section>
@@ -191,30 +212,57 @@ h2{font-size:22px;margin-bottom:8px}
 
  async function loadProfileOrders(){
   const box=$('profileOrdersList');box.replaceChildren();
-  const {data:orders,error}=await db.from('store_orders').select('*').eq('user_id',member.id).order('created_at',{ascending:false}).limit(30);
+  const {data:orders,error}=await db.from('store_orders').select('*').eq('user_id',member.id).order('created_at',{ascending:false}).limit(100);
   if(error){box.textContent='โหลดคำสั่งซื้อไม่สำเร็จ กรุณาลองใหม่';console.error('โหลดคำสั่งซื้อ:',error);return;}
   if(!orders?.length){box.textContent='ยังไม่มีประวัติคำสั่งซื้อค่ะ';return;}
   const ids=orders.map(order=>order.id);
   const {data:items,error:itemError}=await db.from('store_order_items').select('order_id,product_name,quantity,line_total,product_type').in('order_id',ids);
   const grouped={};(items||[]).forEach(item=>(grouped[item.order_id] ||= []).push(item));
   const money=value=>Number(value||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
-  orders.forEach(order=>{
-   const card=document.createElement('article');card.className='coupon-card';card.style.borderStyle='solid';
-   const title=document.createElement('h3');title.textContent='คำสั่งซื้อ '+(order.order_number||'');card.append(title);
-   const date=document.createElement('p');date.className='coupon-detail';date.textContent=new Date(order.created_at).toLocaleString('th-TH');card.append(date);
-   const state=document.createElement('p');state.className='coupon-detail';state.textContent='สถานะชำระเงิน: '+(order.payment_status||'-')+' · สถานะคำสั่งซื้อ: '+(order.order_status||'-');card.append(state);
-   (grouped[order.id]||[]).forEach(item=>{const row=document.createElement('p');row.className='coupon-detail';row.textContent='• '+item.product_name+' × '+item.quantity+' · '+money(item.line_total)+' บาท';card.append(row);});
-   const total=document.createElement('p');total.style.cssText='text-align:right;font-weight:700;color:#995474';total.textContent='ยอดสุทธิ '+money(order.total_amount)+' บาท';card.append(total);
-   if(order.order_status==='shipped'||order.tracking_number){
-    const ship=document.createElement('div');ship.style.cssText='margin-top:8px;padding:10px;background:#f0fff5;border-radius:10px';
-    const heading=document.createElement('strong');heading.textContent='📦 จัดส่งสินค้าแล้ว';ship.append(heading);
-    const company=document.createElement('p');company.textContent='บริษัทขนส่ง: '+(order.shipping_company||'-');
-    const tracking=document.createElement('p');tracking.textContent='เลขพัสดุ: '+(order.tracking_number||'รออัปเดต');ship.append(company,tracking);
-    if(order.tracking_url){const link=document.createElement('a');link.href=order.tracking_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='ติดตามพัสดุ';link.className='btn btn-light';link.style.cssText='display:inline-block;text-decoration:none;margin-top:5px';ship.append(link);}
-    card.append(ship);
-   }
-   box.append(card);
-  });
+  const normalizeStatus=order=>{
+   const raw=String(order.order_status||'').toLowerCase();
+   if(['cancelled','canceled','cancel','refunded'].includes(raw))return 'cancelled';
+   if(['delivered','completed','received'].includes(raw))return 'delivered';
+   if(['shipped','shipping','sent','dispatched'].includes(raw)||order.tracking_number)return 'shipped';
+   if(['pending_payment','awaiting_payment'].includes(raw)||String(order.payment_status||'').toLowerCase()==='unpaid')return 'pending_payment';
+   return 'processing';
+  };
+  const statusLabels={pending_payment:'รอชำระเงิน',processing:'กำลังดำเนินการ',shipped:'จัดส่งแล้ว',delivered:'ได้รับสินค้าแล้ว',cancelled:'ยกเลิกแล้ว'};
+  const render=()=>{
+   const filter=$('orderStatusFilter').value;
+   box.replaceChildren();
+   const visible=orders.filter(order=>filter==='all'||normalizeStatus(order)===filter);
+   if(!visible.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='ไม่พบคำสั่งซื้อในสถานะนี้ค่ะ';box.append(empty);return;}
+   visible.forEach(order=>{
+    const card=document.createElement('article');card.className='order-card';
+    const head=document.createElement('div');head.className='order-card-head';
+    const titleWrap=document.createElement('div');
+    const title=document.createElement('h3');title.textContent='คำสั่งซื้อ '+(order.order_number||'');titleWrap.append(title);
+    const date=document.createElement('p');date.className='order-meta';date.textContent=new Date(order.created_at).toLocaleString('th-TH');titleWrap.append(date);
+    const badge=document.createElement('span');const state=normalizeStatus(order);badge.className='order-status-badge '+state;badge.textContent=statusLabels[state];
+    head.append(titleWrap,badge);card.append(head);
+    const payment=document.createElement('p');payment.className='order-meta';payment.textContent='สถานะชำระเงิน: '+(order.payment_status||'-');card.append(payment);
+    const orderItems=grouped[order.id]||[];
+    const details=document.createElement('details');details.className='order-items';
+    const summary=document.createElement('summary');summary.textContent='ดูรายละเอียดสินค้า ('+orderItems.length+' รายการ)';details.append(summary);
+    if(orderItems.length){orderItems.forEach(item=>{const row=document.createElement('div');row.className='order-item-row';const name=document.createElement('span');name.textContent=item.product_name+' × '+item.quantity;const amount=document.createElement('strong');amount.textContent=money(item.line_total)+' บาท';row.append(name,amount);details.append(row);});}
+    else{const noItems=document.createElement('p');noItems.className='order-meta';noItems.textContent='ไม่มีรายละเอียดสินค้า';details.append(noItems);}
+    card.append(details);
+    const total=document.createElement('p');total.className='order-total';total.textContent='ยอดสุทธิ '+money(order.total_amount)+' บาท';card.append(total);
+    if(order.order_status==='shipped'||order.tracking_number||order.shipping_company){
+     const ship=document.createElement('div');ship.className='order-shipping';
+     const heading=document.createElement('strong');heading.textContent=state==='delivered'?'📦 จัดส่งสำเร็จ':'📦 ข้อมูลการจัดส่ง';ship.append(heading);
+     const company=document.createElement('p');company.textContent='บริษัทขนส่ง: '+(order.shipping_company||'-');
+     const tracking=document.createElement('p');tracking.textContent='เลขพัสดุ: '+(order.tracking_number||'รออัปเดต');ship.append(company,tracking);
+     if(order.tracking_url){const actions=document.createElement('div');actions.className='order-actions';const link=document.createElement('a');link.href=order.tracking_url;link.target='_blank';link.rel='noopener noreferrer';link.className='btn btn-primary';link.textContent='ติดตามพัสดุ';actions.append(link);ship.append(actions);}
+     else if(order.tracking_number){const waiting=document.createElement('p');waiting.className='order-meta';waiting.textContent='มีเลขพัสดุแล้ว แต่ร้านค้ายังไม่ได้เพิ่มลิงก์ติดตามค่ะ';ship.append(waiting);}
+     card.append(ship);
+    }
+    box.append(card);
+   });
+  };
+  $('orderStatusFilter').onchange=render;
+  render();
   if(itemError){const note=document.createElement('p');note.className='muted';note.textContent='หมายเหตุ: โหลดรายละเอียดสินค้าบางรายการไม่สำเร็จ';box.append(note);}
  }
  $('passwordForm').addEventListener('submit',async e=>{
