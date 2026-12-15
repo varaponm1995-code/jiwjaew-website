@@ -93,7 +93,7 @@ h1{font-size:clamp(27px,4vw,36px);color:#684052;margin:0 0 8px}
   </div>
   <div class="header-actions">
    <a class="submit-work" href="novel-submit.html">⚑ ส่งผลงาน</a>
-   <a class="icon-action" href="index.html#notifications" aria-label="การแจ้งเตือน" title="การแจ้งเตือน">🔔</a>
+   <a class="icon-action" href="notifications.html" aria-label="การแจ้งเตือน" title="การแจ้งเตือน">🔔</a>
    <a class="icon-action" href="index.html#cart" aria-label="ตะกร้าสินค้า" title="ตะกร้าสินค้า">🛒</a>
    <a class="icon-action" href="account.html" aria-label="เข้าสู่ระบบ / สมัครสมาชิก" title="เข้าสู่ระบบ / สมัครสมาชิก">👤</a>
    <button class="mobile-menu" id="menuBtn" type="button" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="nav">☰</button>
@@ -187,7 +187,7 @@ $('signupForm').addEventListener('submit',async e=>{
  }catch(err){status.textContent='สมัครบัญชีไม่สำเร็จ: '+(err.message||'กรุณาลองใหม่');}
  finally{button.disabled=false;}
 });
-async function showSignedIn(user){if(nextPage){window.location.replace(nextPage);return;}authPanel.hidden=true;signedInPanel.hidden=false;$('signedInEmail').textContent='เข้าสู่ระบบด้วย '+(user.email||'บัญชีของคุณ');await loadMemberProfile(user);}
+async function showSignedIn(user){window.location.replace(nextPage||'profile.html');}
 async function loadMemberOrders(user){
  const box=$('memberOrdersList');box.replaceChildren();
  const {data:orders,error}=await db.from('store_orders').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);
