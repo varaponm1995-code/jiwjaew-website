@@ -1,8 +1,22 @@
 const menuButton = document.getElementById('menuBtn');
 const mainNav = document.getElementById('nav');
+const closeMainNav = () => {
+  mainNav?.classList.remove('open');
+  menuButton?.setAttribute('aria-expanded', 'false');
+  menuButton?.setAttribute('aria-label', 'เปิดเมนู');
+};
 menuButton?.addEventListener('click', () => {
   const isOpen = mainNav?.classList.toggle('open') ?? false;
   menuButton.setAttribute('aria-expanded', String(isOpen));
+  menuButton.setAttribute('aria-label', isOpen ? 'ปิดเมนู' : 'เปิดเมนู');
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeMainNav();
+});
+document.addEventListener('click', event => {
+  if (!mainNav?.classList.contains('open')) return;
+  if (mainNav.contains(event.target) || menuButton?.contains(event.target)) return;
+  closeMainNav();
 });
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -33,10 +47,7 @@ document.querySelectorAll('.filters button').forEach(button => {
 });
 
 document.querySelectorAll('#nav a').forEach(link => {
-  link.addEventListener('click', () => {
-    mainNav?.classList.remove('open');
-    menuButton?.setAttribute('aria-expanded', 'false');
-  });
+  link.addEventListener('click', closeMainNav);
 });
 
 document.getElementById('siteSearch')?.addEventListener('submit', event => {
