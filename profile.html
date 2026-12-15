@@ -242,6 +242,25 @@ h2{font-size:22px;margin-bottom:8px}
     const badge=document.createElement('span');const state=normalizeStatus(order);badge.className='order-status-badge '+state;badge.textContent=statusLabels[state];
     head.append(titleWrap,badge);card.append(head);
     const payment=document.createElement('p');payment.className='order-meta';payment.textContent='สถานะชำระเงิน: '+(order.payment_status||'-');card.append(payment);
+    const canCancel=String(order.order_status||'').toLowerCase()==='pending_payment'&&String(order.payment_status||'').toLowerCase()==='unpaid';
+    if(canCancel){
+     const cancelActions=document.createElement('div');cancelActions.className='order-actions';
+     const cancelButton=document.createElement('button');cancelButton.type='button';cancelButton.className='btn btn-light';cancelButton.textContent='ยกเลิกคำสั่งซื้อ';cancelButton.style.cssText='border-color:#e5a9bd;color:#a34e76';
+     cancelButton.addEventListener('click',async()=>{
+      const number=order.order_number||order.id;
+      if(!confirm('ต้องการยกเลิกคำสั่งซื้อ '+number+' ใช่หรือไม่คะ? เมื่อยกเลิกแล้วจะไม่สามารถชำระเงินรายการนี้ได้ค่ะ'))return;
+      cancelButton.disabled=true;cancelButton.textContent='กำลังยกเลิก...';
+      const {data:updated,error:cancelError}=await db.from('store_orders').update({order_status:'cancelled'}).eq('id',order.id).eq('user_id',member.id).eq('order_status','pending_payment').eq('payment_status','unpaid').select('id').maybeSingle();
+      if(cancelError||!updated){
+       cancelButton.disabled=false;cancelButton.textContent='ยกเลิกคำสั่งซื้อ';
+       const message=cancelError?.message||'สถานะคำสั่งซื้อเปลี่ยนไปแล้ว หรือระบบไม่อนุญาตให้ยกเลิกค่ะ';
+       alert('ยกเลิกคำสั่งซื้อไม่สำเร็จ: '+message+' หากยังต้องการยกเลิก กรุณาติดต่อผู้ดูแลค่ะ');
+       return;
+      }
+      await loadProfileOrders();
+     });
+     cancelActions.append(cancelButton);card.append(cancelActions);
+    }
     const orderItems=grouped[order.id]||[];
     const details=document.createElement('details');details.className='order-items';
     const summary=document.createElement('summary');summary.textContent='ดูรายละเอียดสินค้า ('+orderItems.length+' รายการ)';details.append(summary);
