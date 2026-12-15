@@ -1,6 +1,11 @@
 <!doctype html>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="chat.css">
+<style>
+.news-row-button{width:100%;display:flex;align-items:center;text-align:left;gap:12px;border:0;background:transparent;color:inherit;padding:14px 8px;border-bottom:1px solid #f0e5eb;border-radius:0;cursor:pointer}
+.news-row-button:hover{background:#fff7fb}.news-article-dialog{width:min(720px,calc(100% - 28px));max-height:85vh;overflow:auto;border:1px solid #eed9e3;border-radius:22px;padding:28px;background:#fffafd;color:#68485a;box-shadow:0 18px 60px #61334a33}
+.news-article-dialog::backdrop{background:#3c263566;backdrop-filter:blur(3px)}.news-dialog-close{float:right;border:0;border-radius:50%;width:38px;height:38px;background:#f8e6ef;color:#995474;font-size:24px;cursor:pointer}.news-dialog-body h2{color:#995474;margin:14px 48px 8px 0}.news-dialog-body img{display:block;max-width:100%;max-height:360px;object-fit:contain;margin:18px auto;border-radius:14px}.news-article-date{display:block;color:#a18794;margin:8px 0 16px}.news-article-content{white-space:pre-wrap;line-height:1.9}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -78,12 +83,9 @@
       <div><div class="section-kicker">JIW JAEW NEWS</div><div class="notice-title">📢 กระดานข่าวสาร</div><p>ติดตามข่าวประกาศ กิจกรรม และเรื่องราวล่าสุดจากบ้านจิ๋วแจ๋ว</p></div>
       <a href="#contact" class="text-link">ข่าวสารทั้งหมด →</a>
     </div>
-    <div class="news-list">
-      <a class="news-row" href="#contact"><span class="news-tag">ประกาศ</span><span class="news-copy"><strong>ยินดีต้อนรับสู่บ้านจิ๋วแจ๋ว</strong><small>พื้นที่สำหรับนักอ่านและนักเขียนทุกคน</small></span><span class="news-arrow">›</span></a>
-      <a class="news-row" href="#submit-work"><span class="news-tag event">นักเขียน</span><span class="news-copy"><strong>เตรียมพบพื้นที่ส่งผลงานสำหรับนักเขียน</strong><small>ติดตามรายละเอียดการส่งผลงานและการสมัคร</small></span><span class="news-arrow">›</span></a>
-      <a class="news-row" href="#promotions"><span class="news-tag update">อัปเดต</span><span class="news-copy"><strong>ติดตามนิยายแนะนำและแบนเนอร์โปรโมต</strong><small>พบเรื่องราวใหม่ ๆ ที่บ้านจิ๋วแจ๋ว</small></span><span class="news-arrow">›</span></a>
+    <div class="news-list" id="homeNewsList" aria-live="polite">
+      <p class="review-meta">กำลังโหลดข่าวสารจากบ้านจิ๋วแจ๋ว...</p>
     </div>
-    <small class="hint">* ข้อความข่าวเป็นตัวอย่างสำหรับจัดวาง สามารถแก้ไขเป็นประกาศจริงภายหลัง</small>
   </section>
 
   <!-- 3. แบนเนอร์โปรโมต -->
@@ -132,6 +134,7 @@
 <section class="action-placeholders" aria-label="พื้นที่ระบบสมาชิก"><span id="notifications"></span><span id="profile"></span><span id="cart"></span><span id="submit-work"></span><span id="community"></span><span id="activities"></span><span id="shop"></span></section><footer id="contact"><strong>♡ บ้านจิ๋วแจ๋ว</strong><p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p><small>© <span id="year"></span> บ้านจิ๋วแจ๋ว · เพิ่มช่องทางติดต่อภายหลัง</small></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
+<script src="news.js"></script>
 <script src="chat.js"></script>
 <script src="submission.js"></script>
 </body>
