@@ -161,7 +161,7 @@ h2{font-size:22px;margin-bottom:8px}
   member=data.session?.user;
   if(!member){window.location.replace('account.html?next=profile.html');return;}
   $('loadingPanel').hidden=true;
-  $('profilePanel').hidden=false;$('libraryPanel').hidden=false;$('couponPanel').hidden=false;$('passwordPanel').hidden=false;$('logoutButton').hidden=false;
+  $('profilePanel').hidden=false;$('libraryPanel').hidden=false;$('couponPanel').hidden=false;$('passwordPanel').hidden=false;$('ordersPanel').hidden=false;$('logoutButton').hidden=false;
   $('memberEmail').value=member.email||'';
   $('memberName').value=member.user_metadata?.full_name||'';
   $('memberPhone').value=member.user_metadata?.phone||'';
