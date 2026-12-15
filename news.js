@@ -6,7 +6,9 @@
   if(!root||!window.supabase?.createClient)return;
   const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-.news-all-dialog{width:min(820px,calc(100% - 28px))}.news-all-list{margin-top:18px}.news-all-list .news-row-button{border-bottom:1px solid #f0e5eb}.news-pagination{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:18px}.news-page-info{margin-right:auto;color:#927b87;font-size:13px}.news-pagination button:disabled{opacity:.45;cursor:not-allowed}
+  const archiveStyle=document.createElement('style');
+  archiveStyle.textContent='.news-all-dialog{width:min(820px,calc(100% - 28px))}.news-all-list{margin-top:18px}.news-all-list .news-row-button{border-bottom:1px solid #f0e5eb}.news-pagination{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:18px}.news-page-info{margin-right:auto;color:#927b87;font-size:13px}.news-pagination button:disabled{opacity:.45;cursor:not-allowed}';
+  document.head.append(archiveStyle);
   const categoryClass={ประกาศ:'',นักเขียน:'event',กิจกรรม:'update',อัปเดต:'update'};
   const dialog=document.createElement('dialog');
   dialog.className='news-article-dialog';
