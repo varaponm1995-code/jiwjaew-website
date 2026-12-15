@@ -77,7 +77,7 @@ h2{font-size:22px;margin-bottom:8px}
  <div class="header-top">
   <a class="brand" href="index.html" aria-label="บ้านจิ๋วแจ๋ว หน้าแรก"><span class="brand-mark"><img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว"></span><span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span></a>
   <div class="header-actions">
-   <a class="icon-action" href="index.html#notifications" aria-label="การแจ้งเตือน">🔔</a>
+   <a class="icon-action" href="notifications.html" aria-label="การแจ้งเตือน">🔔</a>
    <a class="icon-action" href="index.html#cart" aria-label="ตะกร้าสินค้า">🛒</a>
    <a class="icon-action" href="profile.html" aria-label="โปรไฟล์สมาชิก">👤</a>
    <button class="mobile-menu" id="menuBtn" type="button" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="nav">☰</button>
@@ -129,6 +129,12 @@ h2{font-size:22px;margin-bottom:8px}
    <p class="status" id="passwordStatus" role="status"></p>
   </form>
  </section>
+
+ <section class="panel" id="ordersPanel" hidden>
+  <h2>📦 คำสั่งซื้อของฉัน</h2>
+  <p class="intro">ตรวจสอบประวัติการสั่งซื้อ การชำระเงิน และสถานะการจัดส่งได้ที่นี่ค่ะ</p>
+  <div id="profileOrdersList"><p class="muted">กำลังโหลดคำสั่งซื้อ...</p></div>
+ </section>
  <section class="panel" id="loadingPanel"><h2>กำลังตรวจสอบบัญชีสมาชิก...</h2><p class="muted">รอสักครู่นะคะ</p></section>
  <section class="panel" id="errorPanel" hidden><h2>ไม่สามารถเปิดโปรไฟล์ได้</h2><p id="errorText" class="muted"></p><a class="btn btn-light" href="account.html?next=profile.html">เข้าสู่ระบบ</a></section>
  <div style="text-align:center;margin:18px"><button class="btn btn-light" id="logoutButton" type="button" hidden>ออกจากระบบ</button></div>
@@ -167,6 +173,7 @@ h2{font-size:22px;margin-bottom:8px}
   await loadFollowedAuthors();
   await loadCoupons();
   await loadFreeCampaigns();
+  await loadProfileOrders();
  }
  $('profileForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -181,6 +188,35 @@ h2{font-size:22px;margin-bottom:8px}
   member=data.user;$('welcomeText').textContent='ยินดีต้อนรับ '+name;
   $('profileStatus').textContent='บันทึกข้อมูลสมาชิกเรียบร้อยแล้วค่ะ';
  });
+
+ async function loadProfileOrders(){
+  const box=$('profileOrdersList');box.replaceChildren();
+  const {data:orders,error}=await db.from('store_orders').select('*').eq('user_id',member.id).order('created_at',{ascending:false}).limit(30);
+  if(error){box.textContent='โหลดคำสั่งซื้อไม่สำเร็จ กรุณาลองใหม่';console.error('โหลดคำสั่งซื้อ:',error);return;}
+  if(!orders?.length){box.textContent='ยังไม่มีประวัติคำสั่งซื้อค่ะ';return;}
+  const ids=orders.map(order=>order.id);
+  const {data:items,error:itemError}=await db.from('store_order_items').select('order_id,product_name,quantity,line_total,product_type').in('order_id',ids);
+  const grouped={};(items||[]).forEach(item=>(grouped[item.order_id] ||= []).push(item));
+  const money=value=>Number(value||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+  orders.forEach(order=>{
+   const card=document.createElement('article');card.className='coupon-card';card.style.borderStyle='solid';
+   const title=document.createElement('h3');title.textContent='คำสั่งซื้อ '+(order.order_number||'');card.append(title);
+   const date=document.createElement('p');date.className='coupon-detail';date.textContent=new Date(order.created_at).toLocaleString('th-TH');card.append(date);
+   const state=document.createElement('p');state.className='coupon-detail';state.textContent='สถานะชำระเงิน: '+(order.payment_status||'-')+' · สถานะคำสั่งซื้อ: '+(order.order_status||'-');card.append(state);
+   (grouped[order.id]||[]).forEach(item=>{const row=document.createElement('p');row.className='coupon-detail';row.textContent='• '+item.product_name+' × '+item.quantity+' · '+money(item.line_total)+' บาท';card.append(row);});
+   const total=document.createElement('p');total.style.cssText='text-align:right;font-weight:700;color:#995474';total.textContent='ยอดสุทธิ '+money(order.total_amount)+' บาท';card.append(total);
+   if(order.order_status==='shipped'||order.tracking_number){
+    const ship=document.createElement('div');ship.style.cssText='margin-top:8px;padding:10px;background:#f0fff5;border-radius:10px';
+    const heading=document.createElement('strong');heading.textContent='📦 จัดส่งสินค้าแล้ว';ship.append(heading);
+    const company=document.createElement('p');company.textContent='บริษัทขนส่ง: '+(order.shipping_company||'-');
+    const tracking=document.createElement('p');tracking.textContent='เลขพัสดุ: '+(order.tracking_number||'รออัปเดต');ship.append(company,tracking);
+    if(order.tracking_url){const link=document.createElement('a');link.href=order.tracking_url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='ติดตามพัสดุ';link.className='btn btn-light';link.style.cssText='display:inline-block;text-decoration:none;margin-top:5px';ship.append(link);}
+    card.append(ship);
+   }
+   box.append(card);
+  });
+  if(itemError){const note=document.createElement('p');note.className='muted';note.textContent='หมายเหตุ: โหลดรายละเอียดสินค้าบางรายการไม่สำเร็จ';box.append(note);}
+ }
  $('passwordForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const oldPassword=$('oldPassword').value,newPassword=$('newPassword').value,confirm=$('confirmPassword').value;
