@@ -153,7 +153,7 @@ h2{font-size:22px;margin-bottom:8px}
  <section class="panel" id="ordersPanel" hidden>
   <h2>📦 คำสั่งซื้อของฉัน</h2>
   <p class="intro">ตรวจสอบประวัติการสั่งซื้อ การชำระเงิน และสถานะการจัดส่งได้ที่นี่ค่ะ</p>
-  <div class="orders-filter"><label for="orderStatusFilter">กรองตามสถานะ</label><select id="orderStatusFilter"><option value="all">คำสั่งซื้อทั้งหมด</option><option value="pending_payment">รอชำระเงิน</option><option value="processing">กำลังดำเนินการ</option><option value="shipped">จัดส่งแล้ว</option><option value="delivered">ได้รับสินค้าแล้ว</option><option value="cancelled">ยกเลิกแล้ว</option></select></div>
+  <div class="orders-filter"><label for="orderStatusFilter">กรองตามสถานะ</label><select id="orderStatusFilter"><option value="active" selected>คำสั่งซื้อที่ยังดำเนินการ</option><option value="all">คำสั่งซื้อทั้งหมด</option><option value="pending_payment">รอชำระเงิน</option><option value="processing">กำลังดำเนินการ</option><option value="shipped">จัดส่งแล้ว</option><option value="delivered">ได้รับสินค้าแล้ว</option><option value="cancelled">รายการที่ยกเลิกแล้ว</option></select></div>
   <div id="profileOrdersList"><p class="muted">กำลังโหลดคำสั่งซื้อ...</p></div>
  </section>
  <section class="panel" id="loadingPanel"><h2>กำลังตรวจสอบบัญชีสมาชิก...</h2><p class="muted">รอสักครู่นะคะ</p></section>
@@ -231,7 +231,7 @@ h2{font-size:22px;margin-bottom:8px}
   const render=()=>{
    const filter=$('orderStatusFilter').value;
    box.replaceChildren();
-   const visible=orders.filter(order=>filter==='all'||normalizeStatus(order)===filter);
+   const visible=orders.filter(order=>filter==='active'?normalizeStatus(order)!=='cancelled':filter==='all'||normalizeStatus(order)===filter);
    if(!visible.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='ไม่พบคำสั่งซื้อในสถานะนี้ค่ะ';box.append(empty);return;}
    visible.forEach(order=>{
     const card=document.createElement('article');card.className='order-card';
