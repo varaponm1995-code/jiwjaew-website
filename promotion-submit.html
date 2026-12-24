@@ -93,33 +93,207 @@ footer{text-align:center;padding:28px 16px;background:#fff0f5;color:#987d8b}
 <p class="fine">หากเลือกแพ็กเกจฟรี ไม่ต้องชำระเงินและไม่ต้องแนบสลิป แต่ยังต้องส่งคำขอเพื่อให้ทีมงานตรวจสอบและอนุมัติ<br>* จำนวนสิทธิ์คงเหลือ 10 สิทธิ์เป็นตัวเลขตัวอย่าง จนกว่าจะเชื่อมระบบโควตากับฐานข้อมูล</p></aside>
 </form></main>
 <footer><strong>♡ บ้านจิ๋วแจ๋ว</strong><p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p></footer>
+
 <script>
-const promotionForm=document.getElementById("promotionForm");
-const slipFile=document.getElementById("slipFile");
-const slipRequiredMark=document.getElementById("slipRequiredMark");
-promotionForm.querySelectorAll('input[name="package"]').forEach(function(radio){
-  radio.addEventListener("change",function(){
-    const isFree=this.value==="free";
-    slipFile.required=!isFree;
-    slipRequiredMark.hidden=isFree;
-  });
-});
-promotionForm.addEventListener("submit",function(e){
-  e.preventDefault();
-  document.getElementById("formMessage").textContent="หน้าแบบฟอร์มพร้อมแล้ว ขั้นตอนถัดไปจะเชื่อมระบบบันทึกข้อมูลและอัปโหลดไฟล์อย่างปลอดภัย";
-});
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-(async()=>{
- const page=document.getElementById('protectedSubmission');
- const url='https://yvkabslbsfxkdsearcxx.supabase.co';
- const key='sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
- if(!window.supabase||!window.supabase.createClient){window.location.replace('account.html?next=promotion-submit.html');return;}
- const db=window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true}});
- const {data,error}=await db.auth.getSession();
- if(error||!data.session){window.location.replace('account.html?next=promotion-submit.html');return;}
- page.hidden=false;
+const SUPABASE_URL = "ใส่ URL Supabase เดิม";
+const SUPABASE_ANON_KEY = "ใส่ Anon Key เดิม";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true
+    }
+  }
+);
+
+const form = document.getElementById("promotionForm");
+const page = document.getElementById("protectedSubmission");
+const message = document.getElementById("formMessage");
+
+const bucket = "promotion-submissions";
+
+const packages = {
+  free: "ฟรี 7 วัน",
+  "100": "แพ็กเกจเริ่มต้น",
+  "180": "แพ็กเกจพิเศษ",
+  "250": "แพ็กเกจพรีเมียม"
+};
+
+function showMessage(text, success = false) {
+  message.textContent = text;
+  message.style.color = success ? "green" : "#b43d65";
+}
+
+function getExtension(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  return ["jpg", "jpeg", "png", "webp", "pdf"].includes(ext)
+    ? ext : "jpg";
+}
+
+async function uploadFile(file, userId) {
+  if (!file) return null;
+
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("ไฟล์ต้องมีขนาดไม่เกิน 5 MB");
+  }
+
+  const path = userId + "/" + crypto.randomUUID()
+    + "." + getExtension(file);
+
+  const { error } = await supabaseClient.storage
+    .from(bucket)
+    .upload(path, file, {
+      upsert: false,
+      contentType: file.type
+    });
+
+  if (error) throw error;
+
+  return path;
+}
+
+// ตรวจสอบสมาชิก
+(async function init() {
+  const { data, error } =
+    await supabaseClient.auth.getSession();
+
+  if (error || !data.session) {
+    window.location.replace(
+      "account.html?next=promotion-submit.html"
+    );
+    return;
+  }
+
+  page.hidden = false;
 })();
+
+// เปลี่ยนเงื่อนไขสลิปตามแพ็กเกจ
+form.querySelectorAll('input[name="package"]')
+  .forEach(radio => {
+    radio.addEventListener("change", function() {
+      const isFree = this.value === "free";
+      document.getElementById("slipFile").required = !isFree;
+      document.getElementById("slipRequiredMark").hidden = isFree;
+    });
+  });
+
+// ส่งคำขอฝากโปรโมต
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const submitButton = form.querySelector(".submit");
+
+  if (!form.reportValidity()) return;
+
+  submitButton.disabled = true;
+  submitButton.textContent = "กำลังส่งคำขอ...";
+  showMessage("กำลังอัปโหลดไฟล์ กรุณารอสักครู่");
+
+  const uploadedFiles = [];
+
+  try {
+    const { data: authData, error: authError } =
+      await supabaseClient.auth.getUser();
+
+    if (authError || !authData.user) {
+      throw new Error("กรุณาเข้าสู่ระบบใหม่อีกครั้ง");
+    }
+
+    const userId = authData.user.id;
+    const fd = new FormData(form);
+
+    const packageValue = fd.get("package");
+
+    if (!packages[packageValue]) {
+      throw new Error("กรุณาเลือกแพ็กเกจ");
+    }
+
+    const coverFile = fd.get("cover_file");
+    const bannerFile = fd.get("banner_file");
+    const slipFile = fd.get("slip_file");
+
+    if (!coverFile || !coverFile.size) {
+      throw new Error("กรุณาเลือกรูปปกนิยาย");
+    }
+
+    const coverPath = await uploadFile(coverFile, userId);
+    uploadedFiles.push(coverPath);
+
+    let bannerPath = null;
+    if (bannerFile && bannerFile.size) {
+      bannerPath = await uploadFile(bannerFile, userId);
+      uploadedFiles.push(bannerPath);
+    }
+
+    let slipPath = null;
+    if (slipFile && slipFile.size) {
+      slipPath = await uploadFile(slipFile, userId);
+      uploadedFiles.push(slipPath);
+    }
+
+    if (packageValue !== "free" && !slipPath) {
+      throw new Error("กรุณาแนบหลักฐานการชำระเงิน");
+    }
+
+    const payload = {
+      author_name: fd.get("author_name"),
+      email: fd.get("contact_email"),
+      phone: fd.get("phone"),
+      novel_title: fd.get("novel_title"),
+      novel_link: fd.get("destination_url"),
+      synopsis: fd.get("synopsis"),
+      package_name: packageValue,
+      cover_image: coverPath,
+      banner_image: bannerPath,
+      payment_slip: slipPath,
+      note: fd.get("note")
+    };
+
+    const { data, error } =
+      await supabaseClient.functions.invoke(
+        "submit-promotion",
+        { body: payload }
+      );
+
+    if (error) throw error;
+
+    if (!data || !data.success) {
+      throw new Error(
+        data?.message || "ไม่สามารถส่งคำขอได้"
+      );
+    }
+
+    showMessage(
+      "ส่งคำขอฝากโปรโมตเรียบร้อยแล้ว ระบบบันทึกข้อมูลสำเร็จค่ะ",
+      true
+    );
+
+    form.reset();
+
+    document.getElementById("slipFile").required = true;
+    document.getElementById("slipRequiredMark").hidden = false;
+
+  } catch (error) {
+    console.error("Promotion submission error:", error);
+
+    // ลบไฟล์ที่อัปโหลดแล้ว หากส่งคำขอไม่สำเร็จ
+    if (uploadedFiles.length) {
+      await supabaseClient.storage
+        .from(bucket)
+        .remove(uploadedFiles);
+    }
+
+    showMessage(
+      error.message || "เกิดข้อผิดพลาด กรุณาลองใหม่"
+    );
+
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "ส่งคำขอฝากโปรโมตนิยาย";
+  }
+});
 </script>
 </body></html>
