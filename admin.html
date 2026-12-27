@@ -100,6 +100,16 @@ h1,h2{color:#995474}
 .news-admin-item .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .news-admin-item .actions button{padding:8px 14px}
 .news-admin-item small{color:#927b87}
+ .promotion-filter{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+ .promotion-filter button{background:#f8e8ef;color:#995474;padding:9px 14px}
+ .promotion-filter button.active{background:#c45d89;color:#fff}
+ .promotion-card{border:1px solid #f0dce6;border-radius:16px;padding:18px;background:#fff;margin:12px 0}
+ .promotion-card h3{margin:0 0 7px;color:#995474}
+ .promotion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+ .promotion-file{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:10px;background:#fff4f8;color:#995474;text-decoration:none;margin:4px 6px 4px 0}
+ .promotion-note{width:100%;min-height:76px;padding:12px;border:1px solid #ead5df;border-radius:12px;font:inherit;box-sizing:border-box}
+ .promotion-status{display:inline-block;border-radius:30px;padding:5px 11px;background:#fff2d6;color:#926600;font-size:12px;font-weight:bold}
+ .promotion-status.approved{background:#e6f6ec;color:#287747}.promotion-status.rejected{background:#fff0f0;color:#b74646}
 </style>
 </head>
 <body>
@@ -363,6 +373,18 @@ h1,h2{color:#995474}
  <h3 style="color:#995474;margin-top:25px">📋 คูปองที่มอบให้แล้ว</h3>
  <div id="adminCouponList" class="submission-grid"><p class="review-meta">กำลังโหลด...</p></div>
  <button type="button" id="refreshCouponsBtn" class="btn-soft">รีเฟรชรายการคูปอง</button>
+</section>
+
+<section id="promotionSection" class="card" style="display:none">
+ <div class="top"><div><h2>📣 จัดการคำขอฝากโปรโมต</h2><p class="review-meta">ตรวจสอบข้อมูลนิยายและหลักฐานการชำระเงิน ก่อนอนุมัติให้แสดงบนเว็บไซต์</p></div><button type="button" id="refreshPromotionsBtn" class="btn-soft">รีเฟรชรายการ</button></div>
+ <p id="promotionAdminNotice" class="review-meta" role="status">กำลังเตรียมข้อมูล...</p>
+ <div class="promotion-filter">
+  <button type="button" class="active" data-promotion-filter="all">ทั้งหมด</button>
+  <button type="button" data-promotion-filter="pending">รอพิจารณา</button>
+  <button type="button" data-promotion-filter="approved">อนุมัติแล้ว</button>
+  <button type="button" data-promotion-filter="rejected">ไม่ผ่าน</button>
+ </div>
+ <div id="promotionAdminList" class="submission-grid"><p class="review-meta">กำลังโหลดรายการ...</p></div>
 </section>
 
 <section id="newsAdminSection" class="card" style="display:none">
@@ -1217,6 +1239,84 @@ $("newsAdminForm").addEventListener("submit",async e=>{
 $("resetNewsFormBtn").addEventListener("click",()=>{resetNewsAdminForm();newsAdminMessage("ล้างแบบฟอร์มแล้วค่ะ");});
 $("refreshNewsAdminBtn").addEventListener("click",loadNewsAdmin);
 
+let promotionFilter="all";
+function promotionStatusLabel(status){
+ return status==="approved"?"อนุมัติแล้ว":status==="rejected"?"ไม่ผ่าน":"รอพิจารณา";
+}
+async function promotionSignedUrl(bucket,path){
+ if(!path)return null;
+ const {data,error}=await db.storage.from(bucket).createSignedUrl(path,3600);
+ if(error){console.warn("เปิดไฟล์ฝากโปรโมตไม่สำเร็จ:",bucket,error);return null;}
+ return data?.signedUrl||null;
+}
+async function loadPromotionsAdmin(){
+ const list=$("promotionAdminList");if(!list)return;
+ $("promotionAdminNotice").textContent="กำลังโหลดคำขอฝากโปรโมต...";
+ list.innerHTML="";
+ const {data,error}=await db.from("promotions").select("*").order("created_at",{ascending:false});
+ if(error){$("promotionAdminNotice").textContent="โหลดรายการไม่สำเร็จ: "+error.message+" · ตรวจสอบสิทธิ์แอดมิน (RLS) ของตาราง promotions";return;}
+ const rows=data||[];
+ const pending=rows.filter(row=>(row.status||"pending")==="pending").length;
+ $("promotionAdminNotice").textContent="ทั้งหมด "+rows.length+" รายการ · รอพิจารณา "+pending+" รายการ";
+ const visible=promotionFilter==="all"?rows:rows.filter(row=>(row.status||"pending")===promotionFilter);
+ if(!visible.length){list.innerHTML='<p class="placeholder-note">ยังไม่มีคำขอในหมวดนี้ค่ะ</p>';return;}
+ for(const row of visible){
+  const card=document.createElement("article");card.className="promotion-card";
+  const head=document.createElement("div");head.className="review-head";
+  const title=document.createElement("div");
+  const h=document.createElement("h3");h.textContent=row.novel_title||"ไม่ระบุชื่อนิยาย";
+  const meta=document.createElement("p");meta.className="review-meta";meta.textContent=(row.author_name||"ไม่ระบุนักเขียน")+" · "+(row.email||"ไม่ระบุอีเมล")+" · "+(row.phone||"ไม่ระบุเบอร์โทร")+" · ส่งเมื่อ "+(row.created_at?new Date(row.created_at).toLocaleString("th-TH"):"ไม่ทราบวันที่");
+  title.append(h,meta);
+  const status=document.createElement("span");status.className="promotion-status "+(row.status==="approved"?"approved":row.status==="rejected"?"rejected":"");status.textContent=promotionStatusLabel(row.status||"pending");
+  head.append(title,status);card.append(head);
+  const details=document.createElement("div");details.className="promotion-grid";
+  [["แพ็กเกจ",row.package_name||"-"],["ราคา",moneyTHB(row.price)+" บาท"],["ระยะเวลา",Number(row.duration_days||0)+" วัน"],["วันหมดอายุ",row.expires_at?new Date(row.expires_at).toLocaleString("th-TH"):"ยังไม่กำหนด"]].forEach(([label,value])=>{const item=document.createElement("div");item.className="review-content";item.style.margin="0";const strong=document.createElement("strong");strong.textContent=label;const val=document.createElement("div");val.textContent=value;item.append(strong,val);details.append(item);});
+  card.append(details);
+  if(row.novel_link){const link=document.createElement("a");link.href=row.novel_link;link.target="_blank";link.rel="noopener noreferrer";link.className="promotion-file";link.textContent="🔗 เปิดลิงก์นิยาย";card.append(link);}
+  if(row.synopsis){const synopsis=document.createElement("div");synopsis.className="review-content";synopsis.textContent=row.synopsis;card.append(synopsis);}
+  if(row.note){const note=document.createElement("p");note.className="review-meta";note.textContent="หมายเหตุจากผู้ส่ง: "+row.note;card.append(note);}
+  const files=document.createElement("div");files.className="review-images";
+  for(const [label,bucket,path] of [["ภาพปก","promotion-submissions",row.cover_image],["แบนเนอร์","promotion-submissions",row.banner_image],["สลิปชำระเงิน","payment-slips",row.payment_slip]]){
+   if(!path)continue;
+   const url=await promotionSignedUrl(bucket,path);if(!url)continue;
+   const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.className="promotion-file";a.textContent="📎 "+label+" · เปิดดู";files.append(a);
+   if(label!=="สลิปชำระเงิน"){const img=document.createElement("img");img.src=url;img.alt=label;img.loading="lazy";files.append(img);}
+  }
+  if(files.childNodes.length)card.append(files);
+  const adminLabel=document.createElement("label");adminLabel.textContent="หมายเหตุจากแอดมิน";
+  const adminNote=document.createElement("textarea");adminNote.className="promotion-note";adminNote.value=row.admin_note||"";adminNote.placeholder="บันทึกเหตุผลการอนุมัติหรือแจ้งสิ่งที่ต้องแก้ไข";card.append(adminLabel,adminNote);
+  const actions=document.createElement("div");actions.className="review-actions";
+  const saveNote=document.createElement("button");saveNote.type="button";saveNote.className="btn-soft";saveNote.textContent="บันทึกหมายเหตุ";
+  saveNote.addEventListener("click",async()=>{saveNote.disabled=true;const {error}=await db.from("promotions").update({admin_note:adminNote.value.trim()||null}).eq("id",row.id);saveNote.disabled=false;if(error){$("promotionAdminNotice").textContent="บันทึกหมายเหตุไม่สำเร็จ: "+error.message;return;}row.admin_note=adminNote.value.trim()||null;$("promotionAdminNotice").textContent="บันทึกหมายเหตุแล้วค่ะ";});
+  actions.append(saveNote);
+  if((row.status||"pending")==="pending"){
+   const approve=document.createElement("button");approve.type="button";approve.className="btn-approve";approve.textContent="อนุมัติคำขอ";
+   approve.addEventListener("click",async()=>{
+    const days=Number(row.duration_days||0);
+    if(days<=0){$("promotionAdminNotice").textContent="ไม่สามารถอนุมัติได้ เพราะ duration_days ไม่มีค่าระยะเวลาที่ถูกต้อง";return;}
+    if(Number(row.price||0)>0&&!row.payment_slip){$("promotionAdminNotice").textContent="คำขอแพ็กเกจชำระเงินยังไม่มีสลิป กรุณาตรวจสอบก่อนค่ะ";return;}
+    if(!confirm("ยืนยันอนุมัติคำขอ “"+(row.novel_title||"")+"” เป็นเวลา "+days+" วันใช่หรือไม่คะ?"))return;
+    approve.disabled=true;const expiresAt=new Date(Date.now()+days*86400000).toISOString();
+    const {error}=await db.from("promotions").update({status:"approved",admin_note:adminNote.value.trim()||null,expires_at:expiresAt}).eq("id",row.id);
+    approve.disabled=false;if(error){$("promotionAdminNotice").textContent="อนุมัติไม่สำเร็จ: "+error.message;return;}
+    $("promotionAdminNotice").textContent="อนุมัติคำขอเรียบร้อยแล้วค่ะ";await loadPromotionsAdmin();
+   });
+   const reject=document.createElement("button");reject.type="button";reject.className="btn-reject";reject.textContent="ปฏิเสธคำขอ";
+   reject.addEventListener("click",async()=>{
+    if(!adminNote.value.trim()&&!confirm("ยังไม่ได้ระบุเหตุผล ต้องการปฏิเสธโดยไม่ใส่หมายเหตุใช่หรือไม่คะ?"))return;
+    if(!confirm("ยืนยันปฏิเสธคำขอนี้ใช่หรือไม่คะ?"))return;
+    reject.disabled=true;const {error}=await db.from("promotions").update({status:"rejected",admin_note:adminNote.value.trim()||null}).eq("id",row.id);reject.disabled=false;
+    if(error){$("promotionAdminNotice").textContent="ปฏิเสธไม่สำเร็จ: "+error.message;return;}
+    $("promotionAdminNotice").textContent="เปลี่ยนสถานะเป็นไม่ผ่านแล้วค่ะ";await loadPromotionsAdmin();
+   });
+   actions.append(approve,reject);
+  }
+  card.append(actions);list.append(card);
+ }
+}
+document.querySelectorAll("[data-promotion-filter]").forEach(button=>button.addEventListener("click",()=>{promotionFilter=button.dataset.promotionFilter;document.querySelectorAll("[data-promotion-filter]").forEach(b=>b.classList.toggle("active",b===button));loadPromotionsAdmin();}));
+$("refreshPromotionsBtn").addEventListener("click",loadPromotionsAdmin);
+
 const pageTitles={support:"🎀 ผู้สนับสนุน",revenue:"💰 บันทึกรายรับ",coupons:"🎟️ คูปองสมาชิก",overview:"📊 ภาพรวม",stats:"📈 สถิติการเข้าใช้งาน",payments:"💳 หน้าชำระเงิน",products:"🛍️ สินค้า",orders:"🧾 คำสั่งซื้อ",novels:"📚 นิยาย",featured:"⭐ นิยายแนะนำ",submissions:"📥 นิยายที่ส่งเข้ามา",ebooks:"📖 อีบุ๊ก",promotion:"📣 ฝากโปรโมต",publicity:"📢 ประชาสัมพันธ์",banners:"🖼️ แบนเนอร์โปรโมต",community:"💬 ชุมชนนักอ่าน",writers:"✍️ นักเขียน",events:"🎉 กิจกรรม",chat:"🗨️ จัดการแชต",contact:"📩 ติดต่อ"};
 function showAdminPage(page){
  document.querySelectorAll(".admin-nav").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
@@ -1229,11 +1329,13 @@ function showAdminPage(page){
  $("productsSection").style.display=page==="products"?"block":"none";
  $("couponsSection").style.display=page==="coupons"?"block":"none";
  $("newsAdminSection").style.display=page==="publicity"?"block":"none";
+ $("promotionSection").style.display=page==="promotion"?"block":"none";
  $("placeholderSection") && ($("placeholderSection").style.display="none");
  $("chatSection").style.display=page==="chat"?"grid":"none";
  $("submissionSection").style.display=page==="submissions"?"block":"none";
  if(page==="submissions")loadSubmissions();
  if(page==="publicity")loadNewsAdmin();
+ if(page==="promotion")loadPromotionsAdmin();
  if(page==="stats")loadVisitStats();
  if(page==="payments")loadPaymentSettings();
  if(page==="orders")loadOrders();
@@ -1242,7 +1344,7 @@ function showAdminPage(page){
  if(page==="products")loadProducts();
  if(page==="coupons"){loadCouponMembers();loadAdminCoupons();loadCouponCampaigns();}
  if(page==="chat")loadThreads();
- if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="revenue"&&page!=="support"&&page!=="chat"&&page!=="submissions")$("placeholderTitle").textContent=pageTitles[page]||"เมนู";
+ if(page!=="overview"&&page!=="stats"&&page!=="payments"&&page!=="orders"&&page!=="products"&&page!=="revenue"&&page!=="support"&&page!=="chat"&&page!=="submissions"&&page!=="promotion"&&page!=="publicity"){$("placeholderTitle")&&($("placeholderTitle").textContent=pageTitles[page]||"เมนู");}
 }
 document.querySelectorAll(".admin-nav").forEach(b=>b.addEventListener("click",()=>showAdminPage(b.dataset.page)));
 $("refreshStatsBtn").addEventListener("click",loadVisitStats);
