@@ -114,7 +114,8 @@ const form = document.getElementById("promotionForm");
 const page = document.getElementById("protectedSubmission");
 const message = document.getElementById("formMessage");
 
-const bucket = "promotion-submissions";
+const COVER_BUCKET = "promotion-submissions";
+const SLIP_BUCKET = "payment-slips";
 
 const packages = {
   free: "ฟรี 7 วัน",
@@ -134,7 +135,7 @@ function getExtension(file) {
     ? ext : "jpg";
 }
 
-async function uploadFile(file, userId) {
+async function uploadFile(file, userId, bucketName) {
   if (!file) return null;
 
   if (file.size > 5 * 1024 * 1024) {
@@ -145,7 +146,7 @@ async function uploadFile(file, userId) {
     + "." + getExtension(file);
 
   const { error } = await supabaseClient.storage
-    .from(bucket)
+    .from(bucketName)
     .upload(path, file, {
       upsert: false,
       contentType: file.type
@@ -220,19 +221,19 @@ form.addEventListener("submit", async function(e) {
       throw new Error("กรุณาเลือกรูปปกนิยาย");
     }
 
-    const coverPath = await uploadFile(coverFile, userId);
-    uploadedFiles.push(coverPath);
+    const coverPath = await uploadFile(coverFile, userId, COVER_BUCKET);
+    uploadedFiles.push({ bucket: COVER_BUCKET, path: coverPath });
 
     let bannerPath = null;
     if (bannerFile && bannerFile.size) {
-      bannerPath = await uploadFile(bannerFile, userId);
-      uploadedFiles.push(bannerPath);
+      bannerPath = await uploadFile(bannerFile, userId, COVER_BUCKET);
+      uploadedFiles.push({ bucket: COVER_BUCKET, path: bannerPath });
     }
 
     let slipPath = null;
     if (slipFile && slipFile.size) {
-      slipPath = await uploadFile(slipFile, userId);
-      uploadedFiles.push(slipPath);
+      slipPath = await uploadFile(slipFile, userId, SLIP_BUCKET);
+      uploadedFiles.push({ bucket: SLIP_BUCKET, path: slipPath });
     }
 
     if (packageValue !== "free" && !slipPath) {
@@ -282,9 +283,13 @@ form.addEventListener("submit", async function(e) {
 
     // ลบไฟล์ที่อัปโหลดแล้ว หากส่งคำขอไม่สำเร็จ
     if (uploadedFiles.length) {
-      await supabaseClient.storage
-        .from(bucket)
-        .remove(uploadedFiles);
+      const filesByBucket = uploadedFiles.reduce((groups, file) => {
+        (groups[file.bucket] ||= []).push(file.path);
+        return groups;
+      }, {});
+      await Promise.all(Object.entries(filesByBucket).map(([bucketName, paths]) =>
+        supabaseClient.storage.from(bucketName).remove(paths)
+      ));
     }
 
     showMessage(
