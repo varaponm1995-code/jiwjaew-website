@@ -102,12 +102,10 @@
   <!-- 4. แนะนำนิยาย รวมฝากโปรโมต -->
   <section class="section" id="recommended">
     <div class="section-heading"><div><label>EDITOR'S PICKS</label><h2>แนะนำนิยาย</h2><p>นิยายแนะนำจากบ้านจิ๋วแจ๋ว รวมถึงผลงานที่นักเขียนฝากโปรโมต</p></div><a class="text-link" href="novels.html">ดูนิยายทั้งหมด →</a></div>
-    <div class="cards recommendation-cards">
-      <article data-cat="โรแมนติก"><div class="cover pink">♡<small>FEATURED NOVEL</small></div><label>นิยายแนะนำ</label><h3>พื้นที่สำหรับนิยายแนะนำเรื่องที่หนึ่ง</h3><p>นามปากกา: ชื่อนักเขียน</p><p>พื้นที่สำหรับคำโปรยสั้น ๆ ชวนติดตามเรื่องราว</p></article>
-      <article data-cat="จีนโบราณ"><div class="cover lilac">✧<small>AUTHOR PROMOTION</small></div><label>ฝากโปรโมต</label><h3>พื้นที่สำหรับนิยายฝากโปรโมต</h3><p>นามปากกา: ชื่อนักเขียน</p><p>แนะนำเรื่องเด่น พร้อมรายละเอียดและช่องทางอ่าน</p></article>
-      <article data-cat="แซ่บ"><div class="cover peach">❀<small>EDITOR'S CHOICE</small></div><label>เรื่องน่าอ่าน</label><h3>พื้นที่สำหรับนิยายแนะนำเรื่องที่สาม</h3><p>นามปากกา: ชื่อนักเขียน</p><p>ภาพปก ชื่อเรื่อง และคำโปรยจะเพิ่มได้ภายหลัง</p></article>
+    <div class="cards recommendation-cards" id="featuredPromotionCards">
+      <p class="review-meta">กำลังโหลดนิยายที่ทีมงานเลือกแนะนำ...</p>
     </div>
-    <small class="hint">* การ์ดทั้งหมดเป็นตัวอย่างสำหรับจัดวาง ยังไม่ใช่รายการนิยายจริง</small>
+    <small class="hint" id="featuredPromotionHint">นิยายที่ทีมงานอนุมัติและเลือกขึ้นหน้าแรกจะแสดงในส่วนนี้ค่ะ</small>
   </section>
 
   <!-- 7. ช่องทางอ่านนิยายบนแพลตฟอร์มอื่น -->
@@ -135,6 +133,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="script.js"></script>
 <script src="news.js"></script>
+<script src="promotions-home.js"></script>
 <script src="chat.js"></script>
 <script src="submission.js"></script>
 </body>
