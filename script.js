@@ -217,15 +217,21 @@ document.querySelectorAll('.hero-dot').forEach(dot => {
     const sortMode = new URLSearchParams(window.location.search).get('sort') || 'all';
     const heading = document.querySelector('.library-section .section-heading h2');
     const description = document.querySelector('.library-section .section-heading p');
+    const listHeading = document.querySelector('.live-novels-heading h3');
     if (sortMode === 'new') {
       if (heading) heading.textContent = 'นิยายมาใหม่';
       if (description) description.textContent = 'เรื่องที่เพิ่งเพิ่มเข้าบ้านจิ๋วแจ๋ว เรียงจากใหม่ไปเก่า';
+      if (listHeading) listHeading.textContent = 'นิยายมาใหม่';
     } else if (sortMode === 'popular') {
       if (heading) heading.textContent = 'นิยายยอดฮิต';
       if (description) description.textContent = 'เรื่องที่นักอ่านเข้าชมมากที่สุด';
+      if (listHeading) listHeading.textContent = 'นิยายยอดฮิตจากยอดเข้าชม';
     } else if (sortMode === 'updated') {
       if (heading) heading.textContent = 'นิยายอัปเดต';
       if (description) description.textContent = 'ติดตามเรื่องที่มีการอัปเดตล่าสุด';
+      if (listHeading) listHeading.textContent = 'นิยายที่อัปเดตล่าสุด';
+    } else {
+      if (listHeading) listHeading.textContent = 'นิยายทั้งหมดที่เผยแพร่แล้ว';
     }
     const { data, error } = await client.from('novels').select('*').eq('is_published', true);
     if (error) throw error;
