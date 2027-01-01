@@ -1289,6 +1289,26 @@ async function loadPromotionsAdmin(){
   const saveNote=document.createElement("button");saveNote.type="button";saveNote.className="btn-soft";saveNote.textContent="บันทึกหมายเหตุ";
   saveNote.addEventListener("click",async()=>{saveNote.disabled=true;const {error}=await db.from("promotions").update({admin_note:adminNote.value.trim()||null}).eq("id",row.id);saveNote.disabled=false;if(error){$("promotionAdminNotice").textContent="บันทึกหมายเหตุไม่สำเร็จ: "+error.message;return;}row.admin_note=adminNote.value.trim()||null;$("promotionAdminNotice").textContent="บันทึกหมายเหตุแล้วค่ะ";});
   actions.append(saveNote);
+  if(row.status==="approved"){
+   const featured=document.createElement("button");featured.type="button";featured.className=row.is_featured?"btn-soft":"btn-approve";featured.textContent=row.is_featured?"★ นำออกจากหน้าแรก":"☆ เลือกขึ้นหน้าแรก";
+   featured.addEventListener("click",async()=>{
+    featured.disabled=true;
+    if(!row.is_featured){
+     const {count,error:countError}=await db.from("promotions").select("id",{count:"exact",head:true}).eq("status","approved").eq("is_featured",true).gt("expires_at",new Date().toISOString());
+     if(countError){featured.disabled=false;$("promotionAdminNotice").textContent="ตรวจสอบจำนวนเรื่องที่เลือกไม่สำเร็จ: "+countError.message;return;}
+     if((count||0)>=3){featured.disabled=false;$("promotionAdminNotice").textContent="หน้าแรกเลือกนิยายได้สูงสุด 3 เรื่อง กรุณานำเรื่องเดิมออกก่อนค่ะ";return;}
+     const {error}=await db.from("promotions").update({is_featured:true}).eq("id",row.id).eq("status","approved");
+     featured.disabled=false;if(error){$("promotionAdminNotice").textContent="เลือกขึ้นหน้าแรกไม่สำเร็จ: "+error.message;return;}
+     $("promotionAdminNotice").textContent="เลือกนิยายขึ้นหน้าแรกแล้วค่ะ";
+    }else{
+     const {error}=await db.from("promotions").update({is_featured:false}).eq("id",row.id);
+     featured.disabled=false;if(error){$("promotionAdminNotice").textContent="นำออกจากหน้าแรกไม่สำเร็จ: "+error.message;return;}
+     $("promotionAdminNotice").textContent="นำรายการออกจากหน้าแรกแล้วค่ะ";
+    }
+    await loadPromotionsAdmin();
+   });
+   actions.append(featured);
+  }
   if((row.status||"pending")==="pending"){
    const approve=document.createElement("button");approve.type="button";approve.className="btn-approve";approve.textContent="อนุมัติคำขอ";
    approve.addEventListener("click",async()=>{
