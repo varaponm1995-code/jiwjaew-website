@@ -214,7 +214,16 @@ document.querySelectorAll('.hero-dot').forEach(dot => {
   try {
     if (!window.supabase?.createClient) throw new Error('โหลด Supabase client ไม่สำเร็จ');
     const client = window.supabase.createClient(PROJECT_URL, PUBLISHABLE_KEY);
-    const { data, error } = await client.from('novels').select('*').eq('is_published', true);
+    const latestMode = new URLSearchParams(window.location.search).get('sort') === 'latest';
+    if (latestMode) {
+      const heading = document.querySelector('.library-section .section-heading h2');
+      const description = document.querySelector('.library-section .section-heading p');
+      if (heading) heading.textContent = 'นิยายอัปเดตล่าสุด';
+      if (description) description.textContent = 'ติดตามนิยายที่เพิ่มเข้ามาใหม่ เรียงจากรายการล่าสุดก่อน';
+    }
+    let novelQuery = client.from('novels').select('*').eq('is_published', true);
+    if (latestMode) novelQuery = novelQuery.order('created_at', { ascending: false });
+    const { data, error } = await novelQuery;
     if (error) throw error;
     allNovels = data || [];
     status.textContent = allNovels.length
