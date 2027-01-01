@@ -386,7 +386,7 @@ document.querySelectorAll('.hero-dot').forEach(dot => {
     for (const key of keys) if (row[key] != null && String(row[key]).trim()) return row[key];
     return '';
   };
-  const normalize = value => String(value ?? '').toLocaleLowerCase('th').replace(/[\\s()]/g, '');
+  const normalize = value => String(value ?? '').toLocaleLowerCase('th').replace(/[\s()]/g, '');
   const categoryOf = row => pick(row, ['category','genre','category_name','novel_category','genres','type']);
   try {
     const client = window.supabase.createClient(PROJECT_URL, PUBLISHABLE_KEY);
