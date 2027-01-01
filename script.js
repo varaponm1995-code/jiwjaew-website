@@ -363,3 +363,86 @@ document.querySelectorAll('.hero-dot').forEach(dot => {
     console.warn('ระบบบันทึกสถิติการเข้าชมขัดข้อง:', error);
   }
 })();
+
+
+/* Homepage: show up to three published novel covers per genre */
+(async function renderHomepageNovelShelves(){
+  const root = document.getElementById('homeNovelShelves');
+  if (!root || !window.supabase?.createClient) return;
+  const PROJECT_URL = 'https://yvkabslbsfxkdsearcxx.supabase.co';
+  const PUBLISHABLE_KEY = 'sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
+  const categories = [
+    { name: '💕 โรแมนติก', key: 'โรแมนติก' },
+    { name: '💔 ดราม่า', key: 'ดราม่า' },
+    { name: '🌶️ แซ่บ', key: 'แซ่บ' },
+    { name: '✨ แฟนตาซี', key: 'แฟนตาซี' },
+    { name: '💜 วาย (BL)', key: 'วาย' },
+    { name: '💗 ยูริ (GL)', key: 'ยูริ' },
+    { name: '🏯 ไทยโบราณ', key: 'ไทยโบราณ' },
+    { name: '🏮 จีนโบราณ', key: 'จีนโบราณ' },
+    { name: '🔍 สืบสวน', key: 'สืบสวน' }
+  ];
+  const pick = (row, keys) => {
+    for (const key of keys) if (row[key] != null && String(row[key]).trim()) return row[key];
+    return '';
+  };
+  const normalize = value => String(value ?? '').toLocaleLowerCase('th').replace(/[\\s()]/g, '');
+  const categoryOf = row => pick(row, ['category','genre','category_name','novel_category','genres','type']);
+  try {
+    const client = window.supabase.createClient(PROJECT_URL, PUBLISHABLE_KEY);
+    const { data, error } = await client.from('novels').select('*').eq('is_published', true).order('created_at', { ascending: false });
+    if (error) throw error;
+    const novels = data || [];
+    root.replaceChildren();
+    let shown = 0;
+    categories.forEach(category => {
+      const matches = novels.filter(row => {
+        const raw = categoryOf(row);
+        return (Array.isArray(raw) ? raw : [raw]).some(value => normalize(value).includes(normalize(category.key)));
+      }).slice(0, 3);
+      if (!matches.length) return;
+      shown++;
+      const shelf = document.createElement('section');
+      shelf.className = 'home-novel-shelf';
+      const heading = document.createElement('div');
+      heading.className = 'home-novel-shelf-heading';
+      const title = document.createElement('h3');
+      title.textContent = category.name;
+      const more = document.createElement('a');
+      more.href = 'novels.html?category=' + encodeURIComponent(category.key);
+      more.textContent = 'ดูทั้งหมด →';
+      heading.append(title, more);
+      const grid = document.createElement('div');
+      grid.className = 'home-novel-shelf-grid';
+      matches.forEach(row => {
+        const card = document.createElement('a');
+        card.className = 'home-novel-mini-card';
+        card.href = 'reading.html?id=' + encodeURIComponent(row.id);
+        const cover = pick(row, ['cover_image_url','cover_url','cover_image','cover','image_url','thumbnail_url']);
+        if (cover) {
+          const img = document.createElement('img');
+          img.src = cover;
+          img.alt = 'ปก ' + (pick(row, ['title','novel_title','name']) || 'นิยาย');
+          img.loading = 'lazy';
+          img.onerror = () => { img.replaceWith(Object.assign(document.createElement('div'), { className: 'home-novel-mini-placeholder', textContent: '📖' })); };
+          card.appendChild(img);
+        } else {
+          const placeholder = document.createElement('div');
+          placeholder.className = 'home-novel-mini-placeholder';
+          placeholder.textContent = '📖';
+          card.appendChild(placeholder);
+        }
+        const name = document.createElement('span');
+        name.textContent = pick(row, ['title','novel_title','name']) || 'นิยายไม่มีชื่อ';
+        card.appendChild(name);
+        grid.appendChild(card);
+      });
+      shelf.append(heading, grid);
+      root.appendChild(shelf);
+    });
+    if (!shown) root.innerHTML = '<p class="home-shelves-empty">ยังไม่มีนิยายที่เผยแพร่ในหมวดหมู่ต่าง ๆ ค่ะ</p>';
+  } catch (error) {
+    console.error('Homepage novel shelves:', error);
+    root.innerHTML = '<p class="home-shelves-empty">ยังโหลดชั้นนิยายไม่สำเร็จ กรุณาลองใหม่ภายหลังค่ะ</p>';
+  }
+})();
