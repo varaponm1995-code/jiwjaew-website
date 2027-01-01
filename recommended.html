@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นิยายแนะนำทั้งหมด | บ้านจิ๋วแจ๋ว</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.recommended-page{min-height:70vh;padding:48px 9vw 70px;background:linear-gradient(135deg,#fff8fb,#fffdfd 55%,#fff4f8)}
+.recommended-page .page-intro{text-align:center;margin:0 auto 28px;max-width:760px}
+.recommended-page .page-intro h1{font:600 32px Mali;color:#714a5b;margin:8px 0}
+.recommended-page .page-intro p{color:#927d86;line-height:1.8}
+.recommended-page .recommendation-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),320px));justify-content:center;align-items:stretch;gap:22px}
+.recommended-page .featured-promotion-card{width:100%;height:100%}
+.recommended-page .featured-promotion-cover{height:285px;object-fit:contain}
+.recommended-back{display:inline-block;margin:0 0 18px;color:#a94f75;text-decoration:none}
+@media(max-width:680px){.recommended-page{padding:35px 18px 50px}.recommended-page .page-intro h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-top">
+    <div class="header-left">
+      <a class="brand" href="index.html" aria-label="นิยาย บ้านจิ๋วแจ๋ว หน้าแรก">
+        <span class="brand-mark"><img src="jiwjaew-logo.webp.png" alt="โลโก้บ้านจิ๋วแจ๋ว"></span>
+        <span class="brand-copy"><strong>บ้านจิ๋วแจ๋ว</strong><small>- นิยายรัก -</small></span>
+      </a>
+      <form class="site-search" id="siteSearch" role="search" action="novels.html">
+        <input id="searchInput" name="q" type="search" placeholder="ค้นหานิยาย / นามปากกา" aria-label="ค้นหานิยายหรือนามปากกา">
+        <button type="submit" aria-label="ค้นหา">⌕</button>
+      </form>
+    </div>
+    <div class="header-actions">
+      <a class="submit-work" href="submit.html">⚑ ส่งผลงาน</a>
+      <a class="icon-action" href="notifications.html" aria-label="การแจ้งเตือน" title="การแจ้งเตือน">🔔</a>
+      <a class="icon-action" href="cart.html" aria-label="ตะกร้าสินค้า" title="ตะกร้าสินค้า">🛒</a>
+      <a class="icon-action" href="account.html?next=profile.html" aria-label="เข้าสู่ระบบ / โปรไฟล์สมาชิก" title="เข้าสู่ระบบ / โปรไฟล์สมาชิก">👤</a>
+      <button class="mobile-menu" id="menuBtn" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="nav">☰</button>
+    </div>
+  </div>
+  <nav class="bottom-nav" id="nav" aria-label="เมนูหลัก">
+    <a class="mobile-nav-submit" href="submit.html">⚑ ส่งผลงาน</a>
+    <a href="index.html">หน้าแรก</a>
+    <a href="catalog.html">นิยายและอีบุ๊ก</a>
+    <a href="community.html">ชุมชนนักอ่าน</a>
+    <a href="authors.html">นักเขียน</a>
+    <a href="activities.html">กิจกรรม</a>
+    <a href="shop.html">ร้านค้า</a>
+    <a href="contact.html">ติดต่อ</a>
+  </nav>
+</header>
+<main class="recommended-page">
+  <a class="recommended-back" href="index.html#recommended">← กลับหน้าแรก</a>
+  <div class="page-intro">
+    <label>EDITOR'S PICKS</label>
+    <h1>นิยายแนะนำทั้งหมด</h1>
+    <p>รวมผลงานนิยายที่ทีมงานบ้านจิ๋วแจ๋วคัดเลือกมาแนะนำให้นักอ่าน</p>
+  </div>
+  <div class="cards recommendation-cards" id="featuredPromotionCards" aria-live="polite">
+    <p class="review-meta">กำลังโหลดนิยายแนะนำ...</p>
+  </div>
+</main>
+<footer><strong>♡ บ้านจิ๋วแจ๋ว</strong><p>บ้านเล็ก ๆ ที่เต็มไปด้วยเรื่องราวมากมาย</p><small>© <span id="year"></span> บ้านจิ๋วแจ๋ว</small></footer>
+<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="promotions-home.js"></script>
+</body>
+</html>
