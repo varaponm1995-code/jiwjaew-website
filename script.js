@@ -214,18 +214,32 @@ document.querySelectorAll('.hero-dot').forEach(dot => {
   try {
     if (!window.supabase?.createClient) throw new Error('โหลด Supabase client ไม่สำเร็จ');
     const client = window.supabase.createClient(PROJECT_URL, PUBLISHABLE_KEY);
-    const latestMode = new URLSearchParams(window.location.search).get('sort') === 'latest';
-    if (latestMode) {
-      const heading = document.querySelector('.library-section .section-heading h2');
-      const description = document.querySelector('.library-section .section-heading p');
-      if (heading) heading.textContent = 'นิยายอัปเดตล่าสุด';
-      if (description) description.textContent = 'ติดตามนิยายที่เพิ่มเข้ามาใหม่ เรียงจากรายการล่าสุดก่อน';
+    const sortMode = new URLSearchParams(window.location.search).get('sort') || 'all';
+    const heading = document.querySelector('.library-section .section-heading h2');
+    const description = document.querySelector('.library-section .section-heading p');
+    if (sortMode === 'new') {
+      if (heading) heading.textContent = 'นิยายมาใหม่';
+      if (description) description.textContent = 'เรื่องที่เพิ่งเพิ่มเข้าบ้านจิ๋วแจ๋ว เรียงจากใหม่ไปเก่า';
+    } else if (sortMode === 'popular') {
+      if (heading) heading.textContent = 'นิยายยอดฮิต';
+      if (description) description.textContent = 'เรื่องที่นักอ่านเข้าชมมากที่สุด';
+    } else if (sortMode === 'updated') {
+      if (heading) heading.textContent = 'นิยายอัปเดต';
+      if (description) description.textContent = 'ติดตามเรื่องที่มีการอัปเดตล่าสุด';
     }
-    let novelQuery = client.from('novels').select('*').eq('is_published', true);
-    if (latestMode) novelQuery = novelQuery.order('created_at', { ascending: false });
-    const { data, error } = await novelQuery;
+    const { data, error } = await client.from('novels').select('*').eq('is_published', true);
     if (error) throw error;
     allNovels = data || [];
+    if (sortMode === 'new') {
+      allNovels.sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    } else if (sortMode === 'updated') {
+      allNovels.sort((a,b) => new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0));
+    } else if (sortMode === 'popular') {
+      const { data: popularity, error: popularityError } = await client.rpc('get_popular_novel_views');
+      if (popularityError) throw popularityError;
+      const counts = new Map((popularity || []).map(item => [String(item.novel_id), Number(item.view_count || 0)]));
+      allNovels.sort((a,b) => (counts.get(String(b.id)) || 0) - (counts.get(String(a.id)) || 0));
+    }
     status.textContent = allNovels.length
       ? `เชื่อมต่อแล้ว · ${allNovels.length} เรื่อง`
       : 'เชื่อมต่อแล้ว · ยังไม่มีนิยายที่เผยแพร่';
