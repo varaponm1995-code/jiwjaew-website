@@ -446,3 +446,63 @@ document.querySelectorAll('.hero-dot').forEach(dot => {
     root.innerHTML = '<p class="home-shelves-empty">ยังโหลดชั้นนิยายไม่สำเร็จ กรุณาลองใหม่ภายหลังค่ะ</p>';
   }
 })();
+ 
+/* Show real novel-cover previews inside the three library feature cards */
+(async function renderLibraryFeaturePreviews(){
+  const cards = [
+    { sort: 'new', selector: '.promo-card[href*="sort=new"]' },
+    { sort: 'popular', selector: '.promo-card[href*="sort=popular"]' },
+    { sort: 'updated', selector: '.promo-card[href*="sort=updated"]' }
+  ];
+  if (!window.supabase?.createClient) return;
+  const PROJECT_URL = 'https://yvkabslbsfxkdsearcxx.supabase.co';
+  const PUBLISHABLE_KEY = 'sb_publishable_JGA8LYWsmQdKyXJheSZfsA_-KOsx6ca';
+  const pick = (row, keys) => {
+    for (const key of keys) if (row[key] != null && String(row[key]).trim()) return row[key];
+    return '';
+  };
+  try {
+    const client = window.supabase.createClient(PROJECT_URL, PUBLISHABLE_KEY);
+    const { data, error } = await client.from('novels').select('*').eq('is_published', true);
+    if (error) throw error;
+    const novels = data || [];
+    let popularCounts = new Map();
+    const { data: popularity, error: popularityError } = await client.rpc('get_popular_novel_views');
+    if (!popularityError) popularCounts = new Map((popularity || []).map(item => [String(item.novel_id), Number(item.view_count || 0)]));
+    cards.forEach(config => {
+      const card = document.querySelector(config.selector);
+      if (!card) return;
+      let ordered = [...novels];
+      if (config.sort === 'new') {
+        ordered.sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      } else if (config.sort === 'updated') {
+        ordered.sort((a,b) => new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0));
+      } else {
+        ordered.sort((a,b) => (popularCounts.get(String(b.id)) || 0) - (popularCounts.get(String(a.id)) || 0));
+      }
+      const preview = document.createElement('div');
+      preview.className = 'library-card-preview';
+      ordered.slice(0,3).forEach(row => {
+        const item = document.createElement('span');
+        item.className = 'library-card-preview-item';
+        const cover = pick(row, ['cover_image_url','cover_url','cover_image','cover','image_url','thumbnail_url']);
+        if (cover) {
+          const img = document.createElement('img');
+          img.src = cover;
+          img.alt = 'ปก ' + (pick(row, ['title','novel_title','name']) || 'นิยาย');
+          img.loading = 'lazy';
+          img.onerror = () => item.remove();
+          item.appendChild(img);
+        }
+        const title = document.createElement('small');
+        title.textContent = pick(row, ['title','novel_title','name']) || 'นิยายไม่มีชื่อ';
+        item.appendChild(title);
+        preview.appendChild(item);
+      });
+      if (preview.children.length) card.appendChild(preview);
+    });
+  } catch (error) {
+    console.error('Library card cover previews:', error);
+  }
+})();
+
