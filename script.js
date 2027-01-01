@@ -122,7 +122,7 @@ document.querySelectorAll('.hero-dot').forEach(dot => {
 
   const render = () => {
     const query = normalize(window.novelSearchQuery || '');
-    const selected = window.activeNovelCategory || 'ทั้งหมด';
+    const selected = window.activeNovelCategory || new URLSearchParams(window.location.search).get('category') || 'ทั้งหมด';
     const rows = allNovels.filter(row => {
       const searchable = [
         pick(row, ['title', 'novel_title', 'name']),
