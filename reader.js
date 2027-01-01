@@ -74,6 +74,8 @@
         else console.info('บันทึกกิจกรรมการอ่านสำเร็จ:', eventType, novelTitle);
       };
       await recordReadingEvent('novel_open');
+      const { error: viewCountError } = await client.rpc('record_novel_view', { p_novel_id: String(novel.id) });
+      if (viewCountError) console.warn('นับยอดเข้าชมไม่สำเร็จ:', viewCountError.message);
 
       header.replaceChildren();
       const coverUrl = novel.cover_url || novel.cover_image_url || novel.cover_image || novel.image_url;
