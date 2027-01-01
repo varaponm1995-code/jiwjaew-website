@@ -482,3 +482,19 @@ body {
 @media(max-width:680px){
  #mainBanner .hero-arrow{top:60%!important}
 }
+
+
+/* Homepage novel cover shelves */
+.home-category-shelves{padding-top:34px;padding-bottom:42px}
+.home-novel-shelves{display:grid;gap:26px}
+.home-novel-shelf{padding:18px 20px 20px;border:1px solid rgba(224,173,194,.45);border-radius:22px;background:rgba(255,250,252,.76);box-shadow:0 7px 22px rgba(112,72,91,.08);backdrop-filter:blur(5px)}
+.home-novel-shelf-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.home-novel-shelf-heading h3{margin:0;color:#70495b;font-size:19px}
+.home-novel-shelf-heading a{color:#ad5b7e;text-decoration:none;font-size:13px;white-space:nowrap}
+.home-novel-shelf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:16px}
+.home-novel-mini-card{display:flex;flex-direction:column;gap:8px;min-width:0;color:#684b5a;text-decoration:none;font-weight:700;font-size:14px;line-height:1.45}
+.home-novel-mini-card img,.home-novel-mini-placeholder{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#f8e8ef;box-shadow:0 4px 13px rgba(91,57,72,.13)}
+.home-novel-mini-placeholder{display:grid;place-items:center;font-size:32px}
+.home-novel-mini-card span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-shelves-loading,.home-shelves-empty{color:#8d7480;padding:12px 0}
+@media(max-width:640px){.home-novel-shelf{padding:14px;border-radius:17px}.home-novel-shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.home-novel-shelf-heading h3{font-size:16px}.home-novel-mini-card{font-size:12px}}
