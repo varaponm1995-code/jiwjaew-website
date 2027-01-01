@@ -498,3 +498,12 @@ body {
 .home-novel-mini-card span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .home-shelves-loading,.home-shelves-empty{color:#8d7480;padding:12px 0}
 @media(max-width:640px){.home-novel-shelf{padding:14px;border-radius:17px}.home-novel-shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.home-novel-shelf-heading h3{font-size:16px}.home-novel-mini-card{font-size:12px}}
+
+
+/* Novel cover previews inside homepage library feature cards */
+.home-library-teaser .promo-card{overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:176px}
+.library-card-preview{display:flex;align-items:flex-start;gap:9px;width:100%;margin-top:10px;min-width:0}
+.library-card-preview-item{display:flex;flex:0 1 62px;min-width:0;flex-direction:column;gap:4px;color:inherit}
+.library-card-preview-item img{display:block;width:100%;height:82px;object-fit:cover;object-position:center top;border-radius:7px;box-shadow:0 2px 7px rgba(67,39,52,.16);background:rgba(255,255,255,.35)}
+.library-card-preview-item small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:10px;line-height:1.3;color:inherit;font-weight:700}
+@media(max-width:640px){.home-library-teaser .promo-grid{align-items:stretch}.home-library-teaser .promo-card{min-height:164px;padding:14px}.library-card-preview{gap:6px;margin-top:8px}.library-card-preview-item{flex-basis:52px}.library-card-preview-item img{height:70px}.library-card-preview-item small{font-size:9px}}
